@@ -559,8 +559,10 @@ $('start').onclick=()=>{if(roster.length<2)return;send({m:'start',r:roster});beg
 // ---------- input: keyboard, controller and touch feed the same actions ----------
 const KEY={ArrowLeft:'l',KeyA:'l',ArrowRight:'r',KeyD:'r',Space:'jump',ArrowUp:'jump',KeyW:'jump',ArrowDown:'down',KeyS:'down',KeyX:'hook',KeyJ:'hook',KeyC:'item',KeyK:'item',KeyV:'boost',KeyL:'boost'};
 const kb={},tp={},gp={},tap={};let prev={};
+// Some embedded pages forbid controllers and throw. Ask once, then carry on without them.
+let pads=()=>{try{return navigator.getGamepads?.()||[]}catch{pads=()=>[];return[]}};
 function readInput(){for(const k in gp)delete gp[k];
- for(const g of navigator.getGamepads?.()||[]){if(!g)continue;const b=i=>g.buttons[i]?.pressed,x=g.axes[0]||0,y=g.axes[1]||0;
+ for(const g of pads()){if(!g)continue;const b=i=>g.buttons[i]?.pressed,x=g.axes[0]||0,y=g.axes[1]||0;
   if(x<-.35||b(14))gp.l=1;if(x>.35||b(15))gp.r=1;if(y>.55||b(13))gp.down=1;if(b(0))gp.jump=1;if(b(2)||b(5))gp.hook=1;if(b(1))gp.item=1;if(b(7)||b(6))gp.boost=1}
  const now={};for(const a of['l','r','down','jump','hook','item','boost']){now[a]=Object.entries(KEY).some(([k,v])=>v===a&&kb[k])||tp[a]||gp[a]||tap[a]?1:0;delete tap[a]}
  inp.l=now.l;inp.r=now.r;inp.down=now.down;inp.hold=now.jump;inp.hook=now.hook;inp.boost=now.boost;
