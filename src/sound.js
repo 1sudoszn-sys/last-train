@@ -265,10 +265,10 @@ function settle(dt){const t=ac.currentTime;for(const k in WANT){const[v,pan,x]=W
  for(const k in ON)if(!WANT[k]){const o=ON[k];if(!o.off)o.g.gain.setTargetAtTime(0,t,.05);o.v=0;if((o.off+=dt)>.45){for(const s of o.src)s.stop();o.g.disconnect();delete ON[k]}}}
 // ---------- listening to the race: compare each racer with how they were a frame ago ----------
 let SEEN={T:9e9,sp:0};
-const floorKind=p=>p.onT?'train':GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3)?'goo':onStrip(p)?'strip':ONE.some(s=>p.x>s.x-14&&p.x<s.x+s.w+14&&Math.abs(s.y-p.y)<3)||S.some(s=>s.k==='car'&&p.x>s.x&&p.x<s.x+s.w&&Math.abs(s.y-p.y)<3)?'metal':'stone';
+const floorKind=p=>p.onT?'train':p.ct?'metal':GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3)?'goo':onStrip(p)?'strip':ONE.some(s=>p.x>s.x-14&&p.x<s.x+s.w+14&&Math.abs(s.y-p.y)<3)||S.some(s=>/^(car|box|roof|shed|steel|amp)$/.test(s.k)&&p.x>s.x&&p.x<s.x+s.w&&Math.abs(s.y-p.y)<3)?'metal':'stone';
 const LASTING=['mosh','ghost','cloud','star','fire','hype','under','kart'],AILING=['mute','flip','slo','frz'];
 // take-offs, landings and tricks that the animation spots
-function heard(e,p){if(p.ghost>0&&p.id!==me)return;if(e==='land'){const k=floorKind(p);sfx(k==='goo'?'splat':k==='stone'||k==='strip'?'land':'landmetal',p,sat((p.S?.vy??600)/1200)*.7+.3)}else sfx(e,p)}
+function heard(e,p){if(p.ghost>0&&p.id!==me)return;if(e==='land'){if(p.pad>=0)return;const k=floorKind(p);sfx(k==='goo'?'splat':k==='stone'||k==='strip'?'land':'landmetal',p,sat((p.S?.vy??600)/1200)*.7+.3)}else sfx(e,p)}
 function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T,sp:0,box:G.box.map(()=>1),led:null,n:0};for(const p of G.ps)p.S=null}
  for(const p of G.ps){if(p.out||!p.A){p.S=null;continue}const s=p.S,own=p===m,v=Math.abs(p.vx),A=p.A,hid=p.ghost>0&&!own,n=p.S={x:p.x,vy:p.vy,vx:p.vx,v,g:p.ground,rope:!!p.rope,hk:p.hk,back:!!p.hk?.back,boost:p.boosting,slide:p.slide&&p.ground,wr:p.wr>0,stun:p.stun>0,ride:p.ride>0,item:p.item,spc:p.spc,fast:s?.fast?v>MAXV*.86:v>=MAXV*.985,st:A.st,ph:A.ph,dive:p.dive,pad:p.ground&&onStrip(p),wall:p.wall};
   for(const k of LASTING)n[k]=p[k];for(const k of AILING)n[k]=p[k]>0;if(!s||T<=0||hid){if(p.chg>0)hum('spin',.7,p,p.chg);continue}
@@ -306,7 +306,7 @@ function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T
   const l=alive().filter(p=>!p.dummy);if(m&&!m.out&&l.length>1&&T>2){const a=l.every(p=>p===m||p.prog<m.prog);if(a!==SEEN.led){SEEN.lt=(SEEN.lt||0)+dt;if(SEEN.lt>.35){if(SEEN.led!==null)sfx(a?'lead':'lost');SEEN.led=a;SEEN.lt=0}}else SEEN.lt=0}}
  SEEN.T=T}
 // a drip, a far-off train, a flickering light
-let quiet=3;const around=dt=>{if((quiet-=dt)<0){quiet=2.5+Math.random()*5;const x=(Math.random()-.5)*2200,n=any(['drip','drip','drip','far','chime','squeak','pipe','flicker']),m=mine();sfx(n,m?{x:m.x+x,y:m.y-300}:undefined,m?.8:.3)}};
+let quiet=3;const around=dt=>{if((quiet-=dt)<0){quiet=2.5+Math.random()*5;const x=(Math.random()-.5)*2200,n=any([...MAP.sky?['far','far']:['drip','drip','drip','far'],'chime','squeak','pipe','flicker']),m=mine();sfx(n,m?{x:m.x+x,y:m.y-300}:undefined,m?.8:.3)}};
 // ---------- the beats: original loops, played one sixteenth note at a time ----------
 // lead: semitones above the key in base 36, one per sixteenth. hat: 1 is a hit, 2 and 3 are rolls. s: which sound the lead has
 const SONGS=[{bpm:136,key:33,roots:[0,8,3,10],lead:'c...7...a.7.3...c...f...e.c.a...',bass:'x.....x...x.....',hat:'1.1.1.1.1.1.1.2.',s:0},
@@ -356,7 +356,7 @@ function mixer(dt){if(!ac||ac.state!=='running'||muted)return;WANT={};const race
 function setMute(v){muted=v;lset('lt-mute',v?'1':'');song.muted=v;for(const k of TRACKS)if(k.a)k.a.muted=v;if(ac)BUS.out.gain.setTargetAtTime(v?0:.62,ac.currentTime,.015);$('mute').setAttribute('aria-pressed',v);$('mute').title=v?'Sound is off':'Sound is on';$('muteAll').textContent=v?'Turn sound on':'Mute everything';if(v&&ac){WANT={};settle(9)}else sfx('unmute')}
 // ---------- the menus ----------
 function lobby(){const net=role!=='solo'&&!$('room').hidden,o=lobby.o,n=net?roster.map(r=>r.id+':'+r.ch+':'+r.ok):null;lobby.o=n;if(!n||!o){if(n)sfx('room');return}if(n.length>o.length)sfx('join');else if(n.length<o.length)sfx('leave');else n.forEach((q,i)=>{if(q!==o[i]&&!q.startsWith(me+':'))sfx(q.endsWith('true')?'okay':'move',undefined,.6)})}
-{const LOUDER='#lock,#pm,#pGo,#pBack,#side0,#side1,#modes button,.card,.opt,#mute,#muteAll,#invite,#leave,#quit,.tb,[data-open],[data-shut]',btn=e=>e.target.closest?.('button,.opt,input[type=range]');let on=null;
+{const LOUDER='#map,#rule,#trail,#lock,#pm,#pGo,#pBack,#side0,#side1,#modes button,.card,.opt,#mute,#muteAll,#invite,#leave,#quit,.tb,[data-open],[data-shut]',btn=e=>e.target.closest?.('button,.opt,input[type=range]');let on=null;
  addEventListener('pointerover',e=>{const b=btn(e);if(b&&b!==on&&e.pointerType==='mouse'&&!b.disabled)sfx('hover');on=b});
  addEventListener('click',e=>{const b=btn(e);if(b&&b.matches('button')&&!b.matches(LOUDER))sfx('click')},true);
  for(const d of document.querySelectorAll('dialog')){d.addEventListener('close',()=>sfx(d.id==='dPrac'?'resume':'shut'))}

@@ -35,6 +35,8 @@ const r=await p.evaluate(()=>{PR={...PR0,mode:0};window.requestAnimationFrame=()
  role='host';me='h';G.ps[1].dummy=G.ps[1].bot=false;G.ps[1].id='z';M().id='h';G.phase='run';G.time=SHUT-.1;put(1700,3300);Object.assign(G.ps[1],{x:1800,y:3300,prog:M().prog+90,out:false});go(40);G.ps[1].prog=M().prog-200;go(40);G.ps[1].prog=M().prog+200;go(40);referee=()=>{};
  G.cx=M().x+1170;const c0=camera;camera=()=>{};go(40);camera=c0;fire({k:'out',id:'z'});roundWon(M());go(20);fire({k:'out',id:'h'});roundWon(G.ps[1]);go(20);resetRound(1);go(5);
  const g=G;for(const i of[0,1]){G=g;G.over=false;G.ps[i].score=3;G.ps[1-i].score=0;finish('x')}G=g;G.over=false;G.ps.forEach(p=>p.score=0);finish('left');goHome();goHome('x');
+ // the yard: through a door, a turnstile, over a grate and off a speaker
+ lset('lt-map',1);$('solo').click();launch();G.time=1;for(const[k,y]of[['door',3300],['turn',2800],['pad',3300]]){const d=PART.find(d=>d.k===k);put(d.x-90,y,{vx:MAXV,mo:1});K({r:1},30)}put(11800,1560);go(300);goHome();lset('lt-map',0);
  o.never=Object.keys(SFX).filter(k=>!H[k]&&!/^tag/.test(k));o.n=Object.keys(SFX).length+Object.keys(LOOPS).length;for(let i=0;i<60;i++)mixer(1/60);o.left=Object.keys(ON);return o});
 ok('Every sound is set off by the game',!r.never.length,r.never);ok('Lasting sounds stop after the race',r.left.join()==='room',r.left);console.log(r.n,'sounds');
 const v=await p.evaluate(()=>{$('volFx').value='.3';$('volFx').oninput();return[lget('lt-vfx'),+BUS.fx.gain.value.toFixed(2)]});ok('Volume is kept',v[0]==='0.3'&&v[1]===.3,v);

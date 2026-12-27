@@ -1,5 +1,5 @@
 // ---------- what the pickup attacks do. Every machine plays them; each one only knocks over the racers it controls. ----------
-const blocked=(x,y)=>{const s=hitS(x-2,y-2,x+2,y+2);return!!s&&!/grip|low|gate/.test(s.k)};
+const blocked=(x,y)=>{const s=hitS(x-2,y-2,x+2,y+2);return!!s&&!/grip|low|gate|turn/.test(s.k)};
 // how far up or down to aim, from the hands to the racer it is locked on to
 // (lead: how far the gap between them will have changed by the time it lands)
 const lead=(w,q,v,X=q.x-w.x)=>q.vx*Math.hypot(X,q.y-34-w.y)/Math.max(400,v-q.vx*Math.sign(X));
@@ -33,7 +33,7 @@ function runMoves(dt){for(const p of G.ps)p.cast=0;if(G.stop&&(G.stop.t+=dt)>1)G
   if(m.a&&w.t>m.c+m.a)continue;
   for(const q of G.ps){if(q===by||q.out||w.hit.has(q.id))continue;const X=q.x-w.x,Y=q.y-(q.slide?15:34)-w.y,al=X*dx+Y*dy,off=Math.abs(Y*dx-X*dy);
    if(m.v?Math.hypot(X,Y)>m.r+26:al<10||al>w.len+20||off>m.r+(q.slide?12:26))continue;w.hit.add(q.id);
-   const miss=safe(q)||q.inv>0||(!m.big&&(q.slide||q.dive));pop(miss?'Dodged!':m.hit?m.hit:m.big?'Obliterated!':'Blasted!',q.x,q.y-90,miss?'#3fd07c':'#ffd42e',62);if(miss)continue;
+   const miss=safe(q)||q.inv>0||(!m.big&&(q.slide||q.dive));pop(miss?'Dodged!':m.hit?m.hit:m.big?'Obliterated!':'Blasted!',q.x,q.y-90,miss?'#3fd07c':'#ffd42e',62);style(miss?q:by,miss?40:50);if(miss)continue;
    burst(q.x,q.y-40,18,m.col,480);if(q.id===me)G.shake=1;if(q.local&&w.p)q.meter=0;if(q.local)knock(q,q.vx*w.f>0?q.vx*.3:w.f*520,-400,m.s);if(m.v&&!m.thru){w.end=1;break}}}
  G.atk=G.atk.filter(w=>!w.end&&w.t<w.m.c+w.m.d)}
 // burning floor behind a Fire Trail

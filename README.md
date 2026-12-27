@@ -1,13 +1,16 @@
 # Last Train
 
-Race cartoon underground rappers through a slimy subway. Swing, slide and blast your friends.
+Race cartoon underground rappers through a slimy subway and a train yard at night. Swing, slide and blast your friends.
 
 **[Play on itch.io](https://sudoszn.itch.io/last-train)** or **[play on the web](https://1sudoszn-sys.github.io/last-train/)**. Free, no download.
 
 ![Last Train](media/cover.png)
 
 - Stay in the frame while it closes in. Fall off the edge and you're out, last one left takes the round, and three rounds win the match
-- Play 2 to 4 online with a room code, race three computer rivals, or practice alone
+- Two tracks: Last Stop, a subway with trains to dodge, and Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
+- Play 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
+- House rules: 808s only, always max speed, or no power-ups
+- Earn style points for tricks and hits, and unlock eight paint trails that show at max speed
 - Get hit and you go flying like a ragdoll, then get up with extra boost
 - Throws and beams lock on to the closest racer, who gets a moment to slide or jump clear. Every power-up is equally likely
 - 23 racers, each with their own special move
@@ -19,6 +22,7 @@ Race cartoon underground rappers through a slimy subway. Swing, slide and blast 
 |---|---|
 | ![Racing](media/screenshot-1-race.jpg) | ![Picking a racer](media/screenshot-2-pick.jpg) |
 | ![A special move](media/screenshot-3-special.jpg) | ![A beam attack](media/screenshot-4-beam.jpg) |
+| ![The Night Yard, with grates dropping behind the leader](media/screenshot-6-yard.jpg) | ![Four friends on one screen](media/screenshot-7-friends.jpg) |
 
 ## Controls
 
@@ -34,6 +38,8 @@ Race cartoon underground rappers through a slimy subway. Swing, slide and blast 
 | Mute | M, or the speaker button | None |
 | Menu (races against the computer and practice) | P or Esc | Start |
 | Start over (same) | R | Back or View |
+
+With friends on one screen, the first half of the keyboard runs with A and D, jumps with W, slides with S, and has the hook on F, boost on G, power-up on E and special on Q. The second half uses the arrow keys, with K, L, I and O. Every controller is one more player.
 
 On a phone, buttons appear on screen. Volume for sounds and music is under Sound on the title screen, where you can also play your own songs. The game's own Tricks page lists every advanced move.
 
@@ -52,7 +58,9 @@ npm test                # plays the game in a real browser
 |---|---|
 | `src/head.html` | Page, menus and styles |
 | `src/rig.js`, `src/cast.js` | How racers are drawn and animated, the ragdoll, and the 23 racers |
-| `src/core.js` | Map, movement, race rules and online play |
+| `src/core.js` | The subway track, movement, race rules and online play |
+| `src/yard.js` | The train yard: layout, doors, turnstiles, speakers, grates, its look and sounds |
+| `src/extras.js` | House rules, style points, paint trails and friends on one screen |
 | `src/moves.js` | Special moves and anime attacks |
 | `src/prac.js` | Practice menu, races against the computer and the rivals |
 | `src/sound.js` | Every sound, the music player and the backup beats |

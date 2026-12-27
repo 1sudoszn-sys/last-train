@@ -10,7 +10,7 @@ const o=await p.evaluate(()=>{const o={},go=(n,f)=>{for(let i=0;i<n&&G;i++){f?.(
  // the high and the low road are both in the frame early on
  start('versus');G.ps.length=2;Object.assign(G.ps[0],{x:5400,y:2400,vx:0,prog:4760});Object.assign(G.ps[1],{x:5400,y:3420,vx:0,prog:4700});G.cx=5400;G.cy=2300;for(let i=0;i<60;i++)camera(1/60);o.roads=G.ps.map(p=>+edge(p,1).toFixed(2));G=null;
  // whoever leads always fits in the smallest frame, all the way round, on either road
- o.lead=[0,1].map(hi=>{start('versus');G.ps.length=2;const q=G.ps[1],s=step;let w=0,at;q.hi=hi;step=(p,c,dt)=>s(p,p===q?c:ctl(),dt);G.ps[0].out=true;referee=()=>{};PR.train=1;go(60*170,i=>{G.time=90+i/60;if(i>90){const e=edge(q,.3);if(e>w){w=e;at=[q.x|0,q.y|0]}}});step=s;PR.train=0;const laps=q.prog/LOOP;G=null;return[+w.toFixed(2),at,+laps.toFixed(1)]});
+ o.lead=[0,1,2,3].map(k=>{const hi=k%2;lset('lt-map',k>>1);start('versus');G.ps.length=2;const q=G.ps[1],s=step;let w=0,at;q.hi=hi;step=(p,c,dt)=>s(p,p===q?c:ctl(),dt);G.ps[0].out=true;referee=()=>{};PR.train=1;go(60*170,i=>{G.time=90+i/60;if(i>90){const e=edge(q,.3);if(e>w){w=e;at=[q.x|0,q.y|0]}}});step=s;PR.train=0;const laps=q.prog/LOOP;G=null;return[+w.toFixed(2),at,+laps.toFixed(1)]});
  // payback
  const pay=own=>{start('versus');const m=G.ps[0];Object.assign(m,{x:3000,y:3420,meter:.2,spc:9,inv:0});G.ps.length=1;const w=referee;knock(m,300,-300,.35,own);const down=m.stun;let n=0;while(m.stun&&n++<200)step(m,ctl(),1/60);step(m,ctl(),1/60);const v=[+m.meter.toFixed(2),+(9-m.spc-n/60).toFixed(1),+down.toFixed(2)];G=null;return v};o.pay=[pay(0),pay(1)];
  // ragdoll: every racer, every kind of hit, drawn at 144 frames a second
@@ -22,7 +22,7 @@ const o=await p.evaluate(()=>{const o={},go=(n,f)=>{for(let i=0;i<n&&G;i++){f?.(
    if(m.A.rag||m.stun)R.left++;R.tilt=Math.max(R.tilt,Math.abs(turnTo(m.A.spin)))})}
  for(const k in R)R[k]=+R[k].toFixed(2);G=null;return o});
 ok('Practice has no frame',o.practice[0]===1&&!o.practice[2],o.practice);ok('Racing the computer: three rivals who really race',o.versus[0]===4&&o.versus[1]&&o.versus[2]===3,o.versus);
-ok('The frame keeps getting smaller',o.zone.every((z,i)=>!i||z<=o.zone[i-1])&&o.zone[0]===1&&o.zone[2]<.9&&o.zone.at(-1)===.3,o.zone);
+ok('The frame keeps getting smaller',o.zone.every((z,i)=>!i||z<=o.zone[i-1])&&o.zone[0]===1&&o.zone[2]===1&&o.zone[3]<.9&&o.zone.at(-1)===.3,o.zone);
 ok('Left behind means out, three rounds win the match',o.rounds.length===3&&o.rounds.every((r,i)=>i===2||r[0]==='won')&&o.ended,o.rounds);
 ok('Both roads fit in the frame',o.roads.every(e=>e<.9),o.roads);ok('The leader always fits, even in the smallest frame',o.lead.every(l=>l[0]<1&&l[2]>1),o.lead);
 ok('A hit pays back boost and special, a train does not',Math.abs(o.pay[0][0]-.6)<.02&&o.pay[0][1]>2.8&&o.pay[1][0]===.2&&o.pay[1][1]<.2,o.pay);

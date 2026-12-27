@@ -1,14 +1,14 @@
 // ---------- practice menu: change the rules, then pick what the rivals do ----------
 // Every setting is the index of a choice below. Nothing here reaches an online race.
-const PLACES=['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],
+const PLACES=[...CITY.places],
  RATE=[.5,.75,1,1.25,1.5],PACE=[.8,.92,1.02,1.12],GIFTS=Object.keys(ITEMS),NAMES=CH.map(k=>k.n),
  PR0={at:0,spd:2,mo:0,boost:0,sp:0,item:0,safe:0,train:0,mode:1,n:0,who:0,lvl:1,dodge:0,fight:0,gift:0},
  SIDES=[[['ch','Racer',NAMES],['at','Start from',PLACES],['spd','Game speed',RATE.map(r=>r*100+'%')],['mo','Your speed',['Builds up','Always max']],['boost','Boost',['Runs out','Never runs out']],['sp','Special move',['Recharges','Always ready']],['item','Power-up',['From mixtapes',...GIFTS.map(k=>ITEMS[k])]],['safe','When you get hit',['You fall','Nothing happens']],['train','Trains',['On','Off']]],
   [['n','How many',['1','2','3']],['who','Racer',['Mixed',...NAMES]],['lvl','Their speed',['Slow','Medium','Fast','Very fast']],['dodge','Dodge attacks',['Never','Sometimes','Always']],['fight','Attack',['Never','With specials','With power-ups','With both']],['gift','Their power-up',['Random',...GIFTS.map(k=>ITEMS[k])]]]],
  MODES=['Nobody','Stand still','Hop and slide','Race you'],LEN={...Object.fromEntries(SIDES.flat().map(([k,,l])=>[k,l.length])),mode:4};
 // KO: a real race against the computer, with the frame, the rounds and rivals who fight anyone. It keeps its own settings.
-let PR,KO=0,side=0,stale=0;const base=()=>KO?{...PR0,mode:3,n:2,dodge:1,fight:3}:PR0,PKEY=()=>KO?'lt-ko':'lt-prac';
-function rules(ko){KO=ko;PR={...base()};try{const s=JSON.parse(lget(PKEY(),'{}'));for(const k in PR0)PR[k]=num(s?.[k]??PR[k],0,LEN[k]-1)|0}catch{}if(ko)PR.mode=3}
+let PR,KO=0,side=0,stale=0;const base=()=>KO===2?{...PR0,mode:0}:KO?{...PR0,mode:3,n:2,dodge:1,fight:3}:PR0,PKEY=()=>['lt-prac','lt-ko','lt-party'][KO|0];
+function rules(ko){KO=ko;PR={...base()};try{const s=JSON.parse(lget(PKEY(),'{}'));for(const k in PR0)PR[k]=num(s?.[k]??PR[k],0,LEN[k]-1)|0}catch{}if(ko)PR.mode=ko===2?0:3}
 rules(0);
 const solo=()=>role==='solo',held=()=>$('dPrac').open,rate=()=>SPD*(solo()?RATE[PR.spd]:1);
 // lap records only count under the normal rules
@@ -23,14 +23,17 @@ const crew=()=>Array.from({length:PR.mode?PR.n+1:0},(_,i)=>{const ch=PR.who?PR.w
 function recruit(){const m=G.ps[0];if(KO){G.ps=[m,...crew().map((d,i)=>racer(d,i+1))];return again()}G.fly=[];G.atk=[];G.zones=[];G.fires=[];G.ps=[m,...crew().map((d,i)=>{const p=racer(d,i+1);spawn(p,m.x,m.ground?m.y:floorAt(m.x,m.y),m.prog);p.face=m.face;p.inv=.8;return p})];for(const p of G.ps)if(p.dummy)place(p)}
 function again(){sfx('again');for(const p of G.ps)p.score=0;resetRound(0);G.time=-1}
 // Drives a racer round the loop with the same buttons a person has. Even-numbered rivals keep to the floor, odd ones hook along the beams.
-function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=d.n++,hi=p.hi??p.i%2,top=y<1700,shaft=x>14900&&y>1540,o={},dir=top?-1:1;
+function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.hi??p.i%2,way=SEG.findLast(s=>s.at<=((p.prog%LOOP)+LOOP)%LOOP).ux,top=way<-.2||way<.5&&y<1700,shaft=x>14900&&y>1540,o={},dir=top?-1:1;
  if(y<3000&&(x<760&&!p.ground||x<700)){o.l=x>520;o.r=x<440;return o}
  // the climb: planks on alternating sides
- if(shaft){const up=ONE.filter(s=>!s.k&&s.x>14900&&s.y<(p.ground?y-20:y+40)).sort((a,b)=>b.y-a.y)[0],tx=up?up.x+up.w/2:14700;o.r=tx>x+24;o.l=tx<x-24;o.j=p.ground?n%10===0:p.vy>-60&&p.air>0&&n%8===0;return o}
+ if(climb(p,o))return o;
+ if(shaft&&!PART.length){const up=ONE.filter(s=>!s.k&&s.x>14900&&s.y<(p.ground?y-20:y+40)).sort((a,b)=>b.y-a.y)[0],tx=up?up.x+up.w/2:14700;o.r=tx>x+24;o.l=tx<x-24;o.j=p.ground?n%10===0:p.vy>-60&&p.air>0&&n%8===0;return o}
  o.r=dir>0;o.l=!o.r;o.b=p.meter>.25&&!p.rope;
  const f=x+dir*(60+Math.abs(p.vx)*.14),low=S.some(s=>s.k==='low'&&(dir>0?f>s.x-30&&x<s.x+s.w+20:f<s.x+s.w+30&&x>s.x-20)&&y>s.y&&y<s.y+s.h+90),
-  wall=S.some(s=>s.k!=='grip'&&s.k!=='low'&&(dir>0?s.x>x&&s.x<f+40:s.x+s.w<x&&s.x+s.w>f-40)&&s.y<y-4&&s.y+s.h>y-50);
+  wall=S.some(s=>!s.off&&s.k!=='grip'&&s.k!=='low'&&(dir>0?s.x>x&&s.x<f+40:s.x+s.w<x&&s.x+s.w>f-40)&&s.y<y-4&&s.y+s.h>y-50);
  if(low)o.d=1;else if(p.ground&&wall)o.j=1;if(p.wall&&!p.ground){o.j=d.w++%10===0;o.r=p.wall>0;o.l=!o.r}
+ // a door that shut a moment ago: over the roof instead
+ if(PART.some(q=>q.k==='door'&&since(q.i)>.25&&since(q.i)<SHUTS-.4&&(q.x-x)*dir>0&&(q.x-x)*dir<620&&y>q.y-40&&y<q.y+q.h+10)&&(p.ground||p.vy>-260&&p.air>0))o.j=1;
  if(TR&&y>TR.top+20&&(train(G.time)||trainSoon(G.time))&&p.ground&&!low)o.j=1;
  if(RAIL&&top&&(p.ground?x>RAIL[0]-100&&x<RAIL[1]+130:x>RAIL[0]-60&&x<RAIL[1]+60&&p.vy>100&&p.air>0))o.j=1;
  if(hi&&!low){const up=S.some(s=>s.k==='grip'&&s.y<y-100&&s.y>y-660&&(s.x+s.w/2-x)*dir>0&&(s.x+s.w/2-x)*dir<700);if(p.ground&&up&&n%30===0)o.j=1;if(!p.ground&&!p.rope&&p.vy>-300&&up)d.h=1;
@@ -56,23 +59,23 @@ const val=k=>k==='ch'?pick:PR[k],bump1=(k,d)=>setP(k,(val(k)+d+LEN[k])%LEN[k]),u
 function rows(){[0,1].forEach(i=>{$('side'+i).setAttribute('aria-selected',i===side)});$('modes').hidden=!side||!!KO;$('opts').setAttribute('aria-labelledby','side'+side);
  [...$('modes').children].forEach((b,i)=>{b.setAttribute('aria-checked',i===PR.mode);b.tabIndex=i===PR.mode?0:-1});
  for(const r of $('opts').children){const k=r.dataset.k;r.hidden=+r.dataset.s!==side||!!KO&&k==='gift';const l=SIDES[r.dataset.s].find(o=>o[0]===k)[2],v=val(k),ok=useful(k);r.querySelector('b').textContent=l[v];r.setAttribute('aria-valuenow',v);r.setAttribute('aria-valuetext',l[v]);r.classList.toggle('off',!ok);r.classList.toggle('set',ok&&k!=='ch'&&v!==base()[k]);r.tabIndex=ok?0:-1;r.setAttribute('aria-disabled',!ok)}
- $('pBack').textContent='Restart from: '+PLACES[PR.at];$('pNote').hidden=!easy()||!!KO}
+ $('pBack').textContent=KO===2?'Start the match over':'Restart from: '+PLACES[PR.at];$('pNote').hidden=!easy()||!!KO}
 function flip(s){side=s;rows();$('side'+s).focus();sfx('flip')}
-function openPrac(){if(!solo()||!G||$('race').hidden||held())return;rows();$('dPrac').showModal();$('pGo').focus({preventScroll:true});$('dPrac').scrollTop=0;sfx('pause')}
+function openPrac(){if(!solo()||!G||$('race').hidden||held())return;$('dPrac').classList.toggle('duo',KO===2);rows();$('dPrac').showModal();$('pGo').focus({preventScroll:true});$('dPrac').scrollTop=0;sfx('pause')}
 {const d=$('dPrac'),spin=e=>e.target.closest?.('.opt');
  MODES.forEach((n,i)=>{const b=document.createElement('button');b.setAttribute('role','radio');b.textContent=n;b.onclick=()=>setP('mode',i);$('modes').append(b)});
  SIDES.forEach((l,s)=>l.forEach(([k,n,v])=>{const r=document.createElement('div'),t=document.createElement('span'),b=document.createElement('b');r.className='opt';r.dataset.k=k;r.dataset.s=s;for(const[a,q]of[['role','spinbutton'],['aria-label',n],['aria-valuemin',0],['aria-valuemax',v.length-1]])r.setAttribute(a,q);t.textContent=n;
   const arrow=(c,x)=>{const a=document.createElement('i');a.className=c;a.onclick=e=>{e.stopPropagation();if(useful(k))bump1(k,x)};return a};r.append(t,arrow('prev',-1),b,arrow('next',1));r.onclick=()=>{if(useful(k))bump1(k,1)};$('opts').append(r)}));
  $('side0').onclick=()=>flip(0);$('side1').onclick=()=>flip(1);$('pm').onclick=openPrac;$('pGo').onclick=()=>d.close();$('pBack').onclick=()=>{again();d.close()};$('pReset').onclick=()=>{const n=PR.mode+'/'+PR.n+'/'+PR.who;PR={...base()};lset(PKEY(),JSON.stringify(PR));if(n!==PR.mode+'/'+PR.n+'/'+PR.who)recruit();stale=1;rows()};
  // what was pressed to leave the menu must not also fire in the race
- d.onclose=()=>{for(const k in tp)delete tp[k];for(const k in tap)delete tap[k];prev={jump:1,hook:1,item:1,boost:1,sp:1};document.activeElement?.blur()}}
+ d.onclose=()=>{for(const k in tp)delete tp[k];for(const k in tap)delete tap[k];{const h=()=>({jump:1,hook:1,item:1,boost:1,sp:1});prev=h();if(G)for(const p of G.ps)p.was=h()}document.activeElement?.blur()}}
 function stepRow(y){const l=[...$('dPrac').querySelectorAll('button,.opt')].filter(e=>e.tabIndex>=0&&e.offsetParent),i=l.indexOf(document.activeElement),e=l[(i+y+l.length)%l.length];e.focus();e.scrollIntoView({block:'nearest'});sfx('move')}
 function sideways(x){const e=document.activeElement;if(e.dataset?.k)bump1(e.dataset.k,x);else if(e.getAttribute('role')==='radio'){bump1('mode',x);$('modes').children[PR.mode].focus()}else if(e.getAttribute('role')==='tab')flip(1-side);else stepRow(x)}
 addEventListener('keydown',e=>{if($('race').hidden||!solo()||e.ctrlKey||e.metaKey||e.altKey)return;const c=e.code;
- if(!held()){if(!e.repeat&&(c==='KeyP'||c==='Escape')){e.preventDefault();openPrac()}else if(!e.repeat&&c==='KeyR'&&G)again();return}
+ if(!held()){if(KO===2&&c!=='Escape')return;if(!e.repeat&&(c==='KeyP'||c==='Escape')){e.preventDefault();openPrac()}else if(!e.repeat&&c==='KeyR'&&G)again();return}
  const y={ArrowUp:-1,KeyW:-1,ArrowDown:1,KeyS:1}[c],x={ArrowLeft:-1,KeyA:-1,ArrowRight:1,KeyD:1}[c];
  if(y)stepRow(y);else if(x)sideways(x);else if(c==='KeyQ'||c==='KeyE')flip(1-side);else if(c==='KeyP'){if(!e.repeat)$('dPrac').close()}else if((c==='Enter'||c==='Space')&&document.activeElement.dataset?.k)sideways(1);else return;e.preventDefault()});
-function pracPads(){const n=padNow(),hit=k=>n[k]&&!padWas[k];if(hit('st'))held()?$('dPrac').close():openPrac();else if(!held()){if(hit('bk'))again()}
+function pracPads(){const n=padNow(),hit=k=>n[k]&&!padWas[k];if(hit('st'))held()?$('dPrac').close():openPrac();else if(!held()){if(hit('bk')&&KO!==2)again()}
  else{if(hit('u'))stepRow(-1);if(hit('d'))stepRow(1);if(hit('l'))sideways(-1);if(hit('r'))sideways(1);if(hit('q')||hit('e'))flip(1-side);if(hit('b'))$('dPrac').close();else if(hit('a')){const e=document.activeElement;e.dataset?.k?sideways(1):e.click()}}padWas=n}
 // the display is a cassette: you, or the rivals, run on the tape at the speed you chose
 const CAST2=[];
