@@ -98,13 +98,24 @@ th{font:400 21px/1.2 Tag,cursive}#track{overflow-wrap:anywhere}#code{font:400 64
   <section class="sheet wide"><h2>Controls</h2><table>
    <tr><th>Move</th><th>Keyboard</th><th>Controller</th></tr>
    <tr><td>Run</td><td>Left, Right or A, D</td><td>Left stick or D-pad</td></tr>
-   <tr><td>Jump, wall jump</td><td>Space, Up or W</td><td>A or Cross</td></tr>
-   <tr><td>Slide</td><td>Down or S</td><td>Stick down</td></tr>
+   <tr><td>Jump, double jump, wall jump</td><td>Space, Up or W</td><td>A or Cross</td></tr>
+   <tr><td>Slide, or fast fall in the air</td><td>Down or S</td><td>Stick down</td></tr>
    <tr><td>Swing on striped beams (hold)</td><td>X or J</td><td>X, Square or right bumper</td></tr>
    <tr><td>Use power-up</td><td>C or K</td><td>B or Circle</td></tr>
    <tr><td>Boost (hold)</td><td>V or L</td><td>Right trigger</td></tr>
    <tr><td>Mute</td><td>M</td><td>None</td></tr></table>
    <p>On a phone, buttons appear on screen. Drag the left side to run, and pull down to slide.</p></section>
+  <section class="sheet wide"><h2>Tricks</h2><table>
+   <tr><th>Trick</th><th>How</th></tr>
+   <tr><td>Double jump</td><td>Jump again in the air. A wall jump or a swing gives it back.</td></tr>
+   <tr><td>Fast fall</td><td>Hold down in the air. It also dodges mics and CDs.</td></tr>
+   <tr><td>Slope launch</td><td>Fall onto a downhill ramp while facing down it. Bigger falls launch you faster.</td></tr>
+   <tr><td>Drop swing</td><td>Tap swing to snap downward, then hold swing for a faster one.</td></tr>
+   <tr><td>Bunny hop</td><td>At high speed, keep jumping. You lose less speed in the air than on the ground.</td></tr>
+   <tr><td>Slide boost</td><td>Hold boost while sliding to keep your speed.</td></tr>
+   <tr><td>Tackle</td><td>Slide or fast fall into a racer to trip them.</td></tr>
+   <tr><td>Slingshot</td><td>Land a Mic Drop and the cable pulls you forward too.</td></tr>
+   <tr><td>Block</td><td>Boost through an 808 Blast. Drop merch to stop a Mic Drop or Diss Track.</td></tr></table></section>
  </div>
 </main>
 <div id="race" hidden>
@@ -145,6 +156,7 @@ function pose(A,p,k,t,v,vx,win){
   T=[0,-43-3.4*s*c,.06+.3*s,c*2,-.05-.17*s,...a,...b,4-a[0]*.8,21-Math.max(0,-a[0])*.75-3*s,4-b[0]*.8,21-Math.max(0,-b[0])*.75-3*s];
   if(p.boosting){const w=Math.sin(t*34)*3;T[2]=.72;T[4]=-.5;T[11]=-27;T[12]=-2+w;T[13]=-24;T[14]=7-w;A.mood='go'}else if(s>.8)A.mood='go'}
  else if(st==='slide'){T=[-6,-13,-1.22,3,.62,37,-6,-.15+Math.sin(t*30)*.06,24,-13,-.5,-10,17,17,3];A.mood='go'}
+ else if(st==='dive'){rot=.3;T=[0,-40,-.62,3,.45,31,-15,.15,23,-23,-.2,-13,8,-20,-13];A.mood='go'}
  else if(st==='air'){const r=(Math.max(-1,Math.min(1,-p.vy/640))+1)/2,fl=Math.sin(t*17)*5*(1-r);
   T=[0,-46,mix(.02,.2,r)+vx/4200,mix(-2,3,r),mix(.12,-.16,r),mix(14,12,r),mix(-11,-27,r),mix(-.2,.35,r),mix(-13,-11,r),mix(-15,-9,r),mix(.5,1,r),mix(27,24,r),mix(-15+fl,-15,r),mix(-25,-20,r),mix(-15-fl,6,r)];
   A.mood=r<.25?'fall':'go'}
@@ -178,7 +190,7 @@ function animate(p,dt,t,win){
  if(A.rope&&!p.rope&&air&&v>330&&!p.stun)A.flip=.001;
  A.g=p.ground;A.vy=p.vy;A.rope=p.rope;
  if(A.flip){A.flip+=dt/.5;if(A.flip>=1||p.ground||p.rope||p.stun||wall)A.flip=0}
- const st=p.stun>0?'hurt':p.rope?'swing':p.slide?'slide':wall?'wall':air?(A.flip?'flip':'air'):win?'win':v>45?'run':'idle';
+ const st=p.stun>0?'hurt':p.rope?'swing':p.slide?'slide':air&&p.dive?'dive':wall?'wall':air?(A.flip?'flip':'air'):win?'win':v>45?'run':'idle';
  if(st!==A.st){A.st=st;A.age=0;if(st!=='hurt')A.spin=0}
  A.age+=dt;A.thr+=dt;A.slam+=dt;
  if(st==='run')A.ph=(A.ph+v*dt/(5.6*(13+19*Math.min(v/560,1.25))))%1;
@@ -329,7 +341,7 @@ const S=[R(0,0,6600,140),R(0,0,200,1800),R(6300,0,300,1800),
  R(1150,1040,150,484,'low'),R(1580,140,140,524,'low'),R(5480,620,50,80,'gate'),R(4700,570,380,94,'car'),
  ...[[1750,1165,400],[2550,1165,400],[3350,1165,400],[4030,1165,300],[3980,305,330],[3230,305,420]].map(([x,y,w])=>R(x,y,w,24,'grip'))];
 const ONE=[R(2260,1520,230),R(3060,1510,230),R(3760,640,170),R(6210,980,90)];
-const SL=[[4800,1560,5100,1440],[5100,1440,5400,1560],[5500,1560,5950,1260],[2000,700,2400,580],[2400,580,2700,700]];
+const SL=[[200,1400,500,1560],[4800,1560,5100,1440],[5100,1440,5400,1560],[5500,1560,5950,1260],[2000,700,2400,580],[2400,580,2700,700]];
 const STRIP=[R(560,1560,240),R(2700,1680,420),R(4540,1560,200),R(1230,700,240),R(5620,700,240)];
 const BOX=[[1390,1495],[2375,1450],[3175,1440],[5100,1370],[5880,635],[3845,570],[2400,510],[950,635]];
 const PATH=[[700,1500],[5500,1500],[6190,1230],[6190,660],[360,660],[360,1500],[700,1500]],SEG=[];let LOOP=0;
@@ -359,22 +371,23 @@ function moveY(p,dy,t){const ny=p.y+dy,was=p.ground;
  for(const s of ONE)if(p.x+13>s.x&&p.x-13<s.x+s.w&&s.y>=p.y-1&&s.y<=ny+.01&&s.y<y)y=s.y;
  for(const s of SL)if(p.x>=s[0]&&p.x<=s[2]){const q=slopeY(s,p.x);if(q>=p.y-14&&q<=ny+(was?14:.01)&&q<y){y=q;g=(s[3]-s[1])/(s[2]-s[0])}}
  const tr=train(t);if(tr&&p.x>tr.a&&p.x<tr.b&&TT>=p.y-14&&TT<=ny+.01&&TT<y){y=TT;on=true;g=0}
- if(y<1e9){p.y=y;p.vy=0;p.ground=true;p.grade=g;p.onT=on}else{p.y=ny;p.ground=false;p.grade=0;p.onT=false;if(was)p.coy=.09}}
+ if(y<1e9){if(!was&&g*p.face>0&&p.vy>380&&!p.stun){p.vx+=p.face*p.vy*.5;trick(p,'Slope launch')}p.y=y;p.vy=0;p.ground=true;p.grade=g;p.onT=on}else{p.y=ny;p.ground=false;p.grade=0;p.onT=false;if(was)p.coy=.09}}
 function cast(p){const hx=p.x,hy=p.y-42;
  for(const a of[45,54,36,64]){const c=Math.cos(a*Math.PI/180)*p.face,s=-Math.sin(a*Math.PI/180);
-  for(let d=20;d<580;d+=6){const x=hx+c*d,y=hy+s*d,q=hitS(x,y,x+.1,y+.1);if(q){if(q.k==='grip'){p.rope={x,y,l:d};p.ground=false;if(p.id===me)tone(900,500,.09,'square',.05);return}break}}}
+  for(let d=20;d<580;d+=6){const x=hx+c*d,y=hy+s*d,q=hitS(x,y,x+.1,y+.1);if(q){if(q.k==='grip'){p.rope={x,y,l:d,t:0};p.air=1;p.ground=false;if(p.id===me)tone(900,500,.09,'square',.05);return}break}}}
  p.cd=.25;p.miss=.15;if(p.id===me)tone(300,200,.08,'square',.03)}
 function drop(p,kick){if(!p.rope)return;p.rope=null;p.cd=.12;if(kick){p.vx*=1.06;p.vy=Math.min(p.vy-160,p.vy)}}
 function knock(p,vx,vy,s){if(p.inv>0||p.out)return;p.rope=null;p.vx=vx;p.vy=vy;if(vy<0){p.ground=false;p.onT=false}p.stun=s;p.inv=s+1.1;if(p.id===me)tone(200,60,.3,'sawtooth',.1)}
+const trick=(p,s)=>{if(p.id===me&&G.time>p.trk){p.trk=G.time+.7;pop(s,p.x,p.y-120,'#25c9e8',44,p);tone(520,1040,.14,'triangle',.06)}};
 function step(p,c,dt){
- const t=G.time;for(const k of['stun','inv','lock','cd','coy','miss','wallT'])p[k]=Math.max(0,p[k]-dt);c.jump=Math.max(0,c.jump-dt);
+ const t=G.time;for(const k of['stun','inv','lock','cd','coy','miss','wallT','tk'])p[k]=Math.max(0,p[k]-dt);c.jump=Math.max(0,c.jump-dt);
  const can=!p.stun,free=()=>!hitS(p.x-13,p.y-58,p.x+13,p.y-1);let mv=can&&!p.lock?c.r-c.l:0;
  if(mv&&!p.rope)p.face=mv;
- if(can&&c.down&&p.ground)p.slide=true;else if(p.slide&&free())p.slide=false;p.h=p.slide?30:58;
- p.boosting=!!(can&&c.boost&&p.meter>0&&mv&&!p.slide);if(p.boosting)p.meter=Math.max(0,p.meter-.5*dt);
+ if(can&&c.down&&p.ground)p.slide=true;else if(p.slide&&free())p.slide=false;p.h=p.slide?30:58;p.dive=!!(can&&c.down&&!p.ground&&!p.rope);if(p.ground)p.air=1;
+ p.boosting=!!(can&&c.boost&&p.meter>0&&mv);if(p.boosting)p.meter=Math.max(0,p.meter-.5*dt);
  const top=p.boosting?(p.onT?420:860):p.onT?250:560,v=Math.abs(p.vx),same=mv&&Math.sign(p.vx)===mv;
  if(p.rope){}
- else if(p.slide){p.vx=toward(p.vx,0,130*dt);if(Math.abs(p.vx)<170&&(mv||!free()))p.vx=(mv||p.face)*170}
+ else if(p.slide){p.vx=!p.boosting?toward(p.vx,0,130*dt):v<860?toward(p.vx,mv*860,900*dt):p.vx;if(Math.abs(p.vx)<170&&(mv||!free()))p.vx=(mv||p.face)*170}
  else if(p.ground){if(mv)p.vx=same&&v>top?toward(p.vx,mv*top,350*dt):toward(p.vx,mv*top,(same||!v?1700:2800)*(p.boosting?1.5:1)*dt);else p.vx=toward(p.vx,0,(can?2200:1100)*dt)}
  else if(mv)p.vx=same&&v>top?toward(p.vx,mv*top,60*dt):toward(p.vx,mv*top,1250*dt);else if(!p.lock)p.vx=toward(p.vx,0,150*dt);
  if(p.ground&&p.grade)p.vx+=p.grade*(p.slide?1600:300)*dt;
@@ -382,15 +395,18 @@ function step(p,c,dt){
  if(c.jump>0&&can){
   if(p.rope){drop(p,true);p.vy-=260;c.jump=0}
   else if((p.ground||p.coy>0)&&(!p.slide||free())){if(p.onT)p.vx+=TV*.7;p.vy=-840;p.ground=p.onT=p.slide=false;p.h=58;p.coy=0;p.hop=true;c.jump=0;if(p.id===me)tone(260,520,.1,'triangle',.07)}
-  else if(p.wallT>0&&!p.ground){const w=p.wallWas;p.vx=-w*480;p.vy=-770;p.face=-w;p.lock=.17;p.hop=true;c.jump=0;p.wall=p.wallT=0;if(p.id===me)tone(340,680,.1,'triangle',.07)}}
+  else if(p.wallT>0&&!p.ground){const w=p.wallWas;p.vx=-w*480;p.vy=-770;p.face=-w;p.lock=.17;p.hop=true;c.jump=0;p.wall=p.wallT=0;p.air=1;if(p.id===me)tone(340,680,.1,'triangle',.07)}
+  // one more jump in the air, unless the ground is so close that the press is meant for the landing
+  else if(!p.ground&&p.air&&!(p.vy>0&&floorAt(p.x,p.y)-p.y<p.vy*.11)){p.air=0;p.vy=-700;p.hop=true;c.jump=0;if(p.id===me)tone(420,840,.1,'triangle',.07)}}
  if(p.hop&&!c.hold&&p.vy<-430)p.vy=-430;if(p.vy>=0)p.hop=false;
  if(c.cast){c.cast=0;if(can&&!p.rope&&!p.cd&&!p.slide)cast(p)}
- if(p.rope&&(!c.hook||!can))drop(p,can);
- p.vx=num(p.vx,-1300,1300);p.vy=Math.min(1050,p.vy+2000*dt);if(p.wall&&mv===p.wall&&p.vy>240)p.vy=240;
- if(p.rope){const r=p.rope;r.l=Math.max(130,r.l-150*dt);if(p.y-42>r.y+60)p.vx+=p.face*620*dt}
+ // letting go right after hooking snaps you down, which feeds the next swing or ramp
+ if(p.rope&&(!c.hook||!can)){const snap=can&&p.rope.t<.2;drop(p,can&&!snap);if(snap){p.vy=Math.max(0,p.vy)+450;p.cd=.05;trick(p,'Drop swing')}}
+ p.vx=num(p.vx,-1300,1300);p.vy=Math.min(p.dive||p.rope?1400:1050,p.vy+(p.dive?4400:2000)*dt);if(p.wall&&mv===p.wall&&!p.dive&&p.vy>240)p.vy=240;
+ if(p.rope){const r=p.rope;r.t+=dt;r.l=Math.max(130,r.l-150*dt);if(p.y-42>r.y+60)p.vx+=p.face*620*dt}
  const tr0=p.onT;moveX(p,(p.vx+(p.onT?TV:0))*dt);moveY(p,p.vy*dt,t);if(tr0&&!p.onT&&p.ground)p.vx+=TV*.6;
  if(p.rope){const r=p.rope,dx=p.x-r.x,dy=p.y-42-r.y,d=Math.hypot(dx,dy)||1;
-  if(d>r.l){const ux=dx/d,uy=dy/d;moveX(p,-ux*(d-r.l));moveY(p,-uy*(d-r.l),t);const o=p.vx*ux+p.vy*uy;if(o>0){p.vx-=o*ux;p.vy-=o*uy}}
+  if(d>r.l){const ux=dx/d,uy=dy/d;moveX(p,-ux*(d-r.l));moveY(p,-uy*(d-r.l),t);const o=p.vx*ux+p.vy*uy;if(o>0){const s=Math.hypot(p.vx,p.vy);p.vx-=o*ux;p.vy-=o*uy;const q=Math.hypot(p.vx,p.vy);if(!r.taut&&q>s*.3){p.vx*=s*.94/q;p.vy*=s*.94/q}r.taut=1}}
   if(dx*p.face>r.l*.84||dy<24)drop(p,true)}
  if(p.y>1690){p.y=1680;p.vy=0}
  const tr=train(t);if(tr&&!p.onT&&p.y>TT+14&&p.x>tr.a-10&&p.x<tr.b+14)knock(p,780,-780,.5);
@@ -401,6 +417,9 @@ function step(p,c,dt){
   const had=p.item;p.item=had||(role==='solo'?Object.keys(ITEMS)[p.got++%4]:any(alive().every(q=>q===p||q.prog<p.prog)?['bass','merch']:['mic','diss','bass']));
   fire({k:'box',i});burst(b[0],b[1],14,CH[p.ch].tag,260);if(p.id===me){if(!had)pop(ITEMS[p.item],b[0],b[1]-46,'#ffd42e',44);tone(600,1200,.15,'sine',.08)}}});
  if(c.use){c.use=0;if(can)useItem(p)}
+ if(Math.abs(p.vx)>900){if(!p.ss)trick(p,'Superspeed');p.ss=true}else if(Math.abs(p.vx)<700)p.ss=false;
+ // sliding or diving into someone who is not doing the same trips them
+ if(can&&!p.tk&&!p.dummy&&(p.slide||p.dive)&&Math.hypot(p.vx,p.vy)>300){const q=G.ps.find(q=>q!==p&&!q.out&&!(q.inv>0)&&!q.slide&&!q.dive&&Math.abs(q.x-p.x)<34&&Math.abs(q.y-p.y)<46);if(q){p.tk=.8;fire({k:'tackle',by:p.id,to:q.id})}}
  // merch trips anyone who runs into it, and its owner too once it has settled
  if(!p.inv&&!p.dummy){const b=G.merch.find(b=>b.t>(b.by===p.id?1.2:0)&&Math.abs(b.x-p.x)<27&&p.y>b.y-32&&p.y<b.y+12);if(b)fire({k:'trip',by:p.id,n:b.n})}
  const lap=Math.floor(p.prog/LOOP);track(p);
@@ -418,8 +437,9 @@ function applyEv(e){if(!G||!e)return;const by=G.ps.find(p=>p.id===e.by);
  else if((e.k==='mic'||e.k==='diss')&&by){const q=G.ps.find(p=>p.id===e.to),mic=e.k==='mic';if(q){const l=Math.hypot(q.x-by.x,q.y-by.y),d=mic?num(l/1500,.4,.75):num(l/620,.9,1.8);G.fly.push({q,by,d,t:d,hit:0,mic,x:by.x,y:by.y-60});toss(by,e.k);scratch();if(q.id===me){banner((mic?'Mic from ':'Diss from ')+by.name+'. Slide!',d+.3);tone(1200,1200,.1,'square',.05)}}}
  else if(e.k==='merch'&&by){const x=num(e.x,0,6600),y=num(e.y,0,1800),f=e.f<0?-1:1;toss(by,'merch');hiss(.15,500,.15);
   for(let i=0;i<3;i++){const X=x-f*(50+i*80),Y=floorAt(X,y-80);if(!hitS(X-15,Y-28,X+15,Y-2))G.merch.push({x:X,y:Y,y0:y-60,t:-i*.07,by:by.id,n:e.n+'.'+i})}G.merch=G.merch.slice(-24)}
+ else if(e.k==='tackle'&&by){const q=G.ps.find(p=>p.id===e.to);if(q&&q!==by&&!q.out&&!(q.inv>0)&&!q.slide&&!q.dive&&Math.hypot(q.x-by.x,q.y-by.y)<200){burst(q.x,q.y-14,12,'#fff',420);pop('Tackled!',q.x,q.y-90,'#ff8a3c',60);hiss(.15,400,.3);if(q.local)knock(q,q.vx*.3,-320,.35)}}
  else if(e.k==='trip'&&by){const b=G.merch.find(b=>b.n===e.n);G.merch=G.merch.filter(q=>q!==b);if(b){burst(b.x,b.y-16,14,'#e0a45c',420);pop('Tripped!',b.x,b.y-90,'#ff8a3c',60);hiss(.2,700,.3)}if(by.local)knock(by,by.vx*.35,-340,.35)}
- else if(e.k==='bass'&&by){const x=num(e.x,0,6600),y=num(e.y,0,1800);G.rings.push({x,y,t:0});if(by.A)by.A.slam=0;boom();G.shake=1;pop('808!',x,y-70,'#ff4f93',92);burst(x,y+26,26,'#ffd42e',620);for(const q of G.ps)if(q.local&&q!==by&&!q.out&&Math.hypot(q.x-x,q.y-30-y)<340)knock(q,q.vx*.3+(q.x<x?-1:1)*160,-520,.35)}
+ else if(e.k==='bass'&&by){const x=num(e.x,0,6600),y=num(e.y,0,1800);G.rings.push({x,y,t:0});if(by.A)by.A.slam=0;boom();G.shake=1;pop('808!',x,y-70,'#ff4f93',92);burst(x,y+26,26,'#ffd42e',620);for(const q of G.ps)if(q.local&&q!==by&&!q.out&&Math.hypot(q.x-x,q.y-30-y)<340)if(q.boosting)trick(q,'Blocked!');else knock(q,q.vx*.3+(q.x<x?-1:1)*160,-520,.35)}
  else if(e.k==='out'){const q=G.ps.find(p=>p.id===e.id);if(q&&!q.out){q.out=true;q.rope=null;q.outAt=G.time;tone(400,70,.5,'sawtooth',.08);pop('Out!',num(q.x,G.cx-520,G.cx+520),num(q.y-50,G.cy-240,G.cy+240),'#ff4b3e',80);burst(q.x,q.y-40,24,CH[q.ch].tag,500);G.shake=.6;if(G.ps.length>2||q.id===me)banner(q.id===me?"You're out":q.name+' is out',1.4)}}}
 const fire=e=>{applyEv(e);send({m:'ev',e})};
 // ---------- rounds ----------
@@ -429,7 +449,7 @@ function racer(d,i){return{id:d.id,name:d.name,ch:d.ch,i,score:0,local:d.id===me
 const SPOTS=[[2462,1520],[4640,1560],[6090,1260],[5850,700],[2900,700],[900,700],[1060,1560]],NOP=ctl();
 function place(d){const[x,y]=SPOTS[d.spot=((d.spot??-1)+1)%SPOTS.length];let b=1e9,at=0;for(const s of SEG){const t=num((x-s.a)*s.ux+(y-60-s.b)*s.uy,0,s.l),e=Math.hypot(s.a+s.ux*t-x,s.b+s.uy*t-y+60);if(e<b){b=e;at=s.at+t}}const m=G.ps[0].prog;while(at<m)at+=LOOP;Object.assign(d,{x,y,nx:x,ny:y,vx:0,vy:0,face:-1,stun:0,inv:0,ground:true,prog:at,A:null})}
 function resetRound(n){G.n=n;G.time=-3;G.box=BOX.map(()=>0);G.fly=[];G.merch=[];G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
- G.ps.forEach((p,i)=>{const x=760+((i+n)%G.ps.length)*52;Object.assign(p,{x,y:1560,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog:x-700,nx:x,ny:1560,A:null,got:0});if(p.dummy)place(p)});
+ G.ps.forEach((p,i)=>{const x=760+((i+n)%G.ps.length)*52;Object.assign(p,{x,y:1560,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog:x-700,nx:x,ny:1560,A:null,got:0,air:1,dive:false,tk:0,trk:0,ss:false,tr:null});if(p.dummy)place(p)});
  G.cx=940;G.cy=1360;Object.assign(inp,ctl())}
 function begin(l){if(role==='solo')l=[...l,{id:'target',name:'Target',ch:(l[0].ch+3)%8}];G={ps:l.map(racer),best:+lget('lt-best',0),net:0,over:false};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
 const zoneAt=t=>role==='solo'||t<25?1:Math.max(.35,1-(t-25)/85);
@@ -442,7 +462,11 @@ function tick(dt){if(!G||G.over)return;readInput();const b=G.time;G.time+=dt;G.m
  if(trainSoon(G.time)&&!trainSoon(b))tone(311,300,.9,'sawtooth',.05);
  for(const p of G.ps){if(p.out)continue;if(p.local)step(p,p.dummy?NOP:inp,dt);else{p.nx+=(p.vx+(p.onT?TV:0))*dt;if(!p.ground&&!p.rope)p.ny+=p.vy*dt;p.x+=(p.nx-p.x)*Math.min(1,16*dt);p.y+=(p.ny-p.y)*Math.min(1,20*dt);const l=p.face>0?p.x+14:p.x-17,h=!p.ground&&!p.rope&&hitS(l,p.y-46,l+3,p.y-12);p.wall=h&&h.k!=='grip'?p.face:0}}
  if(role==='solo'){const d=G.ps[1];if(G.ps[0].prog>d.prog+760)place(d)}
- for(const f of G.fly){f.t-=dt;if(f.t<=0&&!f.hit){f.hit=f.q.slide?2:1;const q=f.q;if(q.out)continue;pop(f.hit===2?'Dodged!':f.mic?'Yoink!':'Dissed!',q.x,q.y-90,f.hit===2?'#3fd07c':'#ffd42e',60);if(f.hit===1){burst(q.x,q.y-40,16,'#ffd42e',420);tone(700,120,.2,'square',.07);if(q.id===me)G.shake=.7;if(q.local)f.mic?knock(q,Math.sign(f.by.x-q.x)*360,-300,.35):knock(q,q.vx*.15,-430,.45)}}}
+ for(const f of G.fly){f.t-=dt;if(f.t<=0&&!f.hit){const q=f.q;f.hit=q.slide||q.dive?2:1;if(q.out)continue;
+  // merch dropped just in time takes the hit instead
+  const box=f.hit===1&&G.merch.find(b=>b.by===q.id&&b.t<2&&Math.hypot(b.x-q.x,b.y-q.y)<300);if(box){f.hit=2;G.merch=G.merch.filter(b=>b!==box);burst(box.x,box.y-16,12,'#e0a45c',420)}
+  if(f.hit===1&&f.mic&&f.by.local&&!f.by.out){f.by.vx=num(f.by.vx+Math.sign(q.x-f.by.x)*300,-1300,1300);trick(f.by,'Slingshot')}
+  pop(box?'Blocked!':f.hit===2?'Dodged!':f.mic?'Yoink!':'Dissed!',q.x,q.y-90,f.hit===2?'#3fd07c':'#ffd42e',60);if(f.hit===1){burst(q.x,q.y-40,16,'#ffd42e',420);tone(700,120,.2,'square',.07);if(q.id===me)G.shake=.7;if(q.local)f.mic?knock(q,Math.sign(f.by.x-q.x)*360,-300,.35):knock(q,q.vx*.15,-430,.45)}}}
  {const tr=train(G.time);G.merch=G.merch.filter(b=>{b.t+=dt;const hit=tr&&b.y>1600&&b.x>tr.a&&b.x<tr.b;if(hit)burst(b.x,b.y-16,10,'#e0a45c',420);return!hit&&b.t<40})}
  G.fly=G.fly.filter(f=>f.t>-.35);for(const r of G.rings)r.t+=dt;G.rings=G.rings.filter(r=>r.t<.5);
  camera(dt);
@@ -456,10 +480,10 @@ function referee(dt){
 function roundWon(w){G.phase='won';G.wait=3;if(w)for(let i=0;i<5;i++)burst(w.x,w.y-80,10,LINE[i],560);if(w){banner(w.id===me?'You win the round!':w.name+' wins the round',3);tone(w.id===me?500:300,w.id===me?1500:200,.5,'triangle',.1)}}
 function finish(s){G.over=true;G=null;roomView();say(s)}
 // ---------- network: the host relays; each player moves their own racer ----------
-let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v2-';
+let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v3-';
 function send(o,skip){if(role==='host'){for(const[id,c]of conns)if(id!==skip&&c.open)c.send(o)}else if(role==='client'&&up?.open)up.send(o)}
-const pack=p=>({id:p.id,x:p.x,y:p.y,vx:p.vx,vy:p.vy,f:p.face,g:p.ground,t:p.onT,l:p.slide,s:p.stun,i:p.inv,b:p.boosting,r:p.rope&&[p.rope.x,p.rope.y],p:p.prog});
-function unpack(p,s){p.nx=num(s.x,0,6600);p.ny=num(s.y,0,1800);if(Math.hypot(p.nx-p.x,p.ny-p.y)>260){p.x=p.nx;p.y=p.ny}p.vx=num(s.vx,-1300,1300);p.vy=num(s.vy,-1300,1300);p.face=s.f<0?-1:1;p.ground=!!s.g;p.onT=!!s.t;p.slide=!!s.l;p.h=p.slide?30:58;p.stun=num(s.s,0,2);p.inv=num(s.i,0,3);p.boosting=!!s.b;p.rope=Array.isArray(s.r)?{x:num(s.r[0],0,6600),y:num(s.r[1],0,1800)}:null;p.prog=num(s.p,-9999,1e7)}
+const pack=p=>({id:p.id,x:p.x,y:p.y,vx:p.vx,vy:p.vy,f:p.face,g:p.ground,t:p.onT,l:p.slide,d:p.dive,s:p.stun,i:p.inv,b:p.boosting,r:p.rope&&[p.rope.x,p.rope.y],p:p.prog});
+function unpack(p,s){p.nx=num(s.x,0,6600);p.ny=num(s.y,0,1800);if(Math.hypot(p.nx-p.x,p.ny-p.y)>260){p.x=p.nx;p.y=p.ny}p.vx=num(s.vx,-1300,1300);p.vy=num(s.vy,-1300,1300);p.face=s.f<0?-1:1;p.ground=!!s.g;p.onT=!!s.t;p.slide=!!s.l;p.dive=!!s.d;p.h=p.slide?30:58;p.stun=num(s.s,0,2);p.inv=num(s.i,0,3);p.boosting=!!s.b;p.rope=Array.isArray(s.r)?{x:num(s.r[0],0,6600),y:num(s.r[1],0,1800)}:null;p.prog=num(s.p,-9999,1e7)}
 function netState(){if(role==='solo')return;const m=G.ps.find(p=>p.id===me);if(role==='client'){if(m)send({m:'s',n:G.n,a:[pack(m)]})}else send({m:'s',n:G.n,a:G.ps.map(pack)})}
 let libP=null;
 function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(Error("Couldn't load the online part. Check your internet connection."))};document.head.append(s)})}
@@ -478,7 +502,7 @@ function fromClient(c,d){
   conns.set(c.peer,c);roster.push({id:c.peer,name:cleanName(d.name),ch:num(d.ch,0,7)|0});roomView();return}
  if(conns.get(c.peer)!==c||!G)return;
  if(d.m==='s'&&d.n===G.n){const p=G.ps.find(p=>p.id===c.peer);if(p&&d.a?.[0])unpack(p,d.a[0])}
- else if(d.m==='ev'&&d.e&&['box','mic','bass','diss','merch','trip'].includes(d.e.k)){d.e.by=c.peer;applyEv(d.e);send({m:'ev',e:d.e},c.peer)}}
+ else if(d.m==='ev'&&d.e&&['box','mic','bass','diss','merch','trip','tackle'].includes(d.e.k)){d.e.by=c.peer;applyEv(d.e);send({m:'ev',e:d.e},c.peer)}}
 function dropClient(c){if(conns.get(c.peer)!==c)return;const id=c.peer,who=roster.find(r=>r.id===id);conns.delete(id);roster=roster.filter(r=>r.id!==id);
  if(!G){roomView();return}G.ps=G.ps.filter(p=>p.id!==id);G.fly=G.fly.filter(f=>f.q.id!==id&&f.by.id!==id);send({m:'left',id});if(G.ps.length<2)finish((who?.name||'A player')+' left the match.')}
 async function joinRoom(){const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(code))return say('Enter the 5-character room code.');
@@ -583,7 +607,7 @@ function build(){
 // ---------- effects ----------
 function burst(x,y,n,col,sp=300,kind='dot'){if(!G)return;if(calm)n=Math.ceil(n/4);for(let i=0;i<n&&G.fx.length<220;i++){const a=Math.random()*TAU,v=sp*(.3+Math.random()*.7);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,r:3+Math.random()*7,t:0,d:.35+Math.random()*.4,col,kind,gr:900})}}
 function puff2(x,y,n,vx=0){if(!G)return;if(calm)n=1;for(let i=0;i<n&&G.fx.length<220;i++)G.fx.push({x:x+(Math.random()-.5)*26,y:y-4,vx:vx*.4+(Math.random()-.5)*170,vy:-Math.random()*70,r:6+Math.random()*8,t:0,d:.28+Math.random()*.25,col:'#fff',kind:'puff',gr:-60})}
-function pop(s,x,y,col,size=60){if(G&&G.pops.length<8)G.pops.push({s,x,y,t:0,col,size})}
+function pop(s,x,y,col,size=60,who){if(G&&who)G.pops=G.pops.filter(q=>!q.who);if(G&&G.pops.length<8)G.pops.push({s,x,y,t:0,col,size,who})}
 function itemIcon(c,it,x,y,s=1,t=0){c.save();c.translate(x,y);c.scale(s,s);
  if(it==='mic')micIcon(c,-3,-3,1.05,.7+Math.sin(t*4)*.08);
  else if(it==='diss')disc(c,0,0,1.05,Math.sin(t*3)*.4);
@@ -642,6 +666,9 @@ function render(now){requestAnimationFrame(render);const t=now/1000,dt=Math.min(
  drawFx(true);
  for(const r of G.rings){const k=ease(sat(r.t*2.4)),R=340*k,q=[];for(let i=0;i<44;i++){const a=i/44*TAU,z=R*(i%2?.93:1.05);q.push([r.x+Math.cos(a)*z,r.y+Math.sin(a)*z*.86])}g.globalAlpha=sat(2-r.t*4);const h=hard(q);for(const[w,c]of[[34,INK],[24,'#ff4f93'],[12,LOWC],[4,'#fff']]){g.lineWidth=w*(1.1-k*.6);g.strokeStyle=c;g.stroke(h)}g.globalAlpha=1}
  for(const p of[...G.ps.filter(q=>q!==m),...(m?[m]:[])])if(!p.out&&vis(p.x-90,p.y-120,180,150)){
+  // superspeed leaves a painted streak
+  const tr=p.tr||=[];if(tr[0]&&Math.hypot(tr[0][0]-p.x,tr[0][1]-p.y+32)>200)tr.length=0;tr.unshift([p.x,p.y-32]);tr.length=Math.min(tr.length,13);
+  if(!calm&&Math.abs(p.vx)>820&&tr.length>2){const e=tr.at(-1);for(const[w,c]of[[25,CH[p.ch].tag],[9,'#ffffff']]){const f=g.createLinearGradient(p.x,0,e[0],0);f.addColorStop(0,c+'cc');f.addColorStop(1,c+'00');g.fillStyle=f;g.beginPath();tr.forEach(([x,y],i)=>g.lineTo(x,y-w*(1-i/tr.length)));for(let i=tr.length-1;i>=0;i--)g.lineTo(tr[i][0],tr[i][1]+w*(1-i/tr.length));g.fill()}}
   g.fillStyle='#15101a55';const fy=floorAt(p.x,p.y-6);if(fy-p.y<260){g.beginPath();g.ellipse(p.x,(p.onT?p.y:fy)+3,num(26-(fy-p.y)*.07,8,26),5,0,0,7);g.fill()}
   g.save();g.translate(p.x,p.y);g.scale(SCALE,SCALE);if(p.inv>0&&!p.stun&&!calm&&Math.floor(t*12)%2)g.globalAlpha=.55;drawRacer(g,p,t+p.i);g.restore();g.globalAlpha=1;
   const hx=p.x+(p.A.hand?.[0]||0)*SCALE,hy=p.y+(p.A.hand?.[1]||-60)*SCALE;
@@ -655,7 +682,7 @@ function render(now){requestAnimationFrame(render);const t=now/1000,dt=Math.min(
   for(const[w,c]of[[9,INK],[4.5,'#ff4f93']]){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();for(let i=0;i<=22;i++){const q=i/22,o=Math.sin(q*13-t*30)*am*Math.sin(q*Math.PI);g.lineTo(mix(x0,x,q)+nx*o,mix(y0,y,q)+ny*o)}g.stroke()}
   micIcon(g,x,y,1.15,f.hit?1.6:t*18)}
  drawFx(false);
- for(const q of G.pops){const s=q.t<.12?mix(.4,1.18,q.t/.12):q.t<.2?mix(1.18,1,(q.t-.12)/.08):1;put(g,piece(q.s,q.size,q.col,undefined,0),q.x,q.y-q.t*40,s*(calm?1:1)*Math.max(1,HS*.8),-.08,sat((.9-q.t)*5))}
+ for(const q of G.pops){if(q.who){q.x=q.who.x;q.y=q.who.y-120}const s=q.t<.12?mix(.4,1.18,q.t/.12):q.t<.2?mix(1.18,1,(q.t-.12)/.08):1;put(g,piece(q.s,q.size,q.col,undefined,0),q.x,q.y-q.t*40,s*(calm?1:1)*Math.max(1,HS*.8),-.08,sat((.9-q.t)*5))}
  g.restore();
  const z=zoneAt(T);if(z<1){const w=640*z,h=360*z,q=new Path2D;q.rect(0,0,1280,720);q.rect(640+w,360-h,-2*w,2*h);g.fillStyle='#e8322bb8';g.fill(q,'evenodd');for(const[l,c]of[[16,INK],[8,'#fff']]){g.strokeStyle=c;g.lineWidth=l;g.strokeRect(640-w,360-h,2*w,2*h)}}
  hud(T,t,m,soon)}
@@ -701,7 +728,7 @@ setInterval(()=>{const n=performance.now();acc+=Math.min(1.2,(n-last)/1000);last
 Promise.all([document.fonts.load('40px Tag'),document.fonts.load('600 20px Body')]).catch(()=>{}).then(()=>{build();menu();requestAnimationFrame(render);
  // draw the big in-race words now, so the first hit or countdown never stutters
  for(const n of['3','2','1'])piece(n,190,'#ff4f93','#ffd42e').keep=1;piece('Go!',190,'#3fd07c','#ffd42e').keep=1;piece('Slide',64,TOPC,LOWC).keep=1;piece('Train coming',56,'#fff','#ffe3df',0).keep=1;
- for(const[w,z,c]of[['808!',92,'#ff4f93'],['Yoink!',60,'#ffd42e'],['Dodged!',60,'#3fd07c'],['Out!',80,'#ff4b3e'],['Mic Drop',44,'#ffd42e'],['808 Blast',44,'#ffd42e'],['Diss Track',44,'#ffd42e'],['Merch Drop',44,'#ffd42e'],['Dissed!',60,'#ffd42e'],['Tripped!',60,'#ff8a3c']])piece(w,z,c,undefined,0).keep=1});
+ for(const[w,z,c]of[['808!',92,'#ff4f93'],['Yoink!',60,'#ffd42e'],['Dodged!',60,'#3fd07c'],['Out!',80,'#ff4b3e'],['Mic Drop',44,'#ffd42e'],['808 Blast',44,'#ffd42e'],['Diss Track',44,'#ffd42e'],['Merch Drop',44,'#ffd42e'],['Dissed!',60,'#ffd42e'],['Tripped!',60,'#ff8a3c'],['Tackled!',60,'#ff8a3c'],['Blocked!',60,'#ffd42e'],...['Slope launch','Drop swing','Slingshot','Superspeed','Blocked!'].map(w=>[w,44,'#25c9e8'])])piece(w,z,c,undefined,0).keep=1});
 </script>
 </body>
 </html>
