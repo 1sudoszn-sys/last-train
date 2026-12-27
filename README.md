@@ -1,1 +1,69 @@
-# last-train
+# Last Train
+
+Race cartoon underground rappers through a slimy subway. Swing, slide and blast your friends.
+
+**[Play on itch.io](https://sudoszn.itch.io/last-train)** or **[play on the web](https://1sudoszn-sys.github.io/last-train/)**. Free, no download.
+
+![Last Train](media/cover.png)
+
+- 1 to 4 players online with a room code, or practice alone against computer rivals
+- 23 racers, each with their own special move
+- Grapple hooks, wall runs, slides, trains to dodge, and speed that builds until you hit max
+- Its own music, and over 200 sounds for every step, swing, hit and special move, all made in code
+- Keyboard, controller or phone
+
+| | |
+|---|---|
+| ![Racing](media/screenshot-1-race.jpg) | ![Picking a racer](media/screenshot-2-pick.jpg) |
+| ![A special move](media/screenshot-3-special.jpg) | ![A beam attack](media/screenshot-4-beam.jpg) |
+
+## Controls
+
+| Move | Keyboard | Controller |
+|---|---|---|
+| Run | Left, Right or A, D | Left stick or D-pad |
+| Jump, double jump, wall jump | Space, Up or W | A or Cross |
+| Slide, or fast fall in the air | Down or S | Stick down |
+| Shoot the hook, hold to swing on striped beams | X or J | X, Square or right bumper |
+| Special move | Z or I | Y, Triangle or left bumper |
+| Use power-up | C or K | B or Circle |
+| Boost (hold) | V or L | Either trigger |
+| Mute | M, or the speaker button | None |
+| Practice menu | P or Esc | Start |
+| Restart practice | R | Back or View |
+
+On a phone, buttons appear on screen. Volume for sounds and music is under Sound on the title screen, where you can also play your own songs. The game's own Tricks page lists every advanced move.
+
+## Changing the game
+
+`index.html` is the game, built from `src/`. Edit `src/`, not `index.html`. The two songs sit next to it in `music/`. To change one, replace the file and set its end and drop times in `TRACKS` in `src/sound.js`.
+
+```
+python3 src/build.py    # rebuild index.html
+npm install             # once, for the checks
+npx playwright install chromium
+npm test                # plays the game in a real browser
+```
+
+| Folder | What's in it |
+|---|---|
+| `src/head.html` | Page, menus and styles |
+| `src/rig.js`, `src/cast.js` | How racers are drawn and animated, and the 23 racers |
+| `src/core.js` | Map, movement, race rules and online play |
+| `src/moves.js` | Special moves and anime attacks |
+| `src/prac.js` | Practice menu and computer rivals |
+| `src/sound.js` | Every sound, the music player and the backup beats |
+| `src/art.js` | Level, effects and screens |
+| `music/` | The two songs |
+| `media/` | Cover and screenshots for the store page |
+| `tests/` | The checks |
+
+**Updating the game:** pushing to `main` updates the web version by itself. For itch.io, open Edit game, upload a zip of `index.html` and the `music` folder (`zip -r last-train-itch.zip index.html music`) in place of the old file and tick "This file will be played in the browser".
+
+## Credits
+
+Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. Races shuffle them with three beats made for the game.
+
+Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com).
+
+Fan-made and free. Not affiliated with any artist or show.

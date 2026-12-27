@@ -1,0 +1,28 @@
+// The practice menu, with real key presses. node menu.js
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))},K=async(...k)=>{for(const q of k)await p.keyboard.press(q)},E=f=>p.evaluate(f);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n').slice(1,3).join('|'))});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);await E(()=>{$('solo').click();launch()});await p.waitForTimeout(300);
+ok('Menu button shows in practice',await p.isVisible('#pm'),'');await K('p');const t0=await E(()=>G.time);await p.waitForTimeout(500);ok('P opens it and the race stands still',await E(()=>held())&&t0===await E(()=>G.time),t0);
+await p.screenshot({path:'m_a.png'});
+const set=(k,v)=>p.evaluate(([k,v])=>setP(k,v),[k,v]);
+await E(()=>document.querySelector('[data-k=boost]').focus());await K('ArrowRight');ok('Right changes a setting',await E(()=>PR.boost===1),await E(()=>PR.boost));await K('ArrowDown');ok('Down moves to the next row',await E(()=>document.activeElement.dataset.k==='sp'),'');await K('a');ok('Left wraps round',await E(()=>PR.sp===1),'');
+await K('e');ok('E turns to side B',await E(()=>side===1&&!$('modes').hidden),'');await K('ArrowDown');await K('ArrowRight','ArrowRight');ok('Rivals set to race',await E(()=>PR.mode===3&&!G.ps[1].dummy),await E(()=>PR.mode));await set('n',2);await p.waitForTimeout(500);await p.screenshot({path:'m_b.png'});
+ok('Three rivals join',await E(()=>G.ps.length===4),'');await K('Escape');await p.waitForTimeout(200);ok('Esc closes it',!(await E(()=>held())),'');
+const x0=await E(()=>G.ps.map(p=>p.prog));await p.waitForTimeout(4500);const x1=await E(()=>G.ps.map(p=>Math.round(p.prog)));ok('Rivals run on their own',x1.slice(1).every((x,i)=>x-x0[i+1]>1500),x1);ok('Boost and special stay full',await E(()=>G.ps[0].meter===1&&G.ps[0].spc<=.35),'');await p.screenshot({path:'m_race.png'});
+await K('r');ok('R restarts at once',await E(()=>G.time<0&&G.time>-1.2&&G.ps[0].x<1300),await E(()=>[G.time,G.ps[0].x]));await K('Escape');await p.waitForTimeout(100);ok('Esc opens it too',await E(()=>held()),'');
+await p.click('#side0');await p.click('[data-k=ch] .next');ok('Racer changes at once',await E(()=>G.ps[0].ch===1&&pick===1),'');await p.click('#pReset');ok('Normal rules puts everything back',await E(()=>JSON.stringify(PR)===JSON.stringify(PR0)&&G.ps.length===2&&G.ps[1].dummy),'');
+// the rules themselves, stepped by hand
+const r=await E(()=>{const o={},m=()=>G.ps[0],go=(n,f)=>{for(let i=0;i<n;i++){f?.(i);tick(1/60)}};$('dPrac').close();
+ PLACES.forEach((_,i)=>{PR.at=i;again();(o.at||=[]).push([Math.round(m().x),Math.round(m().y),m().face]);go(90);if(!m().ground||m().stun)(o.badStart||=[]).push(i)});PR.at=0;again();
+ PR.safe=1;again();go(70);knock(m(),0,-300,.5);o.safe=m().stun;PR.safe=0;again();go(70);knock(m(),0,-300,.5);o.hurt=m().stun;
+ PR.train=1;G.time=5+TPER-1;o.noTrain=[trainSoon(G.time),train(9)];PR.train=0;o.train=[trainSoon(G.time),!!train(9)];
+ PR.item=1;again();go(61);o.item=m().item;PR.item=0;PR.mo=1;again();go(61);o.mo=m().mo;PR.mo=0;
+ // dodging: the same fireball at a rival who never dodges and one who always does
+ for(const d of[0,2]){PR.dodge=d;let hit=0;for(let k=0;k<12;k++){again();recruit();G.time=1;const q=G.ps[1];Object.assign(m(),{x:5000,y:1560,vx:0});Object.assign(q,{x:5500,y:1560,ground:true,inv:0});applyEv({k:'atk',a:k%2?'kame':'hado',by:m().id,x:5000,y:1560,f:1,to:q.id});go(130,()=>{Object.assign(m(),{x:5000,vx:0});if(q.stun>0)hit=1+hit*0+0;if(q.stun>0&&!q.seen){q.seen=1;(o['hit'+d]=(o['hit'+d]||0)+1)}})}}PR.dodge=0;
+ for(const f of[0,1,2]){PR.fight=f;PR.mode=1;let n=0;again();recruit();G.time=2;const q=G.ps[1],e0=applyEv;Object.assign(q,{x:m().x+500,spc:0});applyEv=e=>{if(e.by===q.id)n++;e0(e)};go(600,()=>{G.time=2});applyEv=e0;(o.fight||=[]).push(n)}PR.fight=0;
+ // racing rivals: far behind means they rejoin off screen, on ground you already ran
+ PR.mode=3;PR.n=1;again();recruit();go(80);m().hi=0;const s0=step;step=(p,c,dt)=>s0(p,p===m()?think(m(),dt):c,dt);let far=0,close=1e9,st=0;go(60*150,i=>{G.fx=[];const g=G.ps[1].prog-m().prog;if(i>600){far=Math.min(far,g);close=Math.min(close,Math.abs(g))}});step=s0;o.gap=[Math.round(far),Math.round(close)];o.laps=G.lap;o.easyBest=G.best;PR=({...PR0});return o});
+console.log(JSON.stringify(r));ok('Every start place is solid ground',!r.badStart&&new Set(r.at.map(String)).size===10,r.at);ok('Hits off, trains off, power-up and speed all work',r.safe===0&&r.hurt>0&&!r.noTrain[0]&&!r.noTrain[1]&&r.train[1]&&!!r.item&&r.mo>.95,r);
+ok('Rivals dodge only when told to',(r.hit0||0)>=11&&(r.hit2||0)<=1,[r.hit0,r.hit2]);ok('Rivals fight back only when told to',r.fight[0]===0&&r.fight[1]>0&&r.fight[2]>1,r.fight);ok('Racing rivals stay in the race',r.gap[0]>-3700&&r.laps>=3,r);
+for(const[n,w,h]of[['m_ph',390,844],['m_phl',844,390]]){const c=await b.newContext({viewport:{width:w,height:h},hasTouch:true,isMobile:true,deviceScaleFactor:2}),q=await c.newPage();q.on('pageerror',e=>{bad++;console.log('PAGEERR',n,e.message)});await q.goto(require('./track').URL);await q.waitForFunction(()=>READY);await q.evaluate(()=>{$('solo').click();launch()});await q.waitForTimeout(400);await q.tap('#pm');await q.waitForTimeout(500);if(n==='m_ph')await q.tap('#side1');await q.waitForTimeout(300);await q.screenshot({path:n+'.png'});ok(n+' fits sideways',await q.evaluate(()=>$('dPrac').scrollWidth<=$('dPrac').clientWidth+1),'')}
+await b.close();console.log(bad?bad+' problems':'all good')})().catch(e=>{console.log('CRASH',e.message);process.exit(2)})
