@@ -11,6 +11,7 @@ await f.evaluate(()=>goHome());await f.click('#solo');await f.click('#lock');awa
 const q=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});q.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message)});await q.goto(require('./track').URL);await q.waitForFunction(()=>READY);const shot=n=>q.screenshot({path:O+n+'.jpg',type:'jpeg',quality:90});
 await q.evaluate(()=>{$('solo').click();choose(11)});await q.waitForTimeout(900);await shot('screenshot-2-pick');
 await q.evaluate(()=>{launch();setP('mode',3);setP('n',2);again();recruit();window.adv=advance;advance=()=>{};window.fwd=(n,f)=>{for(let i=0;i<n;i++){f?.(i);const T=G.time;tick(1/60);draw(1/60,G.time+9)}};window.autoRun=()=>{const s0=step;step=(p,c,dt)=>s0(p,p===G.ps[0]?think(p,dt):c,dt)};autoRun();G.ps[0].hi=1;render=()=>{}});
+await q.waitForTimeout(1200); // the screen wipe into the race has to be gone
 const scene=async(n,f)=>{await q.evaluate(f);await shot(n)};
 await scene('screenshot-1-race',()=>{const m=G.ps[0];fwd(60*7);let k=0;while(k++<900&&!(m.rope&&m.rope.t>.12&&G.ps.filter(p=>Math.abs(p.x-G.cx)<1150&&Math.abs(p.y-G.cy)<620).length>=3))fwd(1)});
 await scene('screenshot-3-special',()=>{const m=G.ps[0];let k=0;while(k++<900&&!(m.ground&&!m.slide&&m.vx>500&&G.ps.filter(p=>p!==m&&Math.abs(p.x-m.x)<800&&Math.abs(p.y-m.y)<300).length>=1))fwd(1);m.ch=11;m.A=null;m.spc=0;special(m);fwd(26)});
