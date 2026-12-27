@@ -802,7 +802,7 @@ const toss=(p,k,back)=>{if(p.A){p.A.thr=0;p.A.prop=k;p.A.back=back}};
 // Tuned so one hit costs a racer at max speed 370 to 700 units (bal5.js): painful, but it takes two to push someone off screen.
 // Every machine applies events, but only knocks over the players it controls.
 function applyEv(e){if(!G||!e)return;const by=G.ps.find(p=>p.id===e.by);
- if(e.k==='box'&&BOX[e.i]){G.box[e.i]=G.time+ITEM_WAIT;sfx('tape',{x:BOX[e.i][0],y:BOX[e.i][1],id:e.by})}
+ if(e.k==='box'&&Number.isInteger(e.i)&&BOX[e.i]){G.box[e.i]=G.time+ITEM_WAIT;sfx('tape',{x:BOX[e.i][0],y:BOX[e.i][1],id:e.by})}
  else if((e.k==='mic'||e.k==='diss')&&by){const q=G.ps.find(p=>p.id===e.to),mic=e.k==='mic',gum=mic&&!!e.gum;if(q){const l=Math.hypot(q.x-by.x,q.y-by.y),d=gum?num(l/2600,.32,.6):mic?num(l/1500,.4,.75):num(l/620,.9,1.8);if(gum)peek(by,'gum');G.fly.push({q,by,v:by.vx,d,t:d,hit:0,mic,gum,x:by.x,y:by.y-60});toss(by,gum?'':e.k,(q.x-by.x)*by.face<0);sfx(gum?'gum':e.k,by);if(q.id===me){banner((gum?'Gum-Gum Grab from ':mic?'Mic from ':'Diss from ')+by.name+'. Slide!',d+.3);sfx('warn')}}}
  else if(e.k==='swap'&&by){const q=G.ps.find(p=>p.id===e.to);if(q&&q!==by&&!q.out){G.fly.push({swap:true,q,by,d:.6,t:.6,hit:0});toss(by,'');sfx('swap',by);if(q.id===me){banner('Beat Switch from '+by.name+'. Slide!',.9);sfx('warn')}}}
  // the target's own machine decides whether the switch landed; both racers then trade spots
@@ -871,7 +871,7 @@ function unpack(p,s,k){const l=G.time-num(k,-9,1e5);p.lag=Math.abs(l-p.lag)<.3?p
  p.nx=num(num(s.x,0,MW)+(num(s.vx,-HARD,HARD)+(s.t?TV:0))*e,0,MW);p.ny=num(s.y,0,MH);if(!s.g&&!s.r)p.ny=Math.min(p.ny+num(s.vy,-HARD,HARD)*e,floorAt(p.nx,p.ny));if(Math.hypot(p.nx-p.x,p.ny-p.y)>260){p.x=p.nx;p.y=p.ny}p.vx=num(s.vx,-HARD,HARD);p.vy=num(s.vy,-HARD,HARD);p.face=s.f<0?-1:1;p.ground=!!s.g;p.onT=!!s.t;p.slide=!!s.l;p.dive=!!s.d;p.h=p.slide?30:58;p.stun=num(s.s,0,2);p.inv=num(s.i,0,3);p.boosting=!!s.b;{const o=p.rope;p.rope=Array.isArray(s.r)?{x:num(s.r[0],0,MW),y:num(s.r[1],0,MH)}:null;if(p.rope)p.hk=null;else if(o)loose(p,o.x,o.y)}p.prog=num(s.p,-9999,1e7);p.dash=s.h?.1:0;p.wr=s.w?.1:0;p.ride=s.o?.1:0;if(s.j&&(!p.hk||p.hk.back)&&!p.rope){const a=Array.isArray(s.j)?{x:num(s.j[0],0,MW),y:num(s.j[1],0,MH)}:null;p.hk={at:a,d:60,f:p.face,back:false}}p.chg=num(s.q,0,1)}
 function netState(){if(role==='solo')return;const m=G.ps.find(p=>p.id===me);if(role==='client'){if(m)send({m:'s',n:G.n,k:G.time,a:[pack(m)]})}else send({m:'s',n:G.n,k:G.time,a:G.ps.map(pack)})}
 let libP=null;
-function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.5/dist/peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(Error("Couldn't load the online part. Check your internet connection."))};document.head.append(s)})}
+function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(Error("Couldn't load the online part. Check your internet connection."))};document.head.append(s)})}
 function closeNet(){const p=peer;peer=null;up=null;conns.clear();role='solo';me='h';roster=[];ready=false;left=0;if(p)p.destroy()}
 function goHome(t){sfx(t?'error':'back');closeNet();G=null;busy(false);show('home');say(t)}
 const self=id=>({id,name:cleanName($('name').value),ch:pick,ok:false});
@@ -889,7 +889,10 @@ function fromClient(c,d){
  if(d.m==='pick'){const q=roster.find(q=>q.id===c.peer);if(q&&!G){q.ch=num(d.ch,0,NCH-1)|0;q.ok=d.ok===true;sync()}return}
  if(!G)return;
  if(d.m==='s'&&d.n===G.n){const p=G.ps.find(p=>p.id===c.peer);if(p&&d.a?.[0])unpack(p,d.a[0],d.k)}
- else if(d.m==='ev'&&d.e&&['box','mic','bass','diss','merch','trip','tackle','swap','swapped','sp','atk'].includes(d.e.k)){d.e.by=c.peer;applyEv(d.e);send({m:'ev',e:d.e},c.peer)}}
+ else if(d.m==='ev'&&d.e&&['box','mic','bass','diss','merch','trip','tackle','swap','swapped','sp','atk'].includes(d.e.k)){
+  // real play peaks near 4 of these a second; without a limit one player could flood everyone's screen
+  const n=performance.now();c.ev=Math.min(20,(c.ev??20)+(n-(c.evAt??n))/200);c.evAt=n;if(c.ev<1)return;c.ev--;
+  d.e.by=c.peer;applyEv(d.e);send({m:'ev',e:d.e},c.peer)}}
 function dropClient(c){if(conns.get(c.peer)!==c)return;const id=c.peer,who=roster.find(r=>r.id===id);conns.delete(id);roster=roster.filter(r=>r.id!==id);
  if(!G){roomView();return}G.ps=G.ps.filter(p=>p.id!==id);G.fly=G.fly.filter(f=>f.q.id!==id&&f.by.id!==id);send({m:'left',id});if(G.ps.length<2)finish((who?.name||'A player')+' left the match.')}
 async function joinRoom(){const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(code)){sfx('error');return say('Enter the 5-character room code.')}

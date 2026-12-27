@@ -55,15 +55,16 @@ npm test                # plays the game in a real browser
 | `src/sound.js` | Every sound, the music player and the backup beats |
 | `src/art.js` | Level, effects and screens |
 | `music/` | The two songs |
+| `peerjs.min.js` | The online play library, so rooms do not depend on another site |
 | `media/` | Cover and screenshots for the store page |
 | `tests/` | The checks |
 
-**Updating the game:** pushing to `main` updates the web version by itself. For itch.io, open Edit game, upload a zip of `index.html` and the `music` folder (`zip -r last-train-itch.zip index.html music`) in place of the old file and tick "This file will be played in the browser".
+**Updating the game:** pushing to `main` updates the web version by itself. For itch.io, open Edit game, upload a zip of `index.html`, `peerjs.min.js` and the `music` folder (`zip -r last-train-itch.zip index.html peerjs.min.js music`) in place of the old file and tick "This file will be played in the browser".
 
 ## Credits
 
 Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. Races shuffle them with three beats made for the game.
 
-Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com).
+Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
 
 Fan-made and free. Not affiliated with any artist or show.
