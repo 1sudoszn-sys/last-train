@@ -1,0 +1,30 @@
+// Races against the computer, the closing frame, payback and the ragdoll.
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:640,height:360}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x??''))};
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);
+const o=await p.evaluate(()=>{const o={},go=(n,f)=>{for(let i=0;i<n&&G;i++){f?.(i);tick(1/60);if(G&&i%9===0)G.fx=[]}},start=k=>{$(k).click();launch();G.time=1};
+ // practice has no frame, and keeps its own settings
+ start('solo');o.practice=[zoneAt(99),G.ps.length];G.ps[1].x=9000;go(30);o.practice.push(G.ps.some(p=>p.out),PR.mode);G=null;
+ start('versus');o.versus=[G.ps.length,G.ps.every(p=>!p.dummy),PR.mode];o.zone=[1,8,20,40,70,200].map(t=>+zoneAt(t).toFixed(2));
+ // left far behind: out, and the last one left wins the round. Three rounds win the match.
+ const m=()=>G.ps[0];let r=0;while(G&&r++<9){const n=G.n;G.time=1;for(const p of G.ps.slice(1)){p.x=1000;p.y=3300;p.prog=0}Object.assign(m(),{x:5200,y:2900,prog:4700,inv:9});G.cx=5200;go(12);(o.rounds||=[]).push([G?.phase,G?.ps.map(p=>p.score).join('')]);for(let i=0;i<260&&G&&G.n===n;i++)tick(1/60)}o.ended=!G&&!$('room').hidden;
+ // the high and the low road are both in the frame early on
+ start('versus');G.ps.length=2;Object.assign(G.ps[0],{x:5400,y:2400,vx:0,prog:4760});Object.assign(G.ps[1],{x:5400,y:3420,vx:0,prog:4700});G.cx=5400;G.cy=2300;for(let i=0;i<60;i++)camera(1/60);o.roads=G.ps.map(p=>+edge(p,1).toFixed(2));G=null;
+ // whoever leads always fits in the smallest frame, all the way round, on either road
+ o.lead=[0,1].map(hi=>{start('versus');G.ps.length=2;const q=G.ps[1],s=step;let w=0,at;q.hi=hi;step=(p,c,dt)=>s(p,p===q?c:ctl(),dt);G.ps[0].out=true;referee=()=>{};PR.train=1;go(60*170,i=>{G.time=90+i/60;if(i>90){const e=edge(q,.3);if(e>w){w=e;at=[q.x|0,q.y|0]}}});step=s;PR.train=0;const laps=q.prog/LOOP;G=null;return[+w.toFixed(2),at,+laps.toFixed(1)]});
+ // payback
+ const pay=own=>{start('versus');const m=G.ps[0];Object.assign(m,{x:3000,y:3420,meter:.2,spc:9,inv:0});G.ps.length=1;const w=referee;knock(m,300,-300,.35,own);const down=m.stun;let n=0;while(m.stun&&n++<200)step(m,ctl(),1/60);step(m,ctl(),1/60);const v=[+m.meter.toFixed(2),+(9-m.spc-n/60).toFixed(1),+down.toFixed(2)];G=null;return v};o.pay=[pay(0),pay(1)];
+ // ragdoll: every racer, every kind of hit, drawn at 144 frames a second
+ start('versus');G.ps.length=1;const R=o.rag={n:0,nan:0,limb:0,under:0,turn:0,jump:0,left:0,tilt:0};{const m=G.ps[0],spots=[[3200,3420],[1500,3300],[13000,2300],[5400,2400]],hits=[[300,-320,.35],[-300,-520,.35],[420,-480,.4],[780,-780,.5],[900,-300,.5],[0,-60,.3]];
+  for(let ch=0;ch<NCH;ch++)hits.forEach(([a,c,s],k)=>{const[x,y]=spots[(ch+k)%4];Object.assign(m,{ch,x,y:floorAt(x,y-80),vx:k%2?1100:-600,vy:0,face:k%2?1:-1,ground:true,inv:0,stun:0,halo:0,rope:null,A:null,out:false,mosh:0});for(let i=0;i<30;i++)animate(m,1/144,i/144);m.ox=m.x;m.oy=m.y;knock(m,a,c,s);let L=null,ac=0;R.n++;
+   for(let i=0;i<144*1.6;i++){ac+=1/144;while(ac>=1/60){ac-=1/60;m.ox=m.x;m.oy=m.y;G.time=9;step(m,ctl(),1/60)}const X=m.x,Y=m.y,q=1-ac*60;m.x+=(m.ox-X)*q;m.y+=(m.oy-Y)*q;animate(m,1/144,1+i/144);const A=m.A,P=A.P;m.x=X;m.y=Y;if(!P.every(Number.isFinite)||!Number.isFinite(A.full))R.nan++;
+    if(A.rag){R.limb=Math.max(R.limb,Math.hypot(P[5],P[6]-P[1]),Math.hypot(P[8],P[9]-P[1]),Math.hypot(P[11],P[12]),Math.hypot(P[13],P[14]));for(const q of A.rag.q)R.under=Math.max(R.under,q.y-q.f)}
+    if(L){R.turn=Math.max(R.turn,Math.abs(turnTo(A.full-L[0])));R.jump=Math.max(R.jump,...[5,6,8,9,11,12,13,14].map(j=>Math.abs(P[j]-L[1][j])))}L=[A.full,[...P]]}
+   if(m.A.rag||m.stun)R.left++;R.tilt=Math.max(R.tilt,Math.abs(turnTo(m.A.spin)))})}
+ for(const k in R)R[k]=+R[k].toFixed(2);G=null;return o});
+ok('Practice has no frame',o.practice[0]===1&&!o.practice[2],o.practice);ok('Racing the computer: three rivals who really race',o.versus[0]===4&&o.versus[1]&&o.versus[2]===3,o.versus);
+ok('The frame keeps getting smaller',o.zone.every((z,i)=>!i||z<=o.zone[i-1])&&o.zone[0]===1&&o.zone[2]<.9&&o.zone.at(-1)===.3,o.zone);
+ok('Left behind means out, three rounds win the match',o.rounds.length===3&&o.rounds.every((r,i)=>i===2||r[0]==='won')&&o.ended,o.rounds);
+ok('Both roads fit in the frame',o.roads.every(e=>e<.9),o.roads);ok('The leader always fits, even in the smallest frame',o.lead.every(l=>l[0]<1&&l[2]>1),o.lead);
+ok('A hit pays back boost and special, a train does not',Math.abs(o.pay[0][0]-.6)<.02&&o.pay[0][1]>2.8&&o.pay[1][0]===.2&&o.pay[1][1]<.2,o.pay);
+ok('Ragdoll: never breaks, limbs stay attached, nobody sinks into the floor',!o.rag.nan&&o.rag.limb<57&&o.rag.under<3,o.rag);ok('Ragdoll: no snaps, and everyone gets back up',o.rag.turn<.6&&o.rag.jump<28&&!o.rag.left&&o.rag.tilt<.1,o.rag);
+await b.close();console.log(bad?bad+' problems':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)})

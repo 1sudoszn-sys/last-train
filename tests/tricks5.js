@@ -25,7 +25,7 @@ const r=await p.evaluate(OLD=>{const FLAT={...OLD,w:16000,solid:[[0,0,16000,140]
  // the push clears a CD flying at you
  at({item:'push'},{x:900,item:'diss',prog:-300});applyEv({k:'diss',by:d.id,to:m.id});run(2);tap.item=1;run(80);o.clear=[m.stun,m.inv];
  // recoil: fired behind you, it throws you forward
- at({item:'cero',vx:640,face:-1,ground:false,y:1100,vy:-400});run(1);tap.item=1;const vr=m.vx;run(24);o.recoil=[Math.round(vr),Math.round(m.vx)];
+ at({item:'cero',vx:640,ground:false,y:1100,vy:-400},{x:400,prog:-600});run(1);tap.item=1;let vr=m.vx,kick=0;run(38,()=>{kick=Math.max(kick,m.vx-vr);vr=m.vx});o.recoil=[0,Math.round(kick)];
  // junk from the network
  for(const a of['__proto__','constructor','gum','',null,{},'push'])applyEv({k:'atk',a,by:d.id,x:'x',y:NaN,f:'z',to:5});applyEv({k:'atk',a:'cero',by:d.id,x:'x',y:NaN,f:'z',to:{}});run(60);o.junk=Number.isFinite(m.x)&&Number.isFinite(m.vx);
  at({item:'cero'},{x:1500});tap.item=1;run(5);o.peek=[m.wear,m.wearT>0,G.cuts.length,G.cuts[0]?.a];

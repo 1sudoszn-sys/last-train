@@ -67,7 +67,7 @@ function pose(A,p,k,t,v,vx,win){
  if(A.thr<.6&&st!=='hurt'&&st!=='rocket'){const q=ease(sat((A.thr-.08)/.16)),o=1-ease(sat((A.thr-.28)/.3)),b=A.prop==='merch';T[11]=mix(T[11],b?mix(20,-31,q):mix(-23,32,q),o);T[12]=mix(T[12],b?mix(8,-12,q):mix(-16,-5,q)-Math.sin(q*Math.PI)*16,o);T[2]+=mix(-.25,.25,q)*o;if(b)T[4]-=.3*q*o;A.mood='go'}
  if(A.slam<.6&&st!=='hurt'&&st!=='rocket'){const q=ease(sat((A.slam-.04)/.1)),o=1-ease(sat((A.slam-.32)/.28)),S=[,-49,-.12,,-.2,,,,,,,9,-33,-3,-33],E=[,-29,.6,,-.2,,,,,,,16,22,6,24];for(const i of[1,2,4,11,12,13,14])T[i]=mix(T[i],mix(S[i],E[i],q),o);A.mood='go'}
  // hands cupped at the hip while a move charges, then thrust out
- if(p.cast&&st!=='hurt'){const w=Math.sin(t*52);if(p.cast===1){T[11]=-15;T[12]=7+w;T[13]=-9;T[14]=11-w;T[2]+=.1}else{T[11]=30;T[12]=-7+w;T[13]=28;T[14]=-2-w;T[2]-=.12}A.mood='go'}
+ if(p.cast&&st!=='hurt'){const w=Math.sin(t*52);if(p.cast===1){T[11]=-15;T[12]=7+w;T[13]=-9;T[14]=11-w;T[2]+=.1}else{const s=Math.sin(p.castA||0),k=Math.cos(p.castA||0);T[11]=30*k+7*s;T[12]=30*s-7*k+w;T[13]=28*k+2*s;T[14]=28*s-2*k-w;T[2]-=.12}A.mood='go'}
  {const C=CAST[A.sp];if(C&&A.spT<C[0]&&!p.rope&&!/hurt|kart|pounce/.test(st)){const x=A.spT,o=ease(sat(x/.07))*(1-ease(sat((x-C[0]+.24)/.24))),q=C[1](x,t,A,k);for(const i in q)if(st!=='slide'||i>4)T[i]=mix(T[i],q[i],o);if(o<.3)A.sgn='';A.mood='go'}}
  if(A.pull<.34&&st!=='ski'&&st!=='hurt'&&!p.rope){const o=1-ease(sat((A.pull-.2)/.14));T[11]=mix(T[11],29,o);T[12]=mix(T[12],-9,o);T[13]=mix(T[13],24,o);T[14]=mix(T[14],-3,o)}
  // turning round in the air tucks the body in, like a twist
@@ -75,8 +75,43 @@ function pose(A,p,k,t,v,vx,win){
  if(st!=='slide'&&st!=='kart'&&st!=='power'&&st!=='hero'&&st!=='cloud'&&!(st==='hurt'&&p.ground))T[1]-=9;if(p.ground)T[1]+=Math.max(0,-A.sq)*46;for(let i=11;i<15;i++)T[i]*=1.24;
  return[T,rot]}
 const blend=(a,b,q)=>a.map((v,i)=>mix(v,b[i],q));
+// ---------- ragdoll: a racer who gets hit goes limp ----------
+// The hips follow the racer. Neck, head, feet and hands are loose weights tied to them, and they fall, whip about and land on the real floor.
+// Each frame the weights are turned back into the same 15 numbers a pose has, so the body is drawn the usual way and nothing snaps.
+const spin2=(x,y,a)=>{const c=Math.cos(a),s=Math.sin(a);return[x*c-y*s,x*s+y*c]},turnTo=a=>((a+Math.PI)%TAU+TAU)%TAU-Math.PI;
+function limp(p,A,dt,ox,oy){const s=SCALE,P=A.P,f=A.f,up=(CH[p.ch].tat?30:21)*s,body=31*s;let r=A.rag;
+ if(!r){const L=P[2],hip=[P[0],P[1]],neck=[hip[0]+Math.sin(L)*31,hip[1]-Math.cos(L)*31],sh=[neck[0]-Math.sin(L)*5,neck[1]+Math.cos(L)*5],hd=L*.6+P[4],
+   out=([x,y])=>{[x,y]=spin2(x,y-P[1],A.full);[x,y]=spin2(x,y+P[1],A.tilt);return[p.x+(x+(A.hx||0)-30*A.wr)*f*s,p.y+y*s]},H=out(hip),far=(a,x,y,m)=>{const k=Math.min(1,m/(Math.hypot(x,y)||1));return[a[0]+x*k,a[1]+y*k]};
+  // the body keeps some of the speed it had, so it folds around the hit
+  let vx=ox-p.vx,vy=oy-p.vy;const k=Math.min(1,270/(Math.hypot(vx,vy)||1)),w=(Math.sign(vx)||-f)*(5+Math.random()*4);vx*=k;vy*=k;
+  r=A.rag={x:p.x,y:p.y,H:p.y-H[1],hv:0,off:H[0]-p.x,g:p.ground,vy:p.vy,q:[neck,[neck[0]+Math.sin(hd)*up/s,neck[1]-Math.cos(hd)*up/s],far(hip,P[5]-hip[0],P[6]-hip[1],54),far(hip,P[8]-hip[0],P[9]-hip[1],54),far(sh,P[11],P[12],42),far(sh,P[13],P[14],42)].map((a,i)=>{const[x,y]=out(a),e=i<2?.7:.6+Math.random()*.7;return{x,y,vx:p.vx+vx*e-w*(y-H[1]),vy:p.vy+vy*e+w*(x-H[0])}})};A.wr=0}
+ const Q=r.q,[N,D,F1,F2,H1,H2]=Q,n=Math.ceil(dt*120)||1,h=dt/n;let sx=(p.x-r.x)/n,sy=(p.y-r.y)/n,hx=0,hy=0;
+ // moved by a portal or a switch: bring everything along
+ if(Math.hypot(sx,sy)*n>170){for(const q of Q){q.x+=sx*n;q.y+=sy*n}r.x=p.x;r.y=p.y;sx=sy=0}
+ // keep two points between a shortest and a longest distance apart. w: how much of the fix the first one takes
+ const tie=(a,x,y,lo,hi,b,w=1)=>{const dx=a.x-x,dy=a.y-y,d=Math.hypot(dx,dy)||1e-6,e=d<lo?lo-d:d>hi?hi-d:0;if(!e)return;a.x+=dx/d*e*w;a.y+=dy/d*e*w;if(b){b.x-=dx/d*e*(1-w);b.y-=dy/d*e*(1-w)}};
+ if(p.ground&&!r.g)r.hv=-Math.min(420,Math.max(0,r.vy)*.5);r.g=p.ground;r.vy=p.vy;
+ for(let i=1;i<=n;i++){r.x+=sx;r.y+=sy;
+  if(p.ground){r.hv-=GRAV*h;r.H+=r.hv*h;if(r.H<9){r.H=9;r.hv=r.hv<-120?-r.hv*.3:0}}else{r.hv=0;r.H+=(32-r.H)*(1-Math.exp(-12*h))}
+  r.off*=Math.exp(-9*h);hx=r.x+r.off;hy=r.y-r.H;
+  for(const q of Q){const d=1-2.4*h;q.vx=p.vx+(q.vx-p.vx)*d;q.vy+=GRAV*h;q.ox=q.x;q.oy=q.y;q.x+=q.vx*h;q.y+=q.vy*h;const R=q===D?14:q===N?8:4;
+   // in the air a limb only lands on a floor it was above. Once the racer lies on the floor, limbs that hang below it are lifted up, but never in one jump
+   q.f=Math.max(Math.min(floorAt(q.x,q.oy+R-(p.ground?26:2)),p.onT?p.y:1e9)-R,q.oy-700*h)}
+  for(let j=0;j<5;j++){tie(N,hx,hy,body,body);tie(D,N.x,N.y,up,up,N,.75);tie(D,hx,hy,.88*(body+up),1e9,0,.6);
+   for(const q of[F1,F2]){tie(q,hx,hy,26*s,54*s);tie(q,N.x,N.y,44*s,1e9,N,.8)}
+   for(const q of[H1,H2]){const X=mix(N.x,hx,.16),Y=mix(N.y,hy,.16);tie(q,X,Y,14*s,42*s)}
+   for(const q of Q)if(q.y>q.f)q.y=q.f}
+  for(const q of Q){const w=hitS(q.x-1,q.y-1,q.x+1,q.y+1);if(w&&w.y<q.y-14){if(hx<=w.x)q.x=w.x-1;else if(hx>=w.x+w.w)q.x=w.x+w.w+1;else if(hy>w.y+w.h)q.y=w.y+w.h+1}
+   q.vx=num((q.x-q.ox)/h,p.vx-900,p.vx+900);q.vy=num((q.y-q.oy)/h,-1500,1500);if(q.y>=q.f-.5)q.vx*=Math.exp(-9*h)}}
+ // back into a pose: the spine sets the turn, everything else is measured against it
+ const e=1-Math.exp(-14*dt),loc=(q,x,y)=>spin2((q.x-x)*f/s,(q.y-y)/s,-A.full);P[2]+=(.12-P[2])*e;P[3]+=(3-P[3])*e;P[0]=0;P[1]=(hy-p.y)/s;A.hx=(hx-p.x)*f/s;A.tilt=A.rot=0;
+ A.full+=turnTo(Math.atan2((N.x-hx)*f,hy-N.y)-P[2]-A.full);A.spin=A.full;
+ {const[x,y]=loc(D,N.x,N.y);P[4]=num(turnTo(Math.atan2(x,-y)-P[2]*.6),-1.3,1.3)}
+ for(const[q,i]of[[F1,5],[F2,8]]){const[x,y]=loc(q,hx,hy);P[i]=x;P[i+1]=y+P[1];P[i+2]+=(num(Math.atan2(-x,y)*.8+.3,-1.6,1.6)-P[i+2])*e}
+ for(const[q,i]of[[H1,11],[H2,13]])[P[i],P[i+1]]=loc(q,mix(N.x,hx,.16),mix(N.y,hy,.16));
+ A.V.fill(0);A.up=.5}
 function animate(p,dt,t,win){
- const A=p.A||=newBody(),k=CH[p.ch],v=Math.abs(p.vx);
+ const A=p.A||=newBody(),k=CH[p.ch],v=Math.abs(p.vx),ovx=A.vx,ovy=A.vy;
  const air=!p.ground&&!p.rope,wall=air&&p.vy>-60&&p.wall===(p.face<0?-1:1),ev=[];
  // take-offs, landings and tricks are read from motion, so online racers get them too
  if(p.ground&&!A.g){const q=sat((A.vy-250)/800);A.sv-=2.4+q*8.6;if(A.vy>1500)ev.push('slam');if(q>.05)ev.push('land');if(A.vy>(p.drop?1850:1150)&&A.st==='dive'&&v<420){A.hero=0;ev.push('hero')}}
@@ -103,8 +138,8 @@ function animate(p,dt,t,win){
  if(st==='run')A.ph=(A.ph+Math.sign(vx)*v*dt/(5.6*(13+19*Math.min(v/560,1.25)))+1)%1;
  const climb=Math.abs(p.vy),[T,rot]=st==='wallrun'?pose(A,p,k,t,climb,climb,win):pose(A,p,k,t,v,vx,win);
  // joints ease in and out of every target (critically damped spring, exact step, so it is stable at any frame rate)
- if(!A.P){A.P=T;A.V=T.map(()=>0)}else{const w=A.age<.16?36:64,e=Math.exp(-w*dt);for(let i=0;i<15;i++){const x=A.P[i]-T[i],q=(A.V[i]+w*x)*dt;A.V[i]=(A.V[i]-w*q)*e;A.P[i]=T[i]+(x+q)*e}}
- if(st==='hurt'&&!p.ground)A.spin-=8*dt;else if(A.spin){const a=A.spin%TAU,go=Math.abs(a)>1.3?Math.sign(a)*TAU:0,d=go-a;A.spin=Math.abs(d)<.02?0:a+Math.sign(d)*Math.min(Math.abs(d),Math.min(Math.abs(d)*13,17)*dt)}
+ const flop=p.stun>.17&&!calm&&!!A.P;if(!A.P){A.P=T;A.V=T.map(()=>0)}else if(!flop){if(A.rag){A.rag=null;A.spin=turnTo(A.spin)}A.hx=(A.hx||0)*Math.exp(-14*dt);const w=A.age<.16?36:64,e=Math.exp(-w*dt);for(let i=0;i<15;i++){const x=A.P[i]-T[i],q=(A.V[i]+w*x)*dt;A.V[i]=(A.V[i]-w*q)*e;A.P[i]=T[i]+(x+q)*e}}
+ if(flop){}else if(st==='hurt'&&!p.ground&&calm)A.spin-=8*dt;else if(A.spin){const a=A.spin%TAU,go=!(A.up>0)&&Math.abs(a)>1.3?Math.sign(a)*TAU:0,d=go-a;A.spin=Math.abs(d)<.02?0:a+Math.sign(d)*Math.min(Math.abs(d),Math.min(Math.abs(d)*13,A.up>0?11:17)*dt)}A.up=(A.up||0)-dt;
  // lean the whole body onto ramps, from the feet
  {const s=p.ground&&st!=='hurt'&&SL.find(s=>p.x>=s[0]&&p.x<=s[2]&&Math.abs(slopeY(s,p.x)-p.y)<12);A.tilt+=((s?Math.atan2(s[3]-s[1],s[2]-s[0])*f*(st==='slide'||st==='kart'?1:.55):0)-A.tilt)*(1-Math.exp(-dt*18))}
  A.rot+=((st==='hurt'&&p.ground?0:rot)-A.rot)*(1-Math.exp(-dt*16));
@@ -112,6 +147,7 @@ function animate(p,dt,t,win){
  // spinning on the record, then settling back to facing forward
  if(st==='charge'||st==='mosh'){A.tw+=dt*(9+20*(p.chg||.6));A.face=Math.cos(A.tw)*f}else{A.tw=0;A.face+=(f-A.face)*(1-Math.exp(-dt*22))}
  A.wr+=((st==='wallrun'?1:0)-A.wr)*(1-Math.exp(-dt*18));A.cl=(A.cl||0)+((st==='cloud'?1:0)-(A.cl||0))*(1-Math.exp(-dt*14));A.rec+=((p.chg>0||p.ride>0?1:0)-A.rec)*(1-Math.exp(-dt*16));
+ if(flop&&dt>0)limp(p,A,dt,ovx,ovy);
  // hair and loose cloth: each link chases the one before it
  A.full=A.rot+A.spin+(A.flip?ease(Math.min(1,A.flip))*TAU:0);
  const want=Math.atan2(vx/430,Math.max(-1.2,1-p.vy/520))-A.full+(st==='run'?Math.sin(A.ph*2*TAU)*.22:st==='idle'||st==='win'?Math.sin(t*4.6)*.1:0);
@@ -241,7 +277,7 @@ function bodyPass(c,p,t){const A=p.A,k=CH[p.ch],P=A.P,L=P[2],hip=[P[0],P[1]];
  const[ha]=drawArm(c,k,A,[sh[0]-n[0]*1.2,sh[1]-n[1]],P,11,false);A.hl=ha;if(k.snake)pet(c,A,neck,t);
  if(!HALO&&A.thr<.1&&A.prop)A.prop==='diss'?disc(c,ha[0],ha[1]-6,.6):A.prop==='merch'?crate(c,ha[0],ha[1],.7):micIcon(c,ha[0],ha[1]-6,.7)}
 function drawRacer(c,p,t,halo=6){const A=p.A;if(!A?.P)return;const hy=A.P[1],lift=A.sq,ca=Math.cos(A.full),sa=Math.sin(A.full),ct=Math.cos(A.tilt),st=Math.sin(A.tilt);
- c.save();const lo=/charge|mosh/.test(A.st)?.34:.5,fx=Math.abs(A.face)<lo?lo*(/charge|mosh/.test(A.st)?Math.sign(A.face)||1:A.f):A.face,ox=-30*A.wr;c.scale(fx*(1-lift*.7)*(1-.35*A.wp),(1+lift)*(1-.97*A.wp));c.translate(ox,0);c.rotate(A.tilt);c.translate(0,hy);c.rotate(A.full);c.translate(0,-hy);
+ c.save();const lo=/charge|mosh/.test(A.st)?.34:.5,fx=Math.abs(A.face)<lo?lo*(/charge|mosh/.test(A.st)?Math.sign(A.face)||1:A.f):A.face,ox=-30*A.wr+(A.hx||0);c.scale(fx*(1-lift*.7)*(1-.35*A.wp),(1+lift)*(1-.97*A.wp));c.translate(ox,0);c.rotate(A.tilt);c.translate(0,hy);c.rotate(A.full);c.translate(0,-hy);
  if(halo){HALO=halo;bodyPass(c,p,t);HALO=0}bodyPass(c,p,t);c.restore();
  const x=A.hl[0],y=A.hl[1]-hy,X=x*ca-y*sa,Y=x*sa+y*ca+hy;A.hand=[(X*ct-Y*st+ox)*fx,X*st+Y*ct]}
 function disc(c,x,y,s=1,r=0){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);ink(c,ball(0,0,23),'#d5d9e6',4.4);

@@ -159,7 +159,7 @@ function label(s,cx,y,size,col='#fff',bg=INK){g.font='400 '+size+'px '+TAG;const
 function sign(c,s,x,y,size){c.font='600 '+size+'px '+BODY;const w=c.measureText(s).width+size*1.5;rect(c,x-w/2,y,w,size*1.8,'#1d2430',8,5);c.fillStyle=SLIME;c.fillRect(x-w/2+5,y+5,w-10,5);c.textAlign='center';c.fillStyle='#fff';c.fillText(s,x,y+size*1.32)}
 function stripes(c,x,y,w,h){rect(c,x,y,w,h,LOWC,4,5);c.save();c.beginPath();c.roundRect(x+2,y+2,w-4,h-4,3);c.clip();c.fillStyle=INK;for(let i=-h;i<w;i+=38){c.beginPath();c.moveTo(x+i,y+h);c.lineTo(x+i+h,y);c.lineTo(x+i+h+18,y);c.lineTo(x+i+18,y+h);c.fill()}c.restore()}
 function fit(){stale=1;const W=innerWidth,H=innerHeight,tall=touchUI()&&H>W*1.1;$('race').classList.toggle('tall',tall);VW=2560;VH=1440;let w=Math.min(W,H*16/9);
- if(tall){w=W;if(role==='solo'){VW=1250;VH=Math.min(1500,VW*H*.57/W)}}
+ if(tall){w=W;if(lone()){VW=1250;VH=Math.min(1500,VW*H*.57/W)}}
  const h=w*VH/VW,d=Math.min(devicePixelRatio||1,1920/w)*Q;cv.width=Math.round(w*d);cv.height=Math.round(h*d);cv.style.width=w+'px';cv.style.height=h+'px';K=cv.width/VW;HS=VW/1280*num(1280/w*.62,1,2.1);if(tall&&VW<2000)HS=VW/w*.62}
 addEventListener('resize',fit);
 const FRONT={dot:1,claw:1,shard:1};
@@ -230,7 +230,7 @@ function draw(dt,t){HD=dt*60;
  for(const r of G.rings){if(r.t<0)continue;const k=ease(sat(r.t*2.4)),R=340*k,q=[];for(let i=0;i<44;i++){const a=i/44*TAU,z=R*(i%2?.93:1.05);q.push([r.x+Math.cos(a)*z,r.y+Math.sin(a)*z*.86])}g.globalAlpha=sat(2-r.t*4);const h=hard(q);for(const[w,c]of[[40,INK],[28,'#ff4f93'],[14,LOWC],[5,'#fff']]){g.lineWidth=w*(1.1-k*.6);g.strokeStyle=c;g.stroke(h)}g.globalAlpha=1}
  // stopped time: the station goes dark behind the racers and a ring races out
  if(G.stop){const s=G.stop,k=Math.min(1,s.t*9,(MOVES.stop.d+.12-s.t)*8);if(k>0){g.globalAlpha=.62*k;g.fillStyle='#2a1b52';g.fillRect(L,U,VW,VH);const R=2400*ease(sat(s.t/.45));for(const[w,c]of[[20,INK],[10,'#ffd42e']]){g.globalAlpha=k;g.lineWidth=w;g.strokeStyle=c;g.beginPath();g.arc(s.x,s.y-40,R,0,7);g.stroke()}g.globalAlpha=1}}
- const net=G.ps.length>1&&role!=='solo';
+ const net=G.ps.length>1&&!lone();
  for(const p of[...G.ps.filter(q=>q!==m),...(m?[m]:[])])if(!p.out&&vis(p.x-120,p.y-160,240,220)){const hid=p.ghost>0;
   // superspeed leaves a painted streak
   const tr=p.tr||=[];if(tr[0]&&Math.hypot(tr[0][0]-p.x,tr[0][1]-p.y+32)>200)tr.length=0;tr.unshift([p.x,p.y-32,t]);while(t-tr.at(-1)[2]>.21)tr.pop();
@@ -259,6 +259,9 @@ function draw(dt,t){HD=dt*60;
   for(const[w,c]of[[11,INK],[5.6,'#ff4f93']]){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();for(let i=0;i<=22;i++){const q=i/22,o=Math.sin(q*13-t*30)*am*Math.sin(q*Math.PI);g.lineTo(mix(x0,x,q)+nx*o,mix(y0,y,q)+ny*o)}g.stroke()}
   micIcon(g,x,y,1.5,f.hit?1.6:t*18)}
  for(const w of G.atk)drawMove(w,t);
+ // who a throw is heading for, and who yours would go to right now
+ for(const f of G.fly)if(!f.swap&&!f.bolt&&!f.hit)ring(f.q.x,f.q.y,1-f.t/f.d,t,f.gum?MOVES.gum.col:f.mic?'#ff4f93':'#ff4b3e',f.t<.25);
+ if(m&&!m.out&&!m.mute&&LOCKS.test(m.item)&&!m.cast){const q=lockOn(m);if(q){const y=q.y-206-Math.sin(t*7)*5;ink(g,hard([[q.x-15,y-12],[q.x+15,y-12],[q.x,y+9]]),MOVES[m.item]?.col||'#ff4f93',4)}}
  for(const f of G.fly)if(f.bolt)bolt(f,t);
  for(const z of G.zones)if(z.smoke&&vis(z.x-480,z.y-400,960,520))smoke(z,t);
  drawFx(false);
@@ -269,9 +272,9 @@ function draw(dt,t){HD=dt*60;
  danger(m,T,t,dt);hud(T,t,m,soon);g.save();g.scale(HS,HS);drawCuts(t,dt);g.restore()}
 const card=(x,y,w,h,fill=DARK,r=12)=>{rect(g,x,y,w,h,fill,r,5);if(fill===DARK){g.lineWidth=2;g.strokeStyle='#55647b';g.beginPath();g.roundRect(x+5,y+5,w-10,h-10,r-4);g.stroke()}};
 function hud(T,t,m,soon){const W=VW/HS,H=VH/HS;g.save();g.scale(HS,HS);
- if(role==='solo'){card(14,14,204,68);txt('Lap '+(Math.max(0,T-G.lapAt)/SPD).toFixed(1)+' s',30,46,27,'#9bf25a','left',TAG);txt(G.best?'Best '+G.best.toFixed(2)+' s':'No best lap yet',30,70,18,'#c4cede')}
+ if(lone()){card(14,14,204,68);txt('Lap '+(Math.max(0,T-G.lapAt)/SPD).toFixed(1)+' s',30,46,27,'#9bf25a','left',TAG);txt(G.best?'Best '+G.best.toFixed(2)+' s':'No best lap yet',30,70,18,'#c4cede')}
  else{const n=G.ps.length,cw=Math.min(178,(W-(HS>3?100:16))/n-10),small=cw<140;G.ps.forEach((p,i)=>{const x=14+i*(cw+10);g.globalAlpha=p.out?.55:1;card(x+18,16,cw-22,46,COL[p.i%4]);g.drawImage(headIcon(p.ch),x-4,10,56,56);if(!small)txt((p===m?'You':p.name).slice(0,11),x+58,37,17,INK);for(let k=0;k<3;k++)doodle(g,'crown',x+(small?66:68)+k*(small?17:24),small?40:51,small?.24:.32,k<p.score?INK:'#15101a30');g.globalAlpha=1})}
- const mw=230,x0=W-mw-14,y0=68,mx=x=>x0+12+x*(mw-24)/MW,my=y=>y0+4+y*(60/MH);if(VW>2000){card(x0,y0,mw,68);g.strokeStyle='#7f8da3';g.lineWidth=5;g.lineJoin='round';g.beginPath();PATH.forEach(([x,y])=>g.lineTo(mx(x),my(y)));g.stroke();for(const p of G.ps)if(!p.out&&!p.dummy&&!(p.ghost>0&&p!==m))ink(g,ball(mx(p.x),my(p.y),p===m?7:5),role==='solo'?CH[p.ch].tag:COL[p.i%4],3)}
+ const mw=230,x0=W-mw-14,y0=68,mx=x=>x0+12+x*(mw-24)/MW,my=y=>y0+4+y*(60/MH);if(VW>2000){card(x0,y0,mw,68);g.strokeStyle='#7f8da3';g.lineWidth=5;g.lineJoin='round';g.beginPath();PATH.forEach(([x,y])=>g.lineTo(mx(x),my(y)));g.stroke();for(const p of G.ps)if(!p.out&&!p.dummy&&!(p.ghost>0&&p!==m))ink(g,ball(mx(p.x),my(p.y),p===m?7:5),lone()?CH[p.ch].tag:COL[p.i%4],3)}
  if(m&&!m.out){G.bar=(G.bar??m.meter)+(m.meter-(G.bar??m.meter))*Math.min(1,.2*HD);if(m.item!==G.had){G.had=m.item;G.hadAt=t}const pop1=calm?1:1+Math.max(0,1-(t-G.hadAt)/.22)*.7;const tall=$('race').classList.contains('tall'),x=touchUI()&&!tall?W/2-212:14,y=H-88;card(x,y,250,74);rect(g,x+9,y+9,56,56,'#1d2430',8,3);if(m.item)itemIcon(g,m.item,x+37,y+37,pop1,t);txt(m.mute?'Muted!':m.item?ITEMS[m.item]:'Grab a mixtape',x+78,y+33,m.item||m.mute?24:19,m.mute?'#ff8a7a':'#fff','left',m.item||m.mute?TAG:BODY);
   rect(g,x+78,y+44,158,17,'#1d2430',8,3);if(G.bar>.02){g.save();g.beginPath();g.roundRect(x+79,y+45,156*G.bar,15,7);g.fillStyle=m.mute?'#6b778a':CH[m.ch].tag;g.fill();g.fillStyle='#ffffff80';g.fillRect(x+82,y+48,Math.max(0,156*G.bar-8),3);g.restore()}
   // the special move fills up like a clock
@@ -318,16 +321,16 @@ function menu(){backdrop();
  const row=(box,draw,text)=>{const d=document.createElement('div'),c=sheet(128,128),p=document.createElement('p');d.className='item';draw(c.getContext('2d'));p.textContent=text;d.append(c,p);$(box).append(d)};
  for(const k in ITEMS)row('items',c=>itemIcon(c,k,64,64,2.1,.4),MOVES[k]?MOVES[k].n+' ('+MOVES[k].from+'): '+MOVES[k].info:ITEMS[k]+': '+INFO[k]);
  SPECIAL.forEach(([n,,s],i)=>row('specs',c=>specialIcon(c,i,64,64,2.1,.4),CH[i].n+', '+n+': '+s))}
-const INFO={mic:'Throw a mic on a cable at whoever is in first and yank them back. They can slide under it.',bass:'Slam the ground and knock back everyone close to you.',diss:'A flying CD chases the next racer ahead and stops them cold. They can slide under it.',merch:'Leave three boxes behind you. Anyone who runs into one trips, even you, so jump over them.',swap:'Sink into the shadows and swap places with the next racer ahead. They can slide to dodge it.'};
+const INFO={mic:'Throw a mic on a cable at the closest racer and yank them toward you. They can slide under it.',bass:'Slam the ground and knock back everyone close to you.',diss:'A flying CD chases the closest racer and stops them cold. They can slide under it.',merch:'Leave three boxes behind you. Anyone who runs into one trips, even you, so jump over them.',swap:'Sink into the shadows and swap places with the next racer ahead. They can slide to dodge it.'};
 $('name').value=lget('lt-name','');$('name').onchange=()=>lset('lt-name',cleanName($('name').value));
-$('solo').onclick=()=>{wake();closeNet();roster=[self('h')];roomView();say()};$('host').onclick=()=>{wake();hostRoom()};$('join').onclick=()=>{wake();joinRoom()};
+for(const[k,ko]of[['versus',1],['solo',0]])$(k).onclick=()=>{wake();closeNet();rules(ko);roster=[self('h')];roomView();say()};$('host').onclick=()=>{wake();hostRoom()};$('join').onclick=()=>{wake();joinRoom()};
 $('leave').onclick=()=>goHome();$('quit').onclick=()=>goHome();$('lock').onclick=()=>{wake();lockIn(!roster.find(r=>r.id===me)?.ok)};
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>$(b.dataset.open).showModal();
 for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.dataset.shut!==undefined)d.close()};
 // An invite link carries the room code after the #.
 if(/^#[A-Z2-9]{5}$/i.test(location.hash)){$('joinCode').value=location.hash.slice(1).toUpperCase();$('msg').textContent='You were invited. Add your name, then press Join room.'}
 // Claude's preview pages block player-to-player connections, so offer only what works there.
-if(window.claude||/claude/.test(location.hostname)){for(const e of document.querySelectorAll('.net'))e.hidden=true;$('offline').hidden=false;$('msg').textContent='Run the loop, dodge trains and beat your best lap.'}
+if(window.claude||/claude/.test(location.hostname)){for(const e of document.querySelectorAll('.net'))e.hidden=true;$('offline').hidden=false;}
 // Fixed steps on a timer, so a host in a background tab keeps the match alive.
 let last=performance.now(),acc=0;
 function advance(n){if(n<=last)return;const d=Math.min(1.2,(n-last)/1000);last=n;countdown(d);if(held()){acc=0;return}acc+=d*rate();while(acc>=1/60){acc-=1/60;tick(1/60)}}
@@ -335,7 +338,7 @@ setInterval(()=>advance(performance.now()),8);
 Promise.all([document.fonts.load('40px Tag'),document.fonts.load('600 20px Body')]).catch(()=>{}).then(()=>{build();menu();requestAnimationFrame(render);
  // draw the big in-race words now, so the first hit or countdown never stutters
  for(const n of['3','2','1'])piece(n,190,'#35c8ee').keep=1;piece('Go!',190,'#ffd42e').keep=1;piece('Train coming',56,'#fff','#ffe3df',0,'#ff5a4f').keep=1;
- for(const[w,z,c]of[['808!',140,'#ff4f93'],['Yoink!',62,'#ffd42e'],['Dodged!',62,'#3fd07c'],['Out!',130,'#ff4b3e'],['Dissed!',62,'#ffd42e'],['Tripped!',62,'#ff8a3c'],['Tackled!',62,'#ff8a3c'],['Moshed!',62,'#ff8a3c'],['Blocked!',62,'#ffd42e'],['Blasted!',62,'#ffd42e'],['Gotcha!',62,'#ffd42e'],['Obliterated!',62,'#ffd42e'],['Max speed!',76,'#ffd42e'],...Object.values(ITEMS).map(w=>[w,54,'#ffd42e']),...['Slope launch','Drop swing','Slingshot',...SPECIAL.map(s=>s[0]),'Recoil boost','Blocked!','Flash step','Sky walk','Wall run','Double swing','Triple swing',...SPECIAL.map(s=>s[0])].map(w=>[w,54,'#25c9e8'])])piece(w,z,c,undefined,0,'#f3f1ec').keep=1});
+ for(const[w,z,c]of[['808!',140,'#ff4f93'],['Yoink!',62,'#ffd42e'],['Dodged!',62,'#3fd07c'],['Out!',130,'#ff4b3e'],['Dissed!',62,'#ffd42e'],['Tripped!',62,'#ff8a3c'],['Tackled!',62,'#ff8a3c'],['Moshed!',62,'#ff8a3c'],['Blocked!',62,'#ffd42e'],['Blasted!',62,'#ffd42e'],['Gotcha!',62,'#ffd42e'],['Obliterated!',62,'#ffd42e'],['Max speed!',76,'#ffd42e'],...Object.values(ITEMS).map(w=>[w,54,'#ffd42e']),...['Payback!','Slope launch','Drop swing','Slingshot',...SPECIAL.map(s=>s[0]),'Recoil boost','Blocked!','Flash step','Sky walk','Wall run','Double swing','Triple swing',...SPECIAL.map(s=>s[0])].map(w=>[w,54,'#25c9e8'])])piece(w,z,c,undefined,0,'#f3f1ec').keep=1});
 </script>
 </body>
 </html>

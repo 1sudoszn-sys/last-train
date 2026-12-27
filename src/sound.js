@@ -301,7 +301,7 @@ function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T
   G.box.forEach((b,i)=>{const up=b<=T;if(up&&!SEEN.box[i])sfx('respawn',{x:BOX[i][0],y:BOX[i][1]});SEEN.box[i]=up});
   if((SEEN.goo=(SEEN.goo??1)-dt)<0){SEEN.goo=.3+Math.random()*.7;for(const z of GOO){const x=num(o.x,z[0],z[0]+z[2]);if(Math.abs(x-o.x)<900&&Math.abs(z[1]-o.y)<500)sfx('bubble',{x,y:z[1]},.7)}}
   if(SEEN.stop&&!G.stop&&G.time>0)sfx('unstop');SEEN.stop=!!G.stop;
-  if(role!=='solo'&&T>=30&&SEEN.T<30)sfx('alarm');if(G.dg>.03&&m&&!m.out)hum('dread',G.dg);
+  if(!lone()&&T>=SHUT&&SEEN.T<SHUT)sfx('alarm');if(G.dg>.03&&m&&!m.out)hum('dread',G.dg);
   // taking or losing first place
   const l=alive().filter(p=>!p.dummy);if(m&&!m.out&&l.length>1&&T>2){const a=l.every(p=>p===m||p.prog<m.prog);if(a!==SEEN.led){SEEN.lt=(SEEN.lt||0)+dt;if(SEEN.lt>.35){if(SEEN.led!==null)sfx(a?'lead':'lost');SEEN.led=a;SEEN.lt=0}}else SEEN.lt=0}}
  SEEN.T=T}

@@ -6,7 +6,10 @@ Race cartoon underground rappers through a slimy subway. Swing, slide and blast 
 
 ![Last Train](media/cover.png)
 
-- 1 to 4 players online with a room code, or practice alone against computer rivals
+- Stay in the frame while it closes in. Fall off the edge and you're out, last one left takes the round, and three rounds win the match
+- Play 2 to 4 online with a room code, race three computer rivals, or practice alone
+- Get hit and you go flying like a ragdoll, then get up with extra boost
+- Throws and beams lock on to the closest racer, who gets a moment to slide or jump clear. Every power-up is equally likely
 - 23 racers, each with their own special move
 - Grapple hooks, wall runs, slides, trains to dodge, and speed that builds until you hit max
 - Its own music, and over 200 sounds for every step, swing, hit and special move, all made in code
@@ -29,8 +32,8 @@ Race cartoon underground rappers through a slimy subway. Swing, slide and blast 
 | Use power-up | C or K | B or Circle |
 | Boost (hold) | V or L | Either trigger |
 | Mute | M, or the speaker button | None |
-| Practice menu | P or Esc | Start |
-| Restart practice | R | Back or View |
+| Menu (races against the computer and practice) | P or Esc | Start |
+| Start over (same) | R | Back or View |
 
 On a phone, buttons appear on screen. Volume for sounds and music is under Sound on the title screen, where you can also play your own songs. The game's own Tricks page lists every advanced move.
 
@@ -48,10 +51,10 @@ npm test                # plays the game in a real browser
 | Folder | What's in it |
 |---|---|
 | `src/head.html` | Page, menus and styles |
-| `src/rig.js`, `src/cast.js` | How racers are drawn and animated, and the 23 racers |
+| `src/rig.js`, `src/cast.js` | How racers are drawn and animated, the ragdoll, and the 23 racers |
 | `src/core.js` | Map, movement, race rules and online play |
 | `src/moves.js` | Special moves and anime attacks |
-| `src/prac.js` | Practice menu and computer rivals |
+| `src/prac.js` | Practice menu, races against the computer and the rivals |
 | `src/sound.js` | Every sound, the music player and the backup beats |
 | `src/art.js` | Level, effects and screens |
 | `music/` | The two songs |

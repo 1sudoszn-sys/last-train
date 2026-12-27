@@ -58,15 +58,15 @@ function train(t){const u=((t-5)%TPER+TPER)%TPER;if(t<5||!TR||solo()&&PR.train)r
 const trainSoon=t=>{const u=((t-5)%TPER+TPER)%TPER;return!!TR&&!(solo()&&PR.train)&&u>TPER-1.8};
 function floorAt(x,y){let r=MH;for(const l of[S,ONE])for(const s of l)if(x>=s.x&&x<=s.x+s.w&&s.y>=y-4&&s.y<r)r=s.y;for(const s of SL)if(x>=s[0]&&x<=s[2]){const q=slopeY(s,x);if(q>=y-14&&q<r)r=q}return r}
 // ---------- player movement ----------
-// Attacks borrowed from anime and games. c: wind-up, d: how long it lasts, r: half its thickness, len: beam reach, v: flying speed, s: stun, big: sliding won't dodge it
+// Attacks borrowed from anime and games. c: wind-up, k: how long before firing the aim stops following (the time to get away), h: how hard a shot in flight turns toward its target, d: how long it lasts, r: half its thickness, len: beam reach, v: flying speed, s: stun, big: sliding won't dodge it
 const MOVES={
- cero:{n:'Cero',from:'Bleach',c:.3,d:.4,len:1900,r:24,s:.35,col:'#ff2844',core:'#2a0410',warn:'Slide!',info:'A quick red beam straight ahead. They can slide under it.'},
- kame:{n:'Kamehameha',from:'Dragon Ball',c:.65,d:.8,len:2400,r:62,big:1,s:.4,col:'#35b8ff',core:'#fff',warn:'Jump!',info:'Takes a moment to charge, then a huge blue wave. Too big to slide under, so they have to jump.'},
+ cero:{n:'Cero',from:'Bleach',c:.45,k:.1,d:.4,len:1900,r:24,s:.35,col:'#ff2844',core:'#2a0410',warn:'Slide!',info:'A quick red beam that locks on to the closest racer. They can slide under it.'},
+ kame:{n:'Kamehameha',from:'Dragon Ball',c:.75,k:.46,d:.5,a:.24,len:2400,r:62,big:1,s:.4,col:'#35b8ff',core:'#fff',warn:'Jump!',info:'Locks on to the closest racer, charges, then fires a huge blue wave. Too big to slide under, so they have to jump.'},
  push:{n:'Almighty Push',from:'Naruto',col:'#b06bff',info:'Throws everyone near you away and wipes out anything flying at you.'},
  gum:{n:'Gum-Gum Grab',from:'One Piece',col:'#ff8a3c',info:'Your arm stretches to the next racer ahead and drags them back to you. They can slide under it.'},
- purple:{n:'Hollow Purple',from:'Jujutsu Kaisen',c:.5,d:1.9,v:1750,r:88,thru:1,big:1,s:.45,col:'#a24bff',core:'#fff',warn:'Get out of the way!',info:'A giant orb that goes through walls. Nothing blocks it.'},
+ purple:{n:'Hollow Purple',from:'Jujutsu Kaisen',c:.7,k:.4,d:2.6,v:1900,r:88,thru:1,big:1,s:.45,col:'#a24bff',core:'#fff',warn:'Get out of the way!',info:'A giant orb that locks on to the closest racer and goes through walls. Nothing blocks it, so they have to jump clear.'},
  stop:{n:'Time Stop',from:"JoJo's Bizarre Adventure",d:.5,col:'#ffd42e',info:'Everyone else freezes while you keep running.'},
- hado:{n:'Hadouken',from:'Street Fighter',c:.12,d:1.3,v:2100,r:30,s:.35,col:'#4f8dff',core:'#fff',warn:'Slide!',info:'A fast fireball. They can slide under it, and walls stop it.'},
+ hado:{n:'Hadouken',from:'Street Fighter',c:.4,k:0,h:1.5,d:1.6,v:2300,r:30,s:.35,col:'#4f8dff',core:'#fff',warn:'Slide!',info:'A fast fireball that chases the closest racer. They can slide under it, and walls stop it.'},
  star:{n:'Super Star',from:'Super Mario',d:2.6,col:'#ff5a4f',info:'Nothing can hurt you, you run past max speed, and anyone you touch goes flying.'}};
 const ITEMS={...Object.fromEntries(Object.entries(MOVES).map(([k,m])=>[k,m.n])),mic:'Mic Drop',bass:'808 Blast',diss:'Diss Track',merch:'Merch Drop',swap:'Beat Switch'},ITEM_WAIT=4,any=a=>a[Math.random()*a.length|0];
 let me='h',role='solo',G=null,roster=[],pick=num(+lget('lt-pick',0),0,NCH-1)|0;
@@ -147,7 +147,8 @@ function specialEv(e,by){if(e.off){by.halo=0;if(by.A?.z.halo)by.A.z.halo=[0,0];s
  if(c===19){by.halo=9}
  if(c===20){by.kart=2.8;puff2(x,y,12);if(by.local){by.rope=by.hk=null;by.mo=1}}
  if(c===22){G.zones=[...G.zones,{x,y,t:5,by:by.id,smoke:1}].slice(-8);puff2(x,y,14)}}
-function knock(p,vx,vy,s){if(p.inv>0||p.out||safe(p))return;if(solo()&&PR.safe&&!p.bot){trick(p,'Blocked!');return}if(p.halo>0){p.halo=0;p.inv=.9;trick(p,'Blocked!');fire({k:'sp',by:p.id,off:1});return}p.kart=p.pnc=p.under=p.hype=0;if(p.rope)loose(p,p.rope.x,p.rope.y);p.rope=null;p.cloud=0;p.frz=0;p.mo*=.85;p.vx=vx;p.vy=vy;if(vy<0){p.ground=false;p.onT=false}p.stun=s;p.inv=s+1.1}
+// A hit sends you tumbling, then pays you back once you are up (see step). own: trains and the live rail pay nothing.
+function knock(p,vx,vy,s,own){if(p.inv>0||p.out||safe(p))return;if(solo()&&PR.safe&&!p.bot){trick(p,'Blocked!');return}if(p.halo>0){p.halo=0;p.inv=.9;trick(p,'Blocked!');fire({k:'sp',by:p.id,off:1});return}p.kart=p.pnc=p.under=p.hype=0;if(p.rope)loose(p,p.rope.x,p.rope.y);p.rope=null;p.cloud=0;p.frz=0;p.mo*=.85;p.vx=vx*p.vx<0?vx*.8:vx+p.vx*.3;p.vy=vy;if(vy<0){p.ground=false;p.onT=false}p.stun=s=s*1.35+.08;p.inv=s+1.1;p.mad=!own}
 const trick=(p,s)=>{if(p.id===me&&G.time>p.trk){p.trk=G.time+.7;pop(s,p.x,p.y-190,'#25c9e8',54,p);TRICK.n=G.time-TRICK.t<2.6&&G.time>TRICK.t?TRICK.n+1:0;TRICK.t=G.time;sfx(s==='Blocked!'?'block':'trick',p);if(/launch|Slope|Recoil|Slingshot/.test(s))sfx('launch',p)}};
 const wallAt=(p,d)=>{const l=d>0?p.x+14:p.x-17,s=hitS(l,p.y-46,l+3,p.y-3);return s&&s.k!=='grip'?s:null};
 const onStrip=p=>STRIP.some(s=>p.x>s.x&&p.x<s.x+s.w&&Math.abs(p.y-s.y)<2);
@@ -162,6 +163,7 @@ const SPD=1.3;
 function step(p,c,dt){
  if(p.frz>0){p.frz-=dt;return}
  const t=G.time;for(const k of['stun','inv','lock','cd','coy','miss','wallT','tk','turn','down','crawl','dash','ride','wr','spc',...TIMERS])p[k]=Math.max(0,p[k]-dt);c.jump=Math.max(0,c.jump-dt);
+ if(p.mad&&!p.stun){p.mad=0;p.meter=Math.min(1,p.meter+.4);p.spc=Math.max(0,p.spc-3);burst(p.x,p.y-40,12,CH[p.ch].tag,420);trick(p,'Payback!')}
  const can=!p.stun&&G.phase!=='won',free=()=>!hitS(p.x-13,p.y-58,p.x+13,p.y-1);let mv=can&&!p.lock?(c.r-c.l)*(p.flip?-1:1):0;if(p.hype)p.meter=1;
  if(mv&&!p.rope){if(mv!==p.face&&!p.ground)p.turn=.35;p.face=mv}
  if(can)charge(p,c,dt);else p.chg=0;
@@ -199,7 +201,9 @@ function step(p,c,dt){
  if(p.rope){const r=p.rope;r.t+=dt;r.l=Math.max(130,r.l-170*dt);if(p.y-42>r.y+60)p.vx+=p.face*(p.boosting?1450:800)*dt}
  if(p.dash){p.vx=p.dd*Math.max(1500,Math.abs(p.dv)+450);p.vy=0}else if(p.dv){p.vx=p.dd*p.dv;p.dv=0}
  // fast racers move in two half steps, so they never skip past a slope or a thin wall
- const tr0=p.onT,n=Math.ceil(Math.abs(p.vx)/620)||1;p.hitV=0;for(let i=0;i<n;i++){moveX(p,(p.vx+(p.onT?TV:0))*dt/n);moveY(p,p.vy*dt/n,t)}
+ const tr0=p.onT,air0=!p.ground,vy0=p.vy,n=Math.ceil(Math.abs(p.vx)/620)||1;p.hitV=0;for(let i=0;i<n;i++){moveX(p,(p.vx+(p.onT?TV:0))*dt/n);moveY(p,p.vy*dt/n,t)}
+ // someone who is out cold bounces off walls and floors
+ if(p.stun){if(p.hitV){if(Math.abs(p.hitV)>300)sfx('thud',p);p.vx=-p.hitV*.4}if(air0&&p.ground&&vy0>330&&p.stun>.2){p.vy=-vy0*.38;p.ground=p.onT=false;puff2(p.x,p.y,5,p.vx);sfx('thud',p,.7)}}
  if(p.hitV){p.dash=p.dv=0;const d=Math.sign(p.hitV),v=Math.abs(p.hitV),s=wallAt(p,d);
   if(can&&!p.rope&&!p.slide&&!p.wr&&v>760&&mv===d&&s&&s.k!=='low'){p.wr=.55;p.wv=v;p.vy=-Math.min(1000,v*1.05);p.ground=p.onT=p.hop=false;trick(p,'Wall run')}}
  // off the top of the wall, or let go of it
@@ -210,12 +214,12 @@ function step(p,c,dt){
   if(d>r.l){const ux=dx/d,uy=dy/d;moveX(p,-ux*(d-r.l));moveY(p,-uy*(d-r.l),t);const o=p.vx*ux+p.vy*uy;if(o>0){const s=Math.hypot(p.vx,p.vy);p.vx-=o*ux;p.vy-=o*uy;const q=Math.hypot(p.vx,p.vy);if(!r.taut&&q>s*.3){p.vx*=s*.94/q;p.vy*=s*.94/q}r.taut=1}}
   if(dx*p.face>r.l*.84||dy<24)drop(p,true)}
  if(p.y>MH-20){p.y=floorAt(p.x,0);p.vy=0}
- const tr=train(t);if(tr&&!p.onT&&p.y>TR.top+14&&p.x>tr.a-10&&p.x<tr.b+14){if(!p.inv)sfx('trainhit',p);knock(p,780,-780,.5)}
- if(RAIL&&p.ground&&p.y===RAIL[2]&&p.x>RAIL[0]&&p.x<RAIL[1]){if(!p.inv)sfx('railzap',p);knock(p,p.vx*.6,-560,.45)}
+ const tr=train(t);if(tr&&!p.onT&&p.y>TR.top+14&&p.x>tr.a-10&&p.x<tr.b+14){if(!p.inv)sfx('trainhit',p);knock(p,780,-780,.5,1)}
+ if(RAIL&&p.ground&&p.y===RAIL[2]&&p.x>RAIL[0]&&p.x<RAIL[1]){if(!p.inv)sfx('railzap',p);knock(p,p.vx*.6,-560,.45,1)}
  if(p.ground&&onStrip(p))p.meter=Math.min(1,p.meter+1.3*dt);
- BOX.forEach((b,i)=>{if(G.box[i]<=t&&Math.abs(b[0]-p.x)<34&&Math.abs(b[1]-p.y+30)<52&&!p.bot){
-  if(role==='solo')p.meter=1;else if(p.item)return;
-  const had=p.item;p.item=had||(role==='solo'?Object.keys(ITEMS)[p.got++%5]:any(alive().every(q=>q===p||q.prog<p.prog)?['bass','merch','push','star','cero','kame']:['mic','diss','bass','swap',...Object.keys(MOVES)]));
+ BOX.forEach((b,i)=>{if(G.box[i]<=t&&Math.abs(b[0]-p.x)<34&&Math.abs(b[1]-p.y+30)<52&&(!p.bot||KO)){
+  if(lone())p.meter=1;else if(p.item)return;
+  const had=p.item;p.item=had||any(GIFTS);
   fire({k:'box',i});burst(b[0],b[1],14,CH[p.ch].tag,260);if(p.id===me&&!had)pop(ITEMS[p.item],b[0],b[1]-60,'#ffd42e',54)}});
  if(c.use){c.use=0;if(can&&!p.mute)useItem(p)}
  // a mosh pit bounces whoever it touches
@@ -227,12 +231,19 @@ function step(p,c,dt){
  // merch trips anyone who runs into it, and its owner too once it has settled
  if(!p.inv&&!safe(p)&&!p.dummy){const b=G.merch.find(b=>b.t>(b.by===p.id?1.2:0)&&Math.abs(b.x-p.x)<27&&p.y>b.y-32&&p.y<b.y+12);if(b)fire({k:'trip',by:p.id,n:b.n})}
  track(p);
- if(role==='solo'&&!p.bot&&Math.floor((p.prog-G.p0)/LOOP)>G.lap){G.lap=Math.floor((p.prog-G.p0)/LOOP);const s=(t-G.lapAt)/SPD;G.lapAt=t;G.last=s;const b=+lget('lt-best2',0);if(!G.easy&&(!b||s<b)){lset('lt-best2',s);G.best=s;sfx('best');banner('Best lap: '+s.toFixed(2)+' s')}else sfx('lap'),banner('Lap: '+s.toFixed(2)+' s');G.easy=0}}
+ if(lone()&&!p.bot&&Math.floor((p.prog-G.p0)/LOOP)>G.lap){G.lap=Math.floor((p.prog-G.p0)/LOOP);const s=(t-G.lapAt)/SPD;G.lapAt=t;G.last=s;const b=+lget('lt-best2',0);if(!G.easy&&(!b||s<b)){lset('lt-best2',s);G.best=s;sfx('best');banner('Best lap: '+s.toFixed(2)+' s')}else sfx('lap'),banner('Lap: '+s.toFixed(2)+' s');G.easy=0}}
+// Throws and beams go for the closest racer, in front or behind. A shot that walls stop picks the closest one it can reach.
+function lockOn(p,k=p.item){const m=MOVES[k],l=G.ps.filter(q=>q!==p&&!q.out&&!(q.ghost>0)).map(q=>[Math.hypot(q.x-p.x,q.y-p.y),q]).sort((a,b)=>a[0]-b[0]||b[1].prog-a[1].prog);
+ return((m&&!m.thru&&l.find(([d,q])=>ray(p.x,p.y-42,(q.x-p.x)/d,(q.y+8-p.y)/d,d)>=d))||l[0])?.[1]}
+const LOCKS=/^(mic|diss|cero|kame|purple|hado)$/;
 function useItem(p){if(!p.item)return p.id===me&&sfx('nope');const alive=()=>G.ps.filter(q=>!q.out&&(q===p||!(q.ghost>0)));
- if(p.item==='mic'||p.item==='diss'||p.item==='gum'){const l=alive().filter(q=>q!==p&&q.prog>p.prog).sort((a,b)=>b.prog-a.prog),back=alive().filter(q=>q!==p&&q.prog<=p.prog).sort((a,b)=>b.prog-a.prog)[0],m=((p.prog%LOOP)+LOOP)%LOOP,turned=p.face*SEG.findLast(s=>s.at<=m).ux<-.5,a=turned&&back||(p.item==='mic'?l[0]:l.at(-1))||back;if(!a)return;fire(p.item==='gum'?{k:'mic',gum:1,by:p.id,to:a.id}:{k:p.item,by:p.id,to:a.id})}
+ // nobody else on the track: say so and make room for the next one
+ if(G.ps.length<2&&/^(mic|diss|gum|swap)$/.test(p.item)){p.item=null;if(p.id===me){banner('Nobody to use it on. Add rivals in the menu',1.6);sfx('nope')}return}
+ if(p.item==='mic'||p.item==='diss'){const a=lockOn(p);if(!a)return;fire({k:p.item,by:p.id,to:a.id})}
+ else if(p.item==='gum'){const l=alive().filter(q=>q!==p).sort((a,b)=>a.prog-b.prog),a=l.find(q=>q.prog>p.prog)||l.at(-1);if(!a)return;fire({k:'mic',gum:1,by:p.id,to:a.id})}
  else if(p.item==='swap'){const a=alive().filter(q=>q!==p&&q.prog>p.prog).sort((a,b)=>a.prog-b.prog)[0];if(!a){if(p.id===me){banner('Nobody ahead to switch with',1);sfx('nope')}return}fire({k:'swap',by:p.id,to:a.id})}
  else if(p.item==='merch')fire({k:'merch',by:p.id,x:p.x,y:p.y,f:p.face,n:Math.random()*1e9|0});
- else if(MOVES[p.item]?.d){const q=alive().filter(q=>q!==p&&(q.x-p.x)*p.face>40&&Math.abs(q.y-p.y)<Math.abs(q.x-p.x)*.68+60).sort((a,b)=>Math.abs(a.x-p.x)-Math.abs(b.x-p.x))[0];fire({k:'atk',a:p.item,by:p.id,x:p.x,y:p.y,f:p.face,to:q?.id})}
+ else if(MOVES[p.item]?.d){const q=LOCKS.test(p.item)?lockOn(p):0;fire({k:'atk',a:p.item,by:p.id,x:p.x,y:p.y,f:q&&Math.abs(q.x-p.x)>20?Math.sign(q.x-p.x):p.face,to:q?.id})}
  else fire({k:'bass',a:p.item==='push'?'push':0,by:p.id,x:p.x,y:p.y-30});
  p.item=null}
 const toss=(p,k,back)=>{if(p.A){p.A.thr=0;p.A.prop=k;p.A.back=back}};
@@ -257,25 +268,28 @@ function applyEv(e){if(!G||!e)return;const by=G.ps.find(p=>p.id===e.by);
   G.merch=G.merch.filter(b=>{const hit=Math.hypot(b.x-x,b.y-30-y)<R;if(hit){burst(b.x,b.y-16,10,'#e0a45c',420);sfx('crate',b)}return!hit});
   for(const f of G.fly)if(f.swap){if(f.q===by&&!f.done){f.done=true;f.hit=2;f.t=0;trick(by,'Blocked!')}}else if(f.q===by){f.q=f.by;f.by=by;f.o=f.at;[f.x,f.y]=f.at||[by.x,by.y-60];f.d=f.t=.6;f.hit=0;burst(f.x,f.y,10,'#fff',420);if(by.A){const back=(f.q.x-by.x)*by.face<0;arc(by,back?-by.face:by.face);if(by.ground){by.A.slam=9;toss(by,'',back);by.A.thr=.05}}trick(by,'Sent back');if(by.id===me)G.msgT=0;if(f.q.id===me){banner('It came back. Slide!',.8);sfx('warn')}}
   if(by.local){const s=Math.hypot(by.vx,by.vy);if(s>60){by.vx=num(by.vx+by.vx/s*260,-HARD,HARD);by.vy=num(by.vy+by.vy/s*260,-1300,1400);by.hop=false}}
-  for(const q of G.ps)if(q.local&&q!==by&&!q.out&&Math.hypot(q.x-x,q.y-30-y)<R)if((q.boosting&&!big)||safe(q))trick(q,'Blocked!');else if(big)knock(q,(q.x<x?-1:1)*620,-480,.5);else knock(q,q.vx*.3+(q.x<x?-1:1)*160,-520,.35)}
+  for(const q of G.ps)if(q.local&&q!==by&&!q.out&&Math.hypot(q.x-x,q.y-30-y)<R)if((q.boosting&&!big)||safe(q))trick(q,'Blocked!');else if(big)knock(q,(q.x<x?-1:1)*420,-480,.4);else knock(q,q.vx*.3+(q.x<x?-1:1)*160,-520,.35)}
  else if(e.k==='out'){const q=G.ps.find(p=>p.id===e.id);if(q&&!q.out){q.out=true;q.rope=null;q.outAt=G.time;sfx(q.id===me?'outme':'out',q.id===me?undefined:q);pop('Out!',num(q.x,G.cx-VW*.4,G.cx+VW*.4),num(q.y-50,G.cy-VH*.33,G.cy+VH*.33),'#ff4b3e',130);burst(q.x,q.y-40,24,CH[q.ch].tag,500);G.shake=.6;if(G.ps.length>2||q.id===me)banner(q.id===me?"You're out":q.name+' is out',1.4)}}}
 const fire=e=>{applyEv(e);send({m:'ev',e})};
 // ---------- rounds ----------
 const banner=(s,t=2)=>{if(G){G.msg=s;G.msgT=t;G.msgAt=G.time}};
 function racer(d,i){return{id:d.id,name:d.name,ch:d.ch,i,score:0,local:d.id===me||solo(),bot:solo()&&d.id!==me,dummy:solo()&&d.id!==me&&PR.mode<3}}
-function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,got:0,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0})}
+function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0})}
 function resetRound(n){G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.map(()=>0);G.fly=[];G.merch=[];G.atk=[];G.cuts=[];G.stop=null;G.dg=0;G.maxed=0;WIND.length=0;G.zones=[];G.fires=[];G.fog=0;G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
  const o=startPos();G.p0=solo()&&PR.at?o.at:0;G.easy=0;G.trail=[];G.tt=0;
  G.ps.forEach((p,i)=>{const k=(i+n)%G.ps.length*70;spawn(p,o.x+o.f*k,o.y,o.at+k);p.face=o.f});for(const p of G.ps)if(p.dummy)place(p);
  G.cx=num(o.x+o.f*200,VW/2,MW-VW/2);G.cy=num(o.y-200,VH/2,MH-VH/2);Object.assign(inp,ctl())}
 function begin(l){ready=false;left=0;for(const q of roster)q.ok=false;if(solo())l=[...l,...crew()];$('pm').hidden=!solo();sfx('doors');G={ps:l.map(racer),best:+lget('lt-best2',0),net:0,over:false};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
-const zoneAt=t=>role==='solo'||t<30?1:Math.max(.3,1-(t-30)/90);
+// The frame closes in all through a round. Leave it and you are out. Practice is the only place without it.
+const SHUT=8,lone=()=>solo()&&!KO;
+function zoneAt(t){return lone()||t<SHUT?1:Math.max(.3,1-(t-SHUT)/90)}
 const alive=()=>G.ps.filter(p=>!p.out);let VW=2560,VH=1440;
-function camera(dt){const a=alive().filter(p=>!p.bot);if(!a.length)return;const L=a.reduce((m,p)=>p.prog>m.prog?p:m),ax=a.reduce((s,p)=>s+p.x,0)/a.length,ay=a.reduce((s,p)=>s+p.y,0)/a.length,w=(L.dash>0?L.face*740:L.vx||0)+(L.onT?TV:0);
- const tx=num(L.x+(ax-L.x)*.3+num(w*.24*VW/1280,-VW*.13,VW*.13),VW/2,MW-VW/2),ty=num(L.y+(ay-L.y)*.35-150,VH/2,MH-VH/2),k=1-Math.exp(-6*dt);G.cx+=(tx-G.cx)*k;G.cy+=(ty-G.cy)*k}
+// It looks where the leader is going, and holds both the high and the low road for as long as the frame has room for them.
+function camera(dt){const a=alive().filter(p=>!p.bot||KO),z=zoneAt(G.time);if(!a.length)return;const L=a.reduce((m,p)=>p.prog>m.prog?p:m),ax=a.reduce((s,p)=>s+p.x,0)/a.length,ys=a.filter(p=>L.prog-p.prog<1500).map(p=>p.y),lo=Math.min(...ys),hi=Math.max(...ys),r=VH*.36*z,w=(L.dash>0?L.face*740:L.vx||0)+(L.onT?TV:0);
+ const tx=num(L.x+(ax-L.x)*.3+num(w*.24*VW/1280,-VW*.13,VW*.13)*z,VW/2*z,MW-VW/2*z),ty=num(num((lo+hi)/2-Math.max(40,150-(hi-lo)*.3),L.y-150-r,L.y+r),VH/2*z,MH-VH/2*z),k=1-Math.exp(-6*dt);G.cx+=(tx-G.cx)*k;G.cy+=(ty-G.cy)*k}
 function tick(dt){if(!G||G.over)return;for(const p of G.ps){p.ox=p.x;p.oy=p.y}G.ox=G.cx;G.oy=G.cy;readInput();const b=G.time;G.time+=dt;G.msgT-=dt;
  if(G.time<0){if(b===-3||Math.floor(b)!==Math.floor(G.time))sfx('count');inp.jump=inp.cast=inp.use=inp.dash=inp.sp=0;for(const p of G.ps)if(p.id===me)charge(p,inp,dt,true);camera(dt);return}
- if(b<0)sfx('go');
+ if(b<0)sfx('go');if(b<SHUT&&G.time>=SHUT&&!lone())banner('The frame is closing in',1.6);
  if(solo())coach(dt);if(trainSoon(G.time)&&!trainSoon(b)){const m=mine();sfx('bell',undefined,m&&m.y>TR.top-700?1:.35)}
  for(const p of G.ps){if(p.out)continue;p.slo=Math.max(0,p.slo-dt);if(p.local)step(p,p.bot?think(p,dt):inp,(p.slo?dt*.5:dt)*(p.pace||1));else{if(p.frz>0){p.frz-=dt;continue}for(const k of TIMERS)p[k]=Math.max(0,p[k]-dt);reel(p,dt);p.nx+=(p.vx+(p.onT?TV:0))*dt;if(!p.ground&&!p.rope){p.vy=Math.min(2300,p.vy+(p.cloud?500:p.dive?7000:GRAV)*dt);p.ny=Math.min(p.ny+p.vy*dt,floorAt(p.nx,p.ny))}p.x+=(p.nx-p.x)*Math.min(1,16*dt);p.y+=(p.ny-p.y)*Math.min(1,20*dt);const l=p.face>0?p.x+14:p.x-17,h=!p.ground&&!p.rope&&hitS(l,p.y-46,l+3,p.y-12);p.wall=h&&h.k!=='grip'?p.face:0}}
  for(const z of G.zones)z.t-=dt;G.zones=G.zones.filter(z=>z.t>0);
@@ -291,7 +305,7 @@ function tick(dt){if(!G||G.over)return;for(const p of G.ps){p.ox=p.x;p.oy=p.y}G.
  G.fly=G.fly.filter(f=>f.t>(f.swap&&!f.done?-1.2:-.35));for(const r of G.rings)r.t+=dt;G.rings=G.rings.filter(r=>r.t<.5);
  camera(dt);
  if((G.net+=dt)>.04){G.net=0;netState()}
- if(role==='host')referee(dt)}
+ if(role==='host'||solo()&&KO)referee(dt)}
 function referee(dt){
  if(G.phase==='won'){if((G.wait-=dt)<0){const w=G.ps.find(p=>p.score>=3);if(w){const s=w.name+' won the match '+G.ps.map(p=>p.score).sort((a,b)=>b-a).join(' to ');send({m:'end',s});finish(s)}else{send({m:'round',n:G.n+1});resetRound(G.n+1)}}return}
  const z=zoneAt(G.time),a=alive();
@@ -300,7 +314,7 @@ function referee(dt){
 function roundWon(w){G.phase='won';G.wait=3;if(w)for(let i=0;i<5;i++)burst(w.x,w.y-80,10,LINE[i],560);if(w){banner(w.id===me?'You win the round!':w.name+' wins the round',3);sfx(w.id===me?'win':'lose')}}
 function finish(s){sfx(!G.ps.some(p=>p.score>=3)?'leave':mine()?.score>=3?'champ':'beaten');G.over=true;G=null;roomView();say(s)}
 // ---------- network: the host relays; each player moves their own racer ----------
-let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v9-';
+let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v10-';
 function send(o,skip){if(role==='host'){for(const[id,c]of conns)if(id!==skip&&c.open)c.send(o)}else if(role==='client'&&up?.open)up.send(o)}
 const pack=p=>({id:p.id,x:p.x,y:p.y,vx:p.frz>0?0:p.vx,vy:p.frz>0?0:p.vy,f:p.face,g:p.ground,t:p.onT,l:p.slide,d:p.dive,s:p.stun,i:p.inv,b:p.boosting,r:p.rope&&[p.rope.x,p.rope.y],p:p.prog,h:p.dash>0,w:p.wr>0,q:p.chg,o:p.ride>0,j:p.hk&&!p.hk.back?(p.hk.at?[p.hk.at.x,p.hk.at.y]:1):0});
 // k is the sender's clock. An update that took longer than usual is moved ahead by that much, so uneven internet does not show.
@@ -312,7 +326,7 @@ function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createE
 function closeNet(){const p=peer;peer=null;up=null;conns.clear();role='solo';me='h';roster=[];ready=false;left=0;if(p)p.destroy()}
 function goHome(t){sfx(t?'error':'back');closeNet();G=null;busy(false);show('home');say(t)}
 const self=id=>({id,name:cleanName($('name').value),ch:pick,ok:false});
-const busy=b=>{for(const k of['solo','host','join'])$(k).disabled=b};
+const busy=b=>{for(const k of['versus','solo','host','join'])$(k).disabled=b};
 async function hostRoom(){busy(true);say('Creating room...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}
  const code=Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join(''),p=peer=new Peer(PRE+code);
  p.on('open',()=>{if(peer!==p||role==='host')return;busy(false);role='host';me='h';roster=[self('h')];$('code').textContent=code;roomView();say()});
@@ -363,7 +377,7 @@ function tellPick(){const q=roster.find(q=>q.id===me);if(q){q.ch=pick;q.ok=ready
 function lockIn(on){if(G||on===ready||$('room').hidden)return;ready=on;if(role==='solo')left=on?1.3:0;if(on){sfx('lock');sfx('tag'+pick,undefined,1,.2)}else sfx('unlock');tellPick()}
 function launch(){left=0;send({m:'start',r:roster});begin(roster)}
 function countdown(d){if(G||$('room').hidden)return;if(left){const o=Math.ceil(left);left=Math.max(role==='client'?.001:0,left-d);if(Math.ceil(left)<o&&role!=='solo')sfx('tick');if(!left)return launch()}
- const n=roster.filter(q=>q.ok).length,b=+lget('lt-best2',0),s=left?'00:0'+Math.floor(left)+':'+String(Math.floor(left%1*100)).padStart(2,'0'):role!=='solo'?n+'/'+roster.length+' READY':b?'BEST '+b.toFixed(2):'00:00:00';if($('led').textContent!==s)$('led').textContent=s}
+ const n=roster.filter(q=>q.ok).length,b=+lget('lt-best2',0),s=left?'00:0'+Math.floor(left)+':'+String(Math.floor(left%1*100)).padStart(2,'0'):role!=='solo'?n+'/'+roster.length+' READY':KO?'FIRST TO 3':b?'BEST '+b.toFixed(2):'00:00:00';if($('led').textContent!==s)$('led').textContent=s}
 function nudge(dx,dy){const a=CARDS[pick].b,rows=[...new Set(CARDS.map(o=>o.b.offsetTop))],y=rows[(rows.indexOf(a.offsetTop)+dy+rows.length)%rows.length],off=i=>Math.abs(CARDS[i].b.offsetLeft-a.offsetLeft);
  choose(dy?CARDS.map((o,i)=>i).filter(i=>CARDS[i].b.offsetTop===y).reduce((m,i)=>off(i)<off(m)?i:m):(pick+dx+NCH)%NCH);CARDS[pick].b.focus();CARDS[pick].b.scrollIntoView({block:'nearest'})}
 addEventListener('keydown',e=>{if($('room').hidden||$('menu').hidden||document.querySelector('dialog[open]'))return;const k={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code];
@@ -372,7 +386,7 @@ let padWas={};
 function padNow(){const n={};for(const q of pads()){if(!q)continue;const b=i=>q.buttons[i]?.pressed,x=q.axes[0]||0,y=q.axes[1]||0;if(x<-.5||b(14))n.l=1;if(x>.5||b(15))n.r=1;if(y<-.5||b(12))n.u=1;if(y>.5||b(13))n.d=1;if(b(0)||b(9))n.a=1;if(b(1))n.b=1;if(b(9))n.st=1;if(b(8))n.bk=1;if(b(4))n.q=1;if(b(5))n.e=1}return n}
 function menuPads(){const n=padNow();
  const hit=k=>n[k]&&!padWas[k],open=document.querySelector('dialog[open]');
- if(open){if(hit('b')||hit('a'))open.close()}else if($('room').hidden){if(hit('a')&&!$('solo').disabled)$('solo').click()}
+ if(open){if(hit('b')||hit('a'))open.close()}else if($('room').hidden){if(hit('a')&&!$('versus').disabled)$('versus').click()}
  else{if(hit('l'))nudge(-1,0);if(hit('r'))nudge(1,0);if(hit('u'))nudge(0,-1);if(hit('d'))nudge(0,1);if(hit('a'))lockIn(true);if(hit('b'))ready?lockIn(false):goHome()}padWas=n}
 $('invite').onclick=()=>{// inside someone else's page (itch.io) the address is not one a friend can open, and copying may be blocked
  const u=(window!==top?'https://1sudoszn-sys.github.io/last-train/':location.href.split('#')[0])+'#'+$('code').textContent,done=()=>{$('invite').textContent='Link copied';sfx('copy')};
