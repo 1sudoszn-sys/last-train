@@ -17,8 +17,25 @@ await scene('screenshot-1-race',()=>{const m=G.ps[0];fwd(60*7);let k=0;while(k++
 await scene('screenshot-3-special',()=>{const m=G.ps[0];let k=0;while(k++<900&&!(m.ground&&!m.slide&&m.vx>500&&G.ps.filter(p=>p!==m&&Math.abs(p.x-m.x)<800&&Math.abs(p.y-m.y)<300).length>=1))fwd(1);m.ch=11;m.A=null;m.spc=0;special(m);fwd(26)});
 await scene('screenshot-4-beam',()=>{const m=G.ps[0];fwd(150);const d=G.ps[1];Object.assign(m,{x:8900,y:2900,vx:700,ground:true,face:1,rope:null,hk:null,stun:0,inv:0,slide:false,ch:16,A:null});Object.assign(d,{x:9500,y:2900,vx:400,ground:true,rope:null,hk:null,stun:0,inv:0,slide:false});G.cx=9500;G.cy=2700;const s=step;step=(p,c,dt)=>s(p,p===m||p===d?Object.assign(ctl(),{r:1}):c,dt);applyEv({k:'atk',a:'kame',by:m.id,x:m.x,y:m.y,f:1,to:d.id});fwd(66)});
 await q.close();const c=await b.newPage({viewport:{width:1280,height:720},deviceScaleFactor:1.5});await c.goto(require('./track').URL);await c.waitForFunction(()=>READY);await c.evaluate(()=>{$('solo').click();choose(16);launch()});await c.waitForTimeout(300);await c.evaluate(()=>{openPrac();side=1;setP('mode',3);setP('n',2);setP('fight',3)});await c.waitForTimeout(700);await c.screenshot({path:O+'screenshot-5-practice.jpg',type:'jpeg',quality:90});await c.evaluate(()=>localStorage.clear());
-const u=await c.evaluate(()=>{const W=1260,H=1000,k=sheet(W,H),x=k.getContext('2d');x.fillStyle='#938f7c';x.fillRect(0,0,W,H);x.strokeStyle='#7f7b69';x.lineWidth=6;for(let y=0;y<760;y+=150){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();for(let i=(y/150%2)*160;i<W;i+=320){x.beginPath();x.moveTo(i,y);x.lineTo(i,y+150);x.stroke()}}
- x.drawImage(CARS[1],-120,395,1500,358);rect(x,-20,760,W+40,280,'#242f40',0,10);const e=[[-20,740],[W+20,740],[W+20,784]];for(let i=W;i>0;i-=70)e.push([i,784],[i-14,784+34+(i*37%60)],[i-34,784+30+(i*37%60)],[i-44,784]);e.push([-20,784]);ink(x,soft(e),'#9bf25a',9);
- [[16,170],[9,400],[11,640],[17,890],[13,1110]].forEach(([ch,X],i)=>{const p={...demo(ch),i};for(let j=0;j<34+i*6;j++){p.vx=1100;animate(p,1/60,j/60+i)}x.save();x.translate(X,752);x.scale(2.35,2.35);drawRacer(x,p,1+i,7);x.restore()});
- const im=piece('Last Train',250,'#35c8ee','#2788b5');put(x,im,W/2,215,Math.min(1.1,1180/im.width),-.04);return k.toDataURL('image/png')});fs.writeFileSync(O+'cover.png',Buffer.from(u.split(',')[1],'base64'));
+const u=await c.evaluate(()=>{const W=1260,H=1000,k=sheet(W,H),x=k.getContext('2d'),R=(n=>()=>(n=n*16807%2147483647)/2147483647)(11);
+// tunnel wall
+x.fillStyle='#8f8a76';x.fillRect(0,0,W,H);x.strokeStyle='#7a7562';x.lineWidth=6;for(let y=-20;y<900;y+=150){x.beginPath();x.moveTo(0,y);x.lineTo(W,y);x.stroke();for(let i=((y+20)/150%2)*160;i<W;i+=320){x.beginPath();x.moveTo(i,y);x.lineTo(i,y+150);x.stroke()}}
+// the train tears past behind them
+x.save();x.translate(W/2,600);x.rotate(-.035);x.drawImage(CARS[1],-1130,-215,1900,453);x.restore();
+// glow, dark edges and speed lines out from the runners
+const cx=640,cy=560;let g=x.createRadialGradient(cx,cy,120,cx,cy,860);g.addColorStop(0,'rgba(255,244,190,.42)');g.addColorStop(.45,'rgba(255,244,190,.05)');g.addColorStop(.62,'rgba(23,18,28,.12)');g.addColorStop(1,'rgba(23,18,28,.72)');x.fillStyle=g;x.fillRect(0,0,W,H);
+x.fillStyle='rgba(255,255,255,.5)';for(let i=0;i<64;i++){const a=i/64*6.283+R()*.08,r0=470+R()*190,w=.006+R()*.012;x.beginPath();x.moveTo(cx+Math.cos(a)*r0*1.12,cy+Math.sin(a)*r0*.86);x.lineTo(cx+Math.cos(a-w)*1300,cy+Math.sin(a-w)*1300);x.lineTo(cx+Math.cos(a+w)*1300,cy+Math.sin(a+w)*1300);x.fill()}
+// slime floor
+const F=868;x.fillStyle='#242f40';x.fillRect(0,F+30,W,H);const e=[[-30,F],[W+30,F],[W+30,F+48]];for(let i=W+20;i>-20;i-=84){const d=28+(i*37%46+46)%46;e.push([i,F+48],[i-16,F+50+d],[i-40,F+46+d],[i-54,F+48])}e.push([-30,F+48]);ink(x,soft(e),'#9bf25a',10);
+// racers: who, where, size, pose
+const who=[
+ [16,126,880,2.25,{vx:1100},.10],
+ [2,1116,880,2.3,{vx:1100},.45],
+ [4,322,756,2.95,{vx:900,vy:-420,ground:false},.0],
+ [13,928,892,3.0,{vx:1150},.27],
+ [1,626,912,3.95,{vx:1200},.62]];
+who.forEach(([ch,X,Y,z,q,o],i)=>{const p={...demo(ch),i};for(let j=0;j<40;j++){Object.assign(p,{vx:1100,vy:0,ground:true});animate(p,1/60,j/60+o)}for(let j=0;j<9;j++){Object.assign(p,q);animate(p,1/60,1+j/60+o)}
+ x.save();x.translate(X,Y);x.scale(z,z);drawRacer(x,p,1+o,7);x.restore()});
+const im=piece('Last Train',250,'#35c8ee','#2788b5'),s=Math.min(1120/im.width,1.2);put(x,im,W/2,240,s,-.03);
+return k.toDataURL('image/png')});fs.writeFileSync(O+'cover.png',Buffer.from(u.split(',')[1],'base64'));
 await b.close();console.log(bad?bad+' problems':'all good')})().catch(e=>{console.log('CRASH',e.message);process.exit(1)})
