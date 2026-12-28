@@ -8,5 +8,5 @@ ok('The spray trail is locked until First Ride is done',await p.evaluate(()=>!ha
 const runs=await Promise.all([['a beginner',{}],['slow hands',{react:1.4}],['someone who misses every hook',{clumsy:1}],['someone who takes the first two hits',{miss:2}]].map(async([n,o])=>{const q=await open();await q.click('#party');await q.click('#rideYes');return[n,await q.evaluate(o=>pupil(o),o),await q.evaluate(()=>[has(TRAILS.find(t=>t.gift)),$('room').hidden,!!RIDE])]}));
 for(const[n,r,e]of runs)ok('First Ride can be finished by '+n,r.done==='2'&&r.step[7]&&r.real<100&&e[0]&&!e[1]&&!e[2],[r.step,r.real,e]);
 await p.evaluate(()=>{goHome();$('teach').click()});const i=await p.evaluate(()=>{for(let n=0;n<60*20;n++)tick(1/60);return[RIDE.i,mine().out,G.phase]});ok('Doing nothing just waits for you',i[0]===0&&!i[1]&&i[2]==='run',i);
-await p.click('#quit');const s=await p.evaluate(()=>[!!RIDE,!!G,$('home').hidden&&$('room').hidden,$('quit').textContent]);ok('Skip leaves it and gives the menu back',!s[0]&&!s[1]&&!s[2]&&s[3]!=='Skip',s);
+await p.click('#quit');const s=await p.evaluate(()=>[!!RIDE,!!G,$('home').hidden&&$('room').hidden,$('quit').hidden]);ok('Skip leaves it and gives the menu back',!s[0]&&!s[1]&&!s[2]&&s[3],s);
 await b.close();console.log(bad?bad+' problems':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(1)})

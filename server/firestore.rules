@@ -8,13 +8,15 @@ service cloud.firestore {
     // a lap in thousandths of a second: never faster than the track allows
     function lap(d, k, lo) { return !(k in d) || whole(d[k], lo, 3600000); }
     function player(d) {
-      return d.keys().hasOnly(['name', 'ch', 'style', 'wins', 'won', 'l0', 'l1', 'l2', 'trail', 'ride', 'at', 'run', 'time'])
+      return d.keys().hasOnly(['name', 'ch', 'style', 'wins', 'won', 'l0', 'l1', 'l2', 'm0', 'm1', 'm2', 'trail', 'ride', 'at', 'run', 'time', 'lv'])
         && d.keys().hasAll(['name', 'ch', 'style', 'wins', 'at'])
         && d.name is string && d.name.matches('^[A-Za-z0-9_]{3,14}$')
         && !d.name.lower().matches('.*(n[i1]gg|f[a4]gg|k[i1]ke|r[a4]p[e3]|h[i1]tler|n[a4]z[i1]|ch[i1]nk|tr[a4]nny).*')
         && whole(d.ch, 0, 22) && whole(d.style, 0, 1000000000) && whole(d.wins, 0, 1000000)
-        && whole(d.get('trail', 0), 0, 9) && d.get('ride', false) is bool
+        && whole(d.get('trail', 0), 0, 12) && whole(d.get('lv', 1), 1, 999) && d.get('ride', false) is bool
         && lap(d, 'l0', 15000) && lap(d, 'l1', 15000) && lap(d, 'l2', 19000)
+        // m0 to m2: the big update's tracks. l0 to l2 are laps on the old ones
+        && lap(d, 'm0', 20000) && lap(d, 'm1', 20000) && lap(d, 'm2', 20000)
         // run: the best single race, so never more than all points together. time: seconds played with each racer
         && whole(d.get('run', 0), 0, 20000) && d.get('run', 0) <= d.style
         && d.get('time', {}) is map && d.get('time', {}).keys().hasOnly(['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22'])
@@ -25,6 +27,16 @@ service cloud.firestore {
       return now.get('time', {}) == was.get('time', {})
         || now.time.diff(was.get('time', {})).affectedKeys().hasOnly([k]) && now.time[k] is int && now.time[k] >= was.get('time', {}).get(k, 0)
           && now.time[k] - was.get('time', {}).get(k, 0) <= (now.at.toMillis() - was.at.toMillis()) / 1000;
+    }
+    // coins: 'x,tr_drip,tr_fire' is two bought trails. What you have and what you bought is never worth more than all you ever earned
+    function bag(l, cost) { return (l.split(',').size() - 1) * cost; }
+    function purse(d) {
+      return d.keys().hasOnly(['coins', 'xp', 'tickets', 'earned', 'trail', 'emote', 'ko', 'dance', 'eq', 'quest', 'at']) && d.keys().hasAll(['coins', 'xp', 'tickets', 'earned', 'trail', 'emote', 'ko', 'dance', 'eq', 'quest', 'at'])
+        && whole(d.coins, 0, 1000000000) && whole(d.xp, 0, 1000000000) && whole(d.tickets, 0, 5) && whole(d.earned, 0, 1000000000)
+        && d.trail is string && d.trail.size() <= 1000 && d.emote is string && d.emote.size() <= 1000 && d.ko is string && d.ko.size() <= 1000 && d.dance is string && d.dance.size() <= 1000
+        && d.eq is string && d.eq.size() <= 400 && d.quest is string && d.quest.size() <= 1000
+        && d.coins + d.tickets * 40 + bag(d.trail, 400) + bag(d.emote, 300) + bag(d.ko, 600) + bag(d.dance, 800) <= d.earned
+        && d.at == request.time;
     }
     match /players/{uid} {
       allow read: if true;
@@ -44,6 +56,19 @@ service cloud.firestore {
           || request.resource.data.wins == resource.data.wins + 1 && request.resource.data.won == request.time
             && (!('won' in resource.data) || request.time > resource.data.won + duration.value(40, 's')));
       allow delete: if mine(uid);
+      // your keys, volumes and other settings: one page of text that nobody else can see
+      match /own/settings {
+        allow read, delete: if mine(uid);
+        allow write: if mine(uid) && request.resource.data.keys().hasOnly(['v', 'n']) && request.resource.data.v is string && request.resource.data.v.size() <= 6000 && whole(request.resource.data.n, 1, 9000000000000000);
+      }
+      // your coins. They only go up as fast as somebody could earn them: a good match pays about 100 in two minutes, three quests and a new level come on top
+      match /own/coins {
+        allow read, delete: if mine(uid);
+        allow create: if mine(uid) && purse(request.resource.data) && request.resource.data.earned <= 30000 && request.resource.data.xp <= 60000;
+        allow update: if mine(uid) && purse(request.resource.data)
+          && request.resource.data.earned >= resource.data.earned && request.resource.data.earned - resource.data.earned <= 500 + 2 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000
+          && request.resource.data.xp >= resource.data.xp && request.resource.data.xp - resource.data.xp <= 800 + 4 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000;
+      }
       // your friends list is yours alone
       match /friends/{friend} {
         allow read, delete: if mine(uid);

@@ -12,3 +12,5 @@ exports.OLD=OLD;
 exports.small=p=>p.evaluate(o=>{useMap(o);if($('room').hidden)$('solo').click();launch()},OLD);
 
 exports.FILE=require('path').resolve(__dirname,'../index.html');exports.URL='file://'+exports.FILE;
+// The three maps the game had before, kept only here: the checks for doors, turnstiles, vines and crocs know their coordinates. Map 1 is the yard, 2 the jungle, 3 the city, 4 the new Night Yard.
+exports.old=p=>p.evaluate(m=>{if(!MAPS.old){MAPS.old=1;MAPS.splice(1,MAPS.length,...m,NIGHTYARD,JUNGLELINE)}},require('./oldmaps.json'));

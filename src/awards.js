@@ -1,0 +1,36 @@
+// ---------- the winners' podium: blocks, an award for everyone, and the best moment again ----------
+// Whoever runs the race keeps count for everybody, from what they see happen, so nobody can hand themselves an award
+const TK=['ko','hit','perf','lead','max','hook','boom','got','lost','back','still'],tal=p=>p.tal||(p.tal=Object.fromEntries(TK.map(k=>[k,0]))),counted=()=>G&&!G.quiet&&!lone()&&!RIDE&&G.phase==='run'&&G.time>0;
+function hot(p,by,v){const l=G.hot||=[],q=l.findLast(q=>q.n===G.n&&G.time-q.t<.5);if(q)q.v+=v;else l.push({n:G.n,t:G.time,id:p.i,by,v})}
+function tally(dt){if(!counted())return;const s=dt/SPD,first=alive().reduce((a,b)=>b.prog>a.prog?b:a,G.ps.find(p=>!p.out));
+ for(const p of G.ps){if(p.out)continue;const t=tal(p),v=pace(p),down=p.stun>.2;if(p===first)t.lead+=s;if(v>=MAXV*.985)t.max+=s;if(p.rope)t.hook+=s;if(v<30&&p.ground&&!down)t.still+=s;if(p.prog<(p.was2??p.prog)-1&&!down)t.back+=s;p.was2=p.prog;
+  if(down&&!p.felt){t.got++;const b=seatOf(blame(p)-1);if(b)tal(b).hit++;hot(p,b?.i,b?3:1)}p.felt=down}}
+function fell(q){const b=seatOf(blame(q)-1);if(!counted())return;if(b)tal(b).ko++;else tal(q).lost++;const h=(G.hot||[]).findLast(h=>h.id===q.i&&h.n===G.n&&G.time-h.t<4*SPD);if(h)h.v+=4+(G.act===2?2:0)}
+// key, title, what it says, a lot of it (below zero: as a share of the match), the least that counts
+const N=(n,s,m=s+'s')=>Math.round(n)+' '+(Math.round(n)===1?s:m),AWARDS=[['ko','Knockout boss',n=>N(n,'knockout'),2,1],['hit','Heavy hitter',n=>N(n,'hit')+' landed',4,2],['perf','Too smooth',n=>N(n,'perfect dodge'),2,1],['lead','Front runner',n=>N(n,'second')+' in first',-.4,8],['max','No brakes',n=>N(n,'second')+' at max speed',-.6,5],['hook','Hang time',n=>N(n,'second')+' on the hook',-.1,4],
+ ['boom','Map wrecker',n=>N(n,'thing')+' smashed',3,1],['got','Punching bag',n=>'Hit '+N(n,'time'),7,3],['lost','Missed the train',n=>'Left behind '+N(n,'time'),2,1],['back','Wrong way',n=>N(n,'second')+' going backwards',-.03,2],['still','Tourist',n=>N(n,'second')+' of looking around',-.04,3]];
+// one for each racer: whatever they did the most of, compared with what is normal, and never the same one twice
+function prizes(l){const len=l.reduce((n,p)=>n+p.tal.lead,1),all=l.flatMap((p,i)=>AWARDS.map(([k,,,typ,min])=>{const v=p.tal[k],top=l.every(q=>q.tal[k]<=v);return{i,k,v,s:v>=min?v/(typ<0?-typ*len:typ)*(top?1:.3)*(k==='boom'?1.4:1):0}})).filter(a=>a.s>0).sort((a,b)=>b.s-a.s),out=[];for(const a of all)if(!out[a.i]&&!out.some(o=>o?.k===a.k))out[a.i]=a;
+ return l.map((p,i)=>{const a=out[i],w=a&&AWARDS.find(w=>w[0]===a.k);return w?[w[1],w[2](a.v)]:['Along for the ride','Showed up. That counts']})}
+// what the host sends along with the end of a match, and the same thing read back carefully
+const report=()=>{const h=(G.hot||[]).reduce((a,b)=>b.v>=(a?.v||0)?b:a,null);return{t:G.ps.map(p=>[p.id,...TK.map(k=>Math.round(tal(p)[k]*10)/10)]),c:h?[h.n,h.t,h.id]:null}};
+function readBack(d){if(Array.isArray(d?.t))for(const r of d.t){const p=Array.isArray(r)&&G.ps.find(p=>p.id===r[0]);if(p)TK.forEach((k,j)=>tal(p)[k]=num(r[j+1],0,9999))}return Array.isArray(d?.c)?d.c.map(v=>num(v,0,9999)):null}
+let WIN_=null;
+function openPodium(c){const l=G.ps.map(p=>({ch:p.ch,i:p.i,col:COL[p.i%4],name:named(p),score:p.score,held:p.held,tm:p.tm,dance:p.dance,tal:tal(p),me:p.id===me||!!p.inp})),pr=prizes(ranked(l)),S=REEL?.shots||[],clip=c?S.filter(s=>s.n===c[0]&&s.time>c[1]-2.2*SPD&&s.time<c[1]+.9*SPD):[],who=c&&clip.at(-1)?.ps.find(p=>p.i===c[2]);
+ WIN_={t:0,l:l.map((p,k)=>({...p,a:someone(p.ch),k})),bits:[],clip:clip.length>9&&who?{clip,hit:c[1],id:who.id,t:0}:null};
+ const paySum=COIN_DATA.lastPay.reduce((s,q)=>s+q.n,0),lvUps=COIN_DATA.lastLv;
+ const two=l[0].tm!==l.at(-1).tm||G.mode===2;WIN_.two=two;$('winH').textContent=two?(l.some(p=>p.me&&p.tm===l[0].tm)&&KO!==2?'You win! ':'')+TEAMS[l[0].tm]+' win'+(l.some(p=>p.me&&p.tm===l[0].tm)&&KO!==2?'':'!'):l[0].name==='You'?'You win!':l[0].name+' wins!';$('winNote').textContent=[G.mode===1&&G.goal<2?l.map(p=>p.held.toFixed(1)+' s').join(', '):(two?[l[0],l.at(-1)]:l).map(p=>p.score).join(' to '),G.pts?'You earned '+G.pts+' style points':'',paySum?'+'+paySum+' coins':'',lvUps.length?'Level '+lvUps.at(-1).lv+'!':''].filter(Boolean).join('. ');$('winTv').hidden=!WIN_.clip;
+ $('awards').replaceChildren(...l.map((p,k)=>{const d=document.createElement('div'),h=headIcon(p.ch),c=sheet(132,132);c.getContext('2d').drawImage(h,0,0);d.style.setProperty('--c',p.col);d.style.setProperty('--d',k*.18+.5+'s');const e=['b','span','em'].map(t=>document.createElement(t));e[0].textContent=pr[k][0];e[1].textContent=pr[k][1];e[2].textContent=p.name;d.append(c,...e);return d}))}
+const PLACES_=[[0,150],[-190,100],[190,62],[330,0]],PAIRS_=[[-92,150],[92,150],[-292,56],[292,56]];
+function winFrame(dt,t){const W=WIN_;if(!W)return;W.t+=dt;const b=board2($('podium'));if(b){const[x,w,h]=b,z=Math.min(w/820,h/400);x.setTransform(z,0,0,z,w/2,h-26*z);
+  // two spotlights and the floor
+  for(const s of[-1,1]){const a=calm?.2:Math.sin(t*.8+s)*.16+.2;const q=x.createLinearGradient(0,-420,0,0);q.addColorStop(0,'#ffd42e40');q.addColorStop(1,'#ffd42e00');x.fillStyle=q;x.beginPath();x.moveTo(s*330,-430);x.lineTo(s*330-s*a*900-90,0);x.lineTo(s*330-s*a*900+110,0);x.fill()}
+  x.fillStyle='#ffffff14';x.fillRect(-w/z/2,0,w/z,3);
+  for(const p of[...W.l].reverse()){const[X0,H]=(W.two?PAIRS_:PLACES_)[p.k]||PLACES_[3],X=W.two||W.l.length<4&&p.k<3?X0:X0-40,no=W.two?p.k>1?1:0:p.k,u=calm?1:over(sat((W.t-(3-p.k)*.16)/.4)),land=.5+(3-p.k)*.16,y=-H*u;
+   if(H){const c=p.col;x.fillStyle='#07060c';x.fillRect(X-82,y-4,164,H*u+8);x.fillStyle=shade(c,.55);x.fillRect(X-77,y+1,154,Math.max(0,H*u-1));x.fillStyle=c;x.fillRect(X-77,y+1,154,12);x.font='400 '+[56,38,24][no]+'px Pix';x.textAlign='center';x.fillStyle='#07060c';if(H*u>40)x.fillText(no+1,X,y+[84,60,42][no])}
+   const d=sat((W.t-land)/.35),v=p.a,win=!no;if(W.t<land&&!calm)continue;if(win&&p.dance&&d>=1)dances(v,p.dance,dt,t);else idle(v,dt,t,X>20?-1:1);if(!win){v.wait=9;v.hop=0;v.A.mood=p.k>1?'fall':'chill'}else if(v.wait>1.6)v.wait=1.6;
+   if(d<1&&!calm){v.ground=false;v.vy=500}x.save();x.translate(X,y+v.y-(calm?0:(1-d)**2*260));x.scale(win?1.45:1.15,win?1.45:1.15);HC=p.me?'#ffd42e':'#f3f1ec';flairBack(x,v,t);drawRacer(x,v,t+p.k,5);HC='#fff';flairFront(x,v,t);x.restore();
+   x.font='400 11px Pix';x.textAlign='center';x.fillStyle='#fff';const s=p.name.toUpperCase(),base=H?-8:19;x.fillText(s,X+8,base);seatMark(x,p.i,X-4-x.measureText(s).width/2,base-5,6,H?'#fff':p.col)}
+  // paper comes down for the winner
+  if(!calm&&W.t>1&&W.bits.length<90&&Math.random()<dt*40)W.bits.push({x:(Math.random()-.5)*w/z,y:-430,v:60+Math.random()*90,r:Math.random()*7,c:LINE[Math.random()*5|0]});for(const q of W.bits){q.y+=q.v*dt;q.r+=dt*4;x.save();x.translate(q.x+Math.sin(q.r)*14,q.y);x.scale(1,Math.cos(q.r));x.fillStyle=q.c;x.fillRect(-5,-4,10,8);x.restore()}W.bits=W.bits.filter(q=>q.y<20)}
+ const c=W.clip,q=c&&board2($('clip'),1);if(!q)return;const[x,w,h]=q,cw=Math.min(w,cv.width),ch=Math.min(h,cv.height);if((c.t+=dt)>span(c)+.7){c.t=0;c.F=c.was=c.X=c.Y=c.done=undefined}g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;scene2(c,0,0,cw,ch,dt,t);x.drawImage(cv,0,0,cw,ch,0,0,w,h)}

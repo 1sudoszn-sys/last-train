@@ -13,7 +13,9 @@ const CH=[
 ];
 const mix=(a,b,t)=>a+(b-a)*t,sat=v=>Math.min(1,Math.max(0,v)),ease=t=>t*t*(3-2*t);
 const SH={},shade=(c,f=.72)=>SH[c+f]||=('#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f)).toString(16).padStart(2,'0')).join(''));
-const newBody=()=>({P:null,ph:0,hr:[0,0,0,0],hv:[0,0,0,0],sq:0,sv:0,face:1,flip:0,st:'',age:0,thr:9,slam:9,spin:0,rot:0,g:true,vy:0,rope:null,hand:[0,-100],mood:'chill',lk:0,tilt:0,f:1,air:'',leap:9,pull:9,wk:9,ws:1,alt:0,vx:0,kicks:0,sky:9,hero:9,wr:0,tw:0,rec:0,wp:0,dash:0,z:{},sp:-1,spT:9,sgn:'',sn:'',two:0,snb:0,fg:0,pk:1,hb:0,hbv:0});
+const newBody=()=>({P:null,ph:0,hr:[0,0,0,0],hv:[0,0,0,0],sq:0,sv:0,face:1,flip:0,st:'',age:0,thr:9,slam:9,spin:0,rot:0,g:true,vy:0,rope:null,hand:[0,-100],mood:'chill',lk:0,tilt:0,f:1,air:'',leap:9,pull:9,wk:9,ws:1,alt:0,vx:0,kicks:0,sky:9,hero:9,gl:0,fk:'',ft:9,fall:0,br:0,wr:0,tw:0,rec:0,wp:0,dash:0,z:{},sp:-1,spT:9,sgn:'',sn:'',two:0,snb:0,fg:0,pk:1,hb:0,hbv:0});
+// a flash step each way: how long it plays, how many turns head over heels (back is minus), how many round your own middle
+const FLASH={step:[.14],sway:[.3],roll:[.42,()=>0,1],back:[.44,u=>-ease(u)],rise:[.5,u=>-(1-(1-u)**2)],soar:[.5,u=>ease(sat((u-.18)/.74))],drill:[.5,u=>u<.24?.5*ease(u/.24):u<.64?.5:.5+.5*ease((u-.64)/.36),2],kick:[.5,()=>0]};
 // Pose slots: hip x,y | lean, bend, head | foot A x,y,angle | foot B x,y,angle | hand A x,y | hand B x,y (from the shoulder)
 function pose(A,p,k,t,v,vx,win){
  const s=Math.min(v/560,1.5),st=A.st;let T,rot=0;A.mood='chill';A.sgn='';A.two=0;
@@ -22,9 +24,25 @@ function pose(A,p,k,t,v,vx,win){
   const foot=f=>{f=((f%1)+1)%1;if(f<.4){const q=f/.4;return[mix(amp,-amp,q),-6-Math.max(0,q-.7)*10,Math.max(0,q-.6)*1.6]}const q=(f-.4)/.6;return[mix(-amp,amp,ease(q)),-6-Math.sin(Math.PI*q**.75)*lift,mix(1.1,-.35,q)]};
   const a=foot(A.ph),b=foot(A.ph+.5),c=Math.cos(A.ph*2*TAU);
   T=[0,-43-3.4*s*c,.06+.3*s,c*2,-.05-.17*s,...a,...b,4-a[0]*.8,21-Math.max(0,-a[0])*.75-3*s,4-b[0]*.8,21-Math.max(0,-b[0])*.75-3*s];
+  // on the ground they skate: one leg glides under the body while the other pushes out behind and swings back in. With no key held both feet glide
+  if(st==='run'&&vx>=0){const z=Math.min(1,s),far=26+22*z,leg=f=>{f=((f%1)+1)%1;if(f<.44)return[mix(20,2,f/.44),-6,0];if(f<.7){const q=(f-.44)/.26;return[mix(2,-far,ease(q)),-6-q*q*7,q*.8]}if(f<.8)return[-far,-13-(f-.7)*50,.95];const q=ease((f-.8)/.2);return[mix(-far,20,q),mix(-18,-6,q)-Math.sin(Math.PI*q)*10,mix(.95,0,q)]},F=leg(A.ph),H=leg(A.ph+.5),w=Math.sin((A.ph-.1)*TAU),d=Math.sin(t*3.2)*2;
+   T=[0,-42+z*5+Math.abs(w)*3,.16+.44*z,4,-.1-.3*z,...F,...H,2-w*(18+20*z),14-Math.abs(w)*17,2+w*(18+20*z),14-Math.abs(w)*17];
+   if(A.gl>.01)T=blend(T,[-3,-38,.02,3,-.04,21,-6,0,-15,-6,0,36,-15+d,-36,-13-d],ease(A.gl));a.splice(0,3,...F);b.splice(0,3,...H)}
   if(k.gait){const[l,u,w]=k.gait;T[2]+=l*Math.min(1,s);T[1]-=u*s*c;T[11]=4-a[0]*.8*w;T[13]=4-b[0]*.8*w}
   if(vx<0){T[2]=-.1;T[4]=.05}else if(p.boosting||(v>700&&st==='run')){const w=Math.sin(t*34)*3;T[2]=.72;T[4]=-.5;T[11]=-27;T[12]=-2+w;T[13]=-24;T[14]=7-w;DASH[k.dash]?.(T,w,a,b,t,A);A.mood='go'}else if(s>.8)A.mood='go'}
- else if(st==='flash'){rot=.1;T=[3,-35,.95,4,-.55,-25,-9,1.05,15,-13,-.3,-27,-7,-23,3];A.mood='go'}
+ else if(st==='flash'){const u=sat(A.ft/FLASH[A.fk][0]),w=Math.sin(t*36)*1.5,tuck=[0,-44,.5,5,.35,8,-29,.5,1,-26,.7,14,13,11,17],open=[0,-46,.04,2,-.1,11,-9,-.1,-10,-12,.5,28,-14,-26,-16],reach=[0,-47,.05,2,-.2,-5+w,-3,1.3,6-w,-6,1.35,12,-39,-14,5];A.mood='go';
+  if(A.fk==='sway'){const q=Math.sin(Math.PI*sat(u*1.12)),z=Math.sin(TAU*u);T=[-7*q+5*z,-43+7*q,-.72*q+.2*z,-4,.5*q,13-6*q,-12+5*z,-.5,-15-5*q,-9-6*z,.35,21,-3,-20,-2]}
+  else if(A.fk==='step'){rot=.1;T=[3,-35,.95,4,-.55,-25,-9,1.05,15,-13,-.3,-27,-7,-23,3]}
+  else if(A.fk==='roll'){rot=1.22*(1-ease(sat((u-.72)/.28)));T=blend(reach,open,ease(sat((u-.7)/.3)))}
+  else if(A.fk==='back'){T=blend(blend([0,-50,-.5,-5,-.35,14,-20,-.6,8,-24,-.3,10,-38,-4,-37],tuck,ease(sat((u-.12)/.25))),open,ease(sat((u-.68)/.3)));if(p.ground)T[1]-=Math.sin(Math.PI*u)*62}
+  else if(A.fk==='rise')T=blend(blend([0,-46,-.3,-4,-.3,25,-60,-1.3,-6,-6,.7,24,8,-27,-4],tuck,ease(sat((u-.34)/.22))),open,ease(sat((u-.76)/.24)));
+  else if(A.fk==='soar'){rot=.62*(1-ease(sat((u-.2)/.2)));T=blend(blend(reach,tuck,ease(sat((u-.22)/.2))),open,ease(sat((u-.76)/.24)))}
+  else if(A.fk==='drill')T=blend(reach,open,ease(sat((u-.74)/.26)));
+  else{rot=-.3;T=blend([0,-44,-.3,-3,.35,36,-13+w,-.4,-3,-27,.95,-17,10,-25,-7],open,ease(sat((u-.8)/.2)))}}
+ else if(st==='shinra1'){const w=Math.sin(t*50)*1.4;T=[-5,-31+w,.62,4,-.5,17,-6,0,-21,-9,.7,-17,15+w,-22,10-w];A.mood='go'}
+ else if(st==='shinra2'){const w=Math.sin(t*44)*1.2;rot=Math.atan2(p.vy,Math.max(300,vx))*.8;T=[-6,-38,-1.02,-3,.72,46,-37+w,-1.5,12,-25-w,.2,-22,13+w,-9,21];A.mood='go'}
+ else if(st==='titan1'){const w=Math.sin(t*46)*1.6,q=ease(sat(A.age/.4));T=[mix(0,-8,q),-36+w,mix(.1,-.3,q),-4,mix(-.1,.24,q),20,-6,0,-19,-6,.1,24,-6+w,-28,-16-w];A.mood='go'}
+ else if(st==='titan2'){const w=Math.sin(t*40);rot=Math.atan2(p.vy,Math.max(300,vx))*.7;T=[-4,-40,1.02,4,-.75,-29,-22+w,1.2,-17,-9-w,.9,35,-12,-27,6];A.mood='go'}
  else if(st==='sky'){T=blend([0,-46,.1,4,-.15,14,-29,-.1,-2,-2,.3,21,-17,-21,-9],[0,-47,.16,2,-.15,9,-21,.1,-9,-13,.7,24,-10,-22,-14],ease(sat((A.sky-.1)/.2)));if(A.alt)T=[...T.slice(0,5),...T.slice(8,11),...T.slice(5,8),T[13],T[14],T[11],T[12]];A.mood='go'}
  else if(st==='charge'){const w=Math.sin(t*44)*p.chg*1.6;T=[w,-29+p.chg*4,.18,5,-.1,14,-9,-.1,-12,-9,.1,24,3-p.chg*9,-24,4-p.chg*9];A.mood='go'}
  else if(st==='ride'){const w=Math.sin(t*12)*3;T=[-2,-29,-.16,4,.2,17,-9,-.15,-14,-9,.1,23,-9+w,-23,-12-w];A.mood='go'}
@@ -37,6 +55,7 @@ function pose(A,p,k,t,v,vx,win){
  else if(st==='power'){const w=Math.sin(t*40)*.7;T=[0,-27+w,-.5,0,.3,-16,-5,1.25,-10,-5,1.25,25,-20,-25,-17];A.mood='win'}
  else if(st==='skid'){const w=Math.sin(t*30)*.8;T=[-9,-35+w,-.42,-3,.36,24,-6,-.3,6,-6,-.12,21,-2+w,-23,2-w];A.mood='fall'}
  else if(st==='ski'){const w=Math.sin(t*38)*1.2;T=[-9,-36+w,-.42,-2,.2,21,-6,-.22,8,-6,-.12,29,-7+w,25,-1-w];A.mood='go'}
+ else if(st==='surf'){const w=Math.sin(t*9)*4,q=Math.sin(t*31)*.7;T=[-3,-33+q,.16+w*.012,4,-.12,20,-7,-.05,-15,-7,.08,27,-21+w,-26,-25-w];A.mood='go'}
  else if(st==='slide'){T=[-6,-13,-1.22,3,.62,37,-6,-.15+Math.sin(t*30)*.06,24,-13,-.5,-10,17,17,3];A.mood='go'}
  else if(st==='dive'){rot=.3;T=[0,-40,-.62,3,.45,31,-15,.15,23,-23,-.2,-13,8,-20,-13];A.mood='go'}
  else if(st==='air'||st==='long'||st==='pad'){const a=A.age,r=(Math.max(-1,Math.min(1,-p.vy/640))+1)/2,fl=Math.sin(t*17)*5*(1-r);
@@ -44,6 +63,10 @@ function pose(A,p,k,t,v,vx,win){
   {const w=Math.sin(a*8)*3;T[5]+=w;T[8]-=w}
   if(st==='pad')T=blend([0,-50,.02,-4,-.2,25,-25,-.5,-21,-23,.9,24,-29,-24,-27],T,ease(sat((a-.18)/.26)));
   if(st==='long'){const S=Math.sin(a*10.5),C=Math.cos(a*10.5);T=blend([0,-47,.2,2,-.15,2+S*27,-17-C*9,.3-S*.5,2-S*27,-17+C*9,.3+S*.5,5-S*24,-6+C*13,5+S*24,-6-C*13],[-2,-41,.36,4,-.3,23,-11,-.35,11,-13,-.2,25,-6,15,5],ease(sat((.4-r)/.4)))}
+  // falling: first the arms go round and the legs run on nothing, then flat out like a skydiver, and feet first when the floor is close
+  if(A.fall>0){const a1=t*14,b=t*11,j=Math.sin(t*31)*2.2,l=Math.sin(t*37)*2.2,w=ease(sat((A.fall-.02)/.14)),d=ease(sat((A.fall-.24)/.18))*(1-A.br),z=A.br;
+   T=blend(T,[0,-46,.16,3,.12,9+Math.sin(b)*15,-15-Math.cos(b)*9,.3+Math.sin(b)*.4,-5-Math.sin(b)*15,-15+Math.cos(b)*9,.3-Math.sin(b)*.4,5+Math.cos(a1)*29,-7+Math.sin(a1)*29,-5-Math.cos(a1)*29,-7-Math.sin(a1)*29],w);
+   T=blend(T,[0,-46,-.34,-5,-.55,17+j,-11+l,.9,-17+l,-15-j,1.1,31+j,-21+l,-22+l,-31+j],d);rot=1.12*d;T=blend(T,[0,-47,.1,2,.2,11,-4,-.15,-9,-7,.1,27,-25+j,-26,-24-j],z)}
   A.mood=r<.25?'fall':'go'}
  else if(st==='leap'){rot=.22;T=[2,-48,.24,5,-.3,-11,-8,1,-19,-13,1.2,26,-26,17,-31];A.mood='go'}
  else if(st==='climb'){T=blend([-6,-43,-.34,-4,.25,26,-16,-1.2,17,-4,-1.05,20,-8,12,6],[1,-46,.1,3,-.25,13,-25,-.9,3,-15,-.3,20,-34,17,-13],ease(sat((A.wk-.07)/.17)));if(A.alt)T=[...T.slice(0,5),...T.slice(8,11),...T.slice(5,8),T[13],T[14],T[11],T[12]];A.mood='go'}
@@ -54,8 +77,9 @@ function pose(A,p,k,t,v,vx,win){
   rot=th*.8;T=[0,-46,.05,2+q*2,-.12-th*.3,2-th*14-q*4,-7-Math.abs(th)*4,.7,-5-th*20-q*7,-13,.9,6,-34,1,-31];if(p.boosting){const w=Math.sin(t*32)*2.5;T[2]=.16;T[5]-=11;T[6]-=5-w;T[7]=1.1;T[8]-=10;T[9]-=5+w;T[10]=1.25}A.mood='go'}
  else if(st==='hurt'){const w=n=>Math.sin(t*(21+n*3)+n*2);A.mood='hurt';
   T=p.ground?[-2,-25,-.55,-5,.35+w(1)*.1,20,-7,-.5,13,-9+w(2)*2,-.2,-16,13+w(3)*2,14,-9+w(4)*3]:[0,-44,-.3,-5,.3,15+w(1)*5,-14+w(2)*6,.2,-10+w(3)*6,-10+w(4)*6,.9,18+w(2)*5,-16+w(1)*8,-18+w(4)*5,-12+w(3)*8]}
- else if(st==='win'){const b=Math.abs(Math.sin(t*7)),h=Math.sin(t*7);A.mood='win';
-  T=k.win!=null?WIN[k.win](b,h,t,A,k):[[0,-45-b*9,0,0,-.1,8,-6-b*11,b*.6,-8,-6-b*11,b*.6,25,-24+h*4,-22,-25-h*4],
+ else if(st==='tube'){const w=Math.sin(t*15)*3,u=Math.sin(t*9);T=[0,-46,.05+u*.04,2,-.16,-5+w,-3,1.3,6-w,-6,1.35,9+u*2,-38,-7+u*2,-36];A.mood='win'}
+  else if(st==='win'){const b=Math.abs(Math.sin(t*7)),h=Math.sin(t*7);A.mood='win';
+  if(p.dance){T=DANCES[p.dance-1](A.age,t,A,k);rot=A.roll}else T=k.win!=null?WIN[k.win](b,h,t,A,k):[[0,-45-b*9,0,0,-.1,8,-6-b*11,b*.6,-8,-6-b*11,b*.6,25,-24+h*4,-22,-25-h*4],
      [h*3,-42,.12*h,h*3,.1*h,10,-6,0,-9,-6-Math.max(0,h)*9,.5,20,-12+h*12,-20,-12-h*12],
      [h*5,-38-b*5,-.1,h*2,.1,h>0?14:4,-6-Math.max(0,h)*12,0,h>0?-4:-13,-6-Math.max(0,-h)*12,0,17,2-b*14,-14,14],
      [0,-40,.35+h*.3,h*4,.2+h*.35,12,-6,0,-12,-6,0,15,-20+h*14,8,14]][p.ch%4]}
@@ -67,8 +91,9 @@ function pose(A,p,k,t,v,vx,win){
  if(A.thr<.6&&st!=='hurt'&&st!=='rocket'){const q=ease(sat((A.thr-.08)/.16)),o=1-ease(sat((A.thr-.28)/.3)),b=A.prop==='merch';T[11]=mix(T[11],b?mix(20,-31,q):mix(-23,32,q),o);T[12]=mix(T[12],b?mix(8,-12,q):mix(-16,-5,q)-Math.sin(q*Math.PI)*16,o);T[2]+=mix(-.25,.25,q)*o;if(b)T[4]-=.3*q*o;A.mood='go'}
  if(A.slam<.6&&st!=='hurt'&&st!=='rocket'){const q=ease(sat((A.slam-.04)/.1)),o=1-ease(sat((A.slam-.32)/.28)),S=[,-49,-.12,,-.2,,,,,,,9,-33,-3,-33],E=[,-29,.6,,-.2,,,,,,,16,22,6,24];for(const i of[1,2,4,11,12,13,14])T[i]=mix(T[i],mix(S[i],E[i],q),o);A.mood='go'}
  // hands cupped at the hip while a move charges, then thrust out
- if(p.cast&&st!=='hurt'){const w=Math.sin(t*52);if(p.cast===1){T[11]=-15;T[12]=7+w;T[13]=-9;T[14]=11-w;T[2]+=.1}else{const s=Math.sin(p.castA||0),k=Math.cos(p.castA||0);T[11]=30*k+7*s;T[12]=30*s-7*k+w;T[13]=28*k+2*s;T[14]=28*s-2*k-w;T[2]-=.12}A.mood='go'}
+ if(p.cast&&!/hurt|shinra|titan/.test(st)){const w=Math.sin(t*52);if(p.cast===1){T[11]=-15;T[12]=7+w;T[13]=-9;T[14]=11-w;T[2]+=.1}else{const s=Math.sin(p.castA||0),k=Math.cos(p.castA||0);T[11]=30*k+7*s;T[12]=30*s-7*k+w;T[13]=28*k+2*s;T[14]=28*s-2*k-w;T[2]-=.12}A.mood='go'}
  {const C=CAST[A.sp];if(C&&A.spT<C[0]&&!p.rope&&!/hurt|kart|pounce/.test(st)){const x=A.spT,o=ease(sat(x/.07))*(1-ease(sat((x-C[0]+.24)/.24))),q=C[1](x,t,A,k);for(const i in q)if(st!=='slide'||i>4)T[i]=mix(T[i],q[i],o);if(o<.3)A.sgn='';A.mood='go'}}
+ if(p.em&&/^(run|idle|air|long|leap|pad|skid)?$/.test(st))emotePose(p,T,t,A,st==='idle');
  if(A.pull<.34&&st!=='ski'&&st!=='hurt'&&!p.rope){const o=1-ease(sat((A.pull-.2)/.14));T[11]=mix(T[11],29,o);T[12]=mix(T[12],-9,o);T[13]=mix(T[13],24,o);T[14]=mix(T[14],-3,o)}
  // turning round in the air tucks the body in, like a twist
  if(!p.ground&&st!=='hurt'){const o=1-Math.abs(A.face);T[6]-=13*o;T[9]-=13*o;T[11]=mix(T[11],9,o*.7);T[12]=mix(T[12],10,o*.7);if(!p.rope){T[13]=mix(T[13],-7,o*.7);T[14]=mix(T[14],11,o*.7)}}
@@ -110,18 +135,21 @@ function limp(p,A,dt,ox,oy){const s=SCALE,P=A.P,f=A.f,up=(CH[p.ch].tat?30:21)*s,
  for(const[q,i]of[[F1,5],[F2,8]]){const[x,y]=loc(q,hx,hy);P[i]=x;P[i+1]=y+P[1];P[i+2]+=(num(Math.atan2(-x,y)*.8+.3,-1.6,1.6)-P[i+2])*e}
  for(const[q,i]of[[H1,11],[H2,13]])[P[i],P[i+1]]=loc(q,mix(N.x,hx,.16),mix(N.y,hy,.16));
  A.V.fill(0);A.up=.5}
+const flashTurn=A=>A.fk&&FLASH[A.fk][1]?FLASH[A.fk][1](sat(A.ft/FLASH[A.fk][0]))*TAU:0;
 function animate(p,dt,t,win){
  const A=p.A||=newBody(),k=CH[p.ch],v=Math.abs(p.vx),ovx=A.vx,ovy=A.vy;
  const air=!p.ground&&!p.rope,wall=air&&p.vy>-60&&p.wall===(p.face<0?-1:1),ev=[];
  // take-offs, landings and tricks are read from motion, so online racers get them too
- if(p.ground&&!A.g){const q=sat((A.vy-250)/800);A.sv-=2.4+q*8.6;if(A.vy>1500)ev.push('slam');if(q>.05)ev.push('land');if(A.vy>(p.drop?1850:1150)&&A.st==='dive'&&v<420){A.hero=0;ev.push('hero')}}
- if(!p.ground&&A.g&&p.vy<-300){A.sv+=6.6;A.air=v>300&&STRIP.some(s=>p.x>s.x-20&&p.x<s.x+s.w+20&&Math.abs(p.y-s.y)<60)?'pad':v>640?'long':'';ev.push(A.air||'jump');if(A.air==='pad')A.sv+=3}
+ if(p.ground&&!A.g){const q=sat((A.vy-250)/800);A.sv-=2.4+q*8.6;if(A.vy>1600)ev.push('slam');if(q>.05)ev.push('land');if(A.vy>(p.drop?1850:1150)&&A.st==='dive'&&v<420){A.hero=0;ev.push('hero')}}
+ if(!p.ground&&A.g&&p.vy<-300&&!p.dash){A.sv+=6.6;A.air=v>300&&STRIP.some(s=>p.x>s.x-20&&p.x<s.x+s.w+20&&Math.abs(p.y-s.y)<60)?'pad':v>640?'long':'';ev.push(A.air||'jump');if(A.air==='pad')A.sv+=3}
  if(A.rope&&!p.rope&&air){if(!p.dive&&v>330&&!p.stun)A.leap=0}
- else if(air&&!A.g&&p.vy<-380&&p.vy<A.vy-200&&!p.stun&&A.slam>.12&&!p.wr){A.sv+=5.4;A.leap=9;A.air='';
+ else if(air&&!p.tu&&!A.g&&p.vy<-380&&p.vy<A.vy-200&&!p.stun&&A.slam>.12&&!p.wr&&!p.dash){A.sv+=5.4;A.leap=9;A.air='';
   const w=[1,-1].find(d=>{const l=d>0?p.x+10:p.x-62,s=p.vx*d<0&&hitS(l,p.y-46,l+52,p.y-12);return s&&s.k!=='grip'});
   if(w){A.ws=w;A.wk=0;A.alt^=1;A.flip=0;A.kicks=0;ev.push('wallkick')}else if(A.kicks++){if(A.flip){A.spin+=ease(A.flip)*TAU;A.flip=0}A.sky=0;A.alt^=1;ev.push('sky')}else{A.flip=.001;ev.push('kick')}}
- if(!air)A.kicks=0;if(p.wr>0){A.air='';A.leap=9;if(A.flip){A.spin+=ease(A.flip)*TAU;A.flip=0}}
- if(p.dash>0&&!A.dash){A.sv-=5;ev.push('flash');if(A.flip){A.spin+=ease(A.flip)*TAU;A.flip=0}}A.dash=p.dash>0;
+ if(!air)A.kicks=0;if(p.wr>0||p.tu||p.rush>0){A.air='';A.leap=9;if(A.flip){A.spin+=ease(A.flip)*TAU;A.flip=0}}
+ if(p.dash>0&&!A.dash){A.sv-=5;A.leap=9;A.air='';if(A.flip){A.spin+=ease(A.flip)*TAU;A.flip=0}if(A.fk)A.spin+=flashTurn(A);
+  const[x,y]=way(p.fd||0);A.fk=p.fd===9?'sway':y<0?x?'soar':'rise':y>0?x?'kick':'drill':ovx*x<-150?'back':p.ground?'step':'roll';A.ft=0;ev.push(p.fd===9?'sway':y<0?'flashup':y>0?'flashdown':'flash')}else A.ft+=dt;A.dash=p.dash>0;
+ if(A.fk&&(A.ft>=FLASH[A.fk][0]||A.flip||p.rope||p.stun||p.tu||p.slide||!p.dash&&(p.ground&&A.fk!=='back'||wall||p.wr))){if(A.ft<FLASH[A.fk][0])A.spin+=flashTurn(A);A.fk=''}
  if(p.rope&&!A.rope){A.sv+=4;ev.push(A.vx*p.vx<0&&v>300?'switch':'hook')}A.vx=p.vx;
  // a swing lets go into a reach for the next beam. With none hooked, it becomes a somersault.
  if(A.leap<.17){A.leap+=dt;if(!air||p.dive||p.stun)A.leap=9;else if(A.leap>=.17)A.flip=.001}
@@ -129,28 +157,32 @@ function animate(p,dt,t,win){
  else if(A.air==='rocket'&&A.slam>.3&&p.vy>-200){A.air='';A.flip=.001}
  A.g=p.ground;A.vy=p.vy;A.rope=p.rope;
  if(A.flip){if(p.ground||p.rope||p.stun||wall){A.spin+=ease(A.flip)*TAU;A.flip=0}else if((A.flip+=dt/.5)>=1)A.flip=0}
+ // how long this fall has lasted, and whether the floor is about to be there
+ A.fall=air&&p.vy>450&&!p.dive&&!p.cloud&&!p.stun&&!p.tu&&!A.fk&&!A.flip?A.fall+dt:0;A.br+=((A.fall&&floorAt(p.x,p.y)-p.y<p.vy*.15?1:0)-A.br)*(1-Math.exp(-dt*24));
  // which way the body looks: kept on the wall just after kicking off it, and turned round to throw at someone behind
- let f=p.face<0?-1:1;if(!p.ground&&!p.rope&&A.wk<.2)f=A.ws;else if(p.cast)f=p.castF;else if(A.back&&A.thr<.34&&A.prop!=='merch'&&!p.rope&&!p.slide&&!(p.stun>0))f=-f;A.f=f;const vx=p.vx*f;
- const st=p.stun>0?'hurt':p.rope?'swing':p.dash>0&&!p.slide?'flash':p.chg>0?'charge':p.mosh>0&&!p.slide?'mosh':p.cloud>0&&!p.ground?'cloud':p.kart>0?'kart':p.pnc>0&&!p.ground?'pounce':A.hero<.58&&p.ground&&v<420&&!win?'hero':p.slide?(p.ride>0&&!hitS(p.x-(f>0?20:120),p.y-58,p.x+(f>0?120:20),p.y-3)?'ride':'slide'):p.wr>0&&!p.ground?'wallrun':air&&p.dive?'dive':wall?'wall':air?(A.air==='rocket'?'rocket':A.flip?'flip':A.wk<.5?'climb':A.leap<.17?'leap':A.sky<.34?'sky':A.air||'air'):win?(v>150?'power':'win'):A.pull<.3?'ski':p.vx*p.face<-150?'skid':v>45?'run':'idle';
- if(st!==A.st){A.st=st;A.age=0}
+ let f=p.face<0?-1:1;if(!p.ground&&!p.rope&&A.wk<.2)f=A.ws;else if(A.fk==='back')f=-f;else if(p.cast)f=p.castF;else if(A.back&&A.thr<.34&&A.prop!=='merch'&&!p.rope&&!p.slide&&!(p.stun>0))f=-f;A.f=f;const vx=p.vx*f;
+ const on=p.ground&&SL.find(s=>p.x>=s[0]&&p.x<=s[2]&&Math.abs(slopeY(s,p.x)-p.y)<12);
+ const st=p.tu?'tube':p.gt&&!p.gt.by?'surf':p.stun>0?'hurt':p.rope?'swing':A.fk?'flash':p.cast&&/shinra|titan/.test(p.castK)?p.castK+p.cast:p.chg>0?'charge':p.mosh>0&&!p.slide?'mosh':p.cloud>0&&!p.ground?'cloud':p.kart>0?'kart':p.pnc>0&&!p.ground?'pounce':A.hero<.58&&p.ground&&v<420&&!win?'hero':p.slide?(p.ride>0&&!hitS(p.x-(f>0?20:120),p.y-58,p.x+(f>0?120:20),p.y-3)?'ride':'slide'):p.wr>0&&!p.ground?'wallrun':air&&p.dive?'dive':wall?'wall':air?(A.air==='rocket'?'rocket':A.flip?'flip':A.wk<.5?'climb':A.leap<.17?'leap':A.sky<.34?'sky':A.air||'air'):win?(v>150?'power':'win'):A.pull<.3?'ski':(on?(on[3]-on[1])*p.vx>0:p.slip>0&&!p.want)&&v>130?'surf':p.vx*p.face<-150?'skid':v>45?'run':'idle';
+ if(st!==A.st){A.st=st;A.age=0;if(st==='win'&&p.dance)ev.push(DANCE_SHOP[p.dance-1].id)}
  A.age+=dt;A.thr+=dt;A.slam+=dt;A.pull+=dt;A.wk+=dt;A.sky+=dt;A.hero+=dt;A.spT+=dt;
  if(st==='wallrun'){const w=Math.max(300,Math.abs(p.vy));A.ph=(A.ph+w*dt/(5.6*(13+19*Math.min(w/560,1.25))))%1}
- if(st==='run')A.ph=(A.ph+Math.sign(vx)*v*dt/(5.6*(13+19*Math.min(v/560,1.25)))+1)%1;
- const climb=Math.abs(p.vy),[T,rot]=st==='wallrun'?pose(A,p,k,t,climb,climb,win):pose(A,p,k,t,v,vx,win);
+ A.gl+=((st==='run'&&p.want===0?1:0)-A.gl)*(1-Math.exp(-dt*9));if(st==='run')A.ph=(A.ph+(vx<0?-v/140:(1.35+.35*Math.min(1,v/MAXV)+.9*sat(1-v/420))*(1-A.gl))*dt+1)%1;
+ emoting(p,dt);const climb=Math.abs(p.vy),[T,rot]=st==='wallrun'?pose(A,p,k,t,climb,climb,win):pose(A,p,k,t,v,vx,win);
+ if(wears(p)&&/^(run|idle|air|long|leap|pad|skid)?$/.test(st)){T[1]+=4;T[2]+=.14;T[4]-=.1;T[13]=2;T[14]=-40;if(p.ground&&Math.floor(A.ph*2)!==A.cs){A.cs=Math.floor(A.ph*2);A.sv-=1.5}}
  // joints ease in and out of every target (critically damped spring, exact step, so it is stable at any frame rate)
  const flop=p.stun>.17&&!calm&&!!A.P;if(!A.P){A.P=T;A.V=T.map(()=>0)}else if(!flop){if(A.rag){A.rag=null;A.spin=turnTo(A.spin)}A.hx=(A.hx||0)*Math.exp(-14*dt);const w=A.age<.16?36:64,e=Math.exp(-w*dt);for(let i=0;i<15;i++){const x=A.P[i]-T[i],q=(A.V[i]+w*x)*dt;A.V[i]=(A.V[i]-w*q)*e;A.P[i]=T[i]+(x+q)*e}}
  if(flop){}else if(st==='hurt'&&!p.ground&&calm)A.spin-=8*dt;else if(A.spin){const a=A.spin%TAU,go=!(A.up>0)&&Math.abs(a)>1.3?Math.sign(a)*TAU:0,d=go-a;A.spin=Math.abs(d)<.02?0:a+Math.sign(d)*Math.min(Math.abs(d),Math.min(Math.abs(d)*13,A.up>0?11:17)*dt)}A.up=(A.up||0)-dt;
  // lean the whole body onto ramps, from the feet
- {const s=p.ground&&st!=='hurt'&&SL.find(s=>p.x>=s[0]&&p.x<=s[2]&&Math.abs(slopeY(s,p.x)-p.y)<12);A.tilt+=((s?Math.atan2(s[3]-s[1],s[2]-s[0])*f*(st==='slide'||st==='kart'?1:.55):0)-A.tilt)*(1-Math.exp(-dt*18))}
- A.rot+=((st==='hurt'&&p.ground?0:rot)-A.rot)*(1-Math.exp(-dt*16));
+ {const s=st!=='hurt'&&on;A.tilt+=((s?Math.atan2(s[3]-s[1],s[2]-s[0])*f*(/slide|kart|surf/.test(st)?1:.55):0)-A.tilt)*(1-Math.exp(-dt*18))}
+ if(st==='tube'){const s=Math.sign(A.face)||1,w=A.rot*(A.tf||s);A.rot=(w+turnTo(p.ta-w)*(1-Math.exp(-dt*16)))*s;A.tf=s}else{A.tf=0;A.rot+=((st==='hurt'&&p.ground?0:rot)-A.rot)*(1-Math.exp(-dt*16))}
  A.sv+=(-420*A.sq-17*A.sv)*dt;A.sq=Math.max(-.3,Math.min(.25,A.sq+A.sv*dt));
  // spinning on the record, then settling back to facing forward
- if(st==='charge'||st==='mosh'){A.tw+=dt*(9+20*(p.chg||.6));A.face=Math.cos(A.tw)*f}else{A.tw=0;A.face+=(f-A.face)*(1-Math.exp(-dt*22))}
+ if(st==='charge'||st==='mosh'){A.tw+=dt*(9+20*(p.chg||.6));A.face=Math.cos(A.tw)*f}else{A.tw=0;const tw=A.fk&&FLASH[A.fk][2];if(A.turn&&st==='win')A.face=Math.cos(A.turn)*f;else if(tw)A.face+=(f*Math.cos(TAU*tw*ease(sat(A.ft/FLASH[A.fk][0])))-A.face)*(1-Math.exp(-dt*70));else A.face+=((st==='tube'?-Math.tanh(2.6*Math.cos(7*Math.PI*ease(sat((p.tu-.08)/.8)))):f)-A.face)*(1-Math.exp(-dt*22))}
  A.wr+=((st==='wallrun'?1:0)-A.wr)*(1-Math.exp(-dt*18));A.cl=(A.cl||0)+((st==='cloud'?1:0)-(A.cl||0))*(1-Math.exp(-dt*14));A.rec+=((p.chg>0||p.ride>0?1:0)-A.rec)*(1-Math.exp(-dt*16));
  if(flop&&dt>0)limp(p,A,dt,ovx,ovy);
  // hair and loose cloth: each link chases the one before it
- A.full=A.rot+A.spin+(A.flip?ease(Math.min(1,A.flip))*TAU:0);
- const want=Math.atan2(vx/430,Math.max(-1.2,1-p.vy/520))-A.full+(st==='run'?Math.sin(A.ph*2*TAU)*.22:st==='idle'||st==='win'?Math.sin(t*4.6)*.1:0);
+ A.full=A.rot+A.spin+(A.flip?ease(Math.min(1,A.flip))*TAU:0)+flashTurn(A);
+ const want=Math.atan2(vx/430,Math.max(-1.2,1-p.vy/520-2.1*(calm?0:A.gold||0)))-A.full+(st==='run'?Math.sin(A.ph*2*TAU)*.22:st==='idle'||st==='win'?Math.sin(t*4.6)*.1:0);
  let up=want;for(let i=0;i<4;i++){const d=(((up-A.hr[i]+Math.PI)%TAU)+TAU)%TAU-Math.PI;A.hv[i]+=(d*(230-i*42)-A.hv[i]*(17-i*2))*dt;A.hr[i]+=Math.max(-14,Math.min(14,A.hv[i]))*dt;if(Math.abs(A.hr[i])>TAU)A.hr[i]%=TAU;up=A.hr[i]*.55+want*.45}
  A.lk+=((p.ground?0:Math.max(-1,Math.min(1,p.vy/500)))-A.lk)*(1-Math.exp(-dt*12));
  if(A.sgn){A.sn=A.sgn;A.snb=A.two}A.fg+=((A.sgn?1:0)-A.fg)*(1-Math.exp(-dt*20));
@@ -277,7 +309,7 @@ function bodyPass(c,p,t){const A=p.A,k=CH[p.ch],P=A.P,L=P[2],hip=[P[0],P[1]];
  const[ha]=drawArm(c,k,A,[sh[0]-n[0]*1.2,sh[1]-n[1]],P,11,false);A.hl=ha;if(k.snake)pet(c,A,neck,t);
  if(!HALO&&A.thr<.1&&A.prop)A.prop==='diss'?disc(c,ha[0],ha[1]-6,.6):A.prop==='merch'?crate(c,ha[0],ha[1],.7):micIcon(c,ha[0],ha[1]-6,.7)}
 function drawRacer(c,p,t,halo=6){const A=p.A;if(!A?.P)return;const hy=A.P[1],lift=A.sq,ca=Math.cos(A.full),sa=Math.sin(A.full),ct=Math.cos(A.tilt),st=Math.sin(A.tilt);
- c.save();const lo=/charge|mosh/.test(A.st)?.34:.5,fx=Math.abs(A.face)<lo?lo*(/charge|mosh/.test(A.st)?Math.sign(A.face)||1:A.f):A.face,ox=-30*A.wr+(A.hx||0);c.scale(fx*(1-lift*.7)*(1-.35*A.wp),(1+lift)*(1-.97*A.wp));c.translate(ox,0);c.rotate(A.tilt);c.translate(0,hy);c.rotate(A.full);c.translate(0,-hy);
+ c.save();const tn=A.turn&&A.st==='win',lo=A.fk?.44:tn||/charge|mosh|tube/.test(A.st)?.34:.5,fx=Math.abs(A.face)<lo?lo*(tn||/charge|mosh|tube|flash/.test(A.st)?Math.sign(A.face)||1:A.f):A.face,ox=-30*A.wr+(A.hx||0);c.scale(fx*(1-lift*.7)*(1-.35*A.wp),(1+lift)*(1-.97*A.wp));c.translate(ox,0);c.rotate(A.tilt);c.translate(0,hy);c.rotate(A.full);c.translate(0,-hy);
  if(halo){HALO=halo;bodyPass(c,p,t);HALO=0}bodyPass(c,p,t);c.restore();
  const x=A.hl[0],y=A.hl[1]-hy,X=x*ca-y*sa,Y=x*sa+y*ca+hy;A.hand=[(X*ct-Y*st+ox)*fx,X*st+Y*ct]}
 function disc(c,x,y,s=1,r=0){c.save();c.translate(x,y);c.rotate(r);c.scale(s,s);ink(c,ball(0,0,23),'#d5d9e6',4.4);

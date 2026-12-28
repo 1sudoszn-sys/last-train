@@ -12,12 +12,12 @@ const r=await p.evaluate(OLD=>{const FLAT={...OLD,w:16000,solid:[[0,0,16000,140]
  d.dummy=false;d.local=false;at({x:900,vx:640,mo:0},{x:900,prog:2000});run(60,R);const behind=m.mo;at({x:900,vx:640,mo:0},{x:900,prog:-300});run(60,R);o.catchup=[+m.mo.toFixed(2),+behind.toFixed(2)];d.dummy=d.local=true;
  // every attack: hits someone standing, and the stated way out works
  const hit=(k,e,f,z)=>{at({item:k,...z},{x:1500,dummy:false,...e});d.dummy=true;run(1);tap.item=1;let h=0,x=d.x;run(110,i=>{f?.(i);if(d.stun>0)h||=i});return[h,Math.round(d.x-x)]};
- for(const k of['cero','kame','hado','purple','push'])o[k]=hit(k,k==='push'?{x:1300}:0);
+ for(const k of['cero','kame','hado','purple','push','shinra','titan'])o[k]=hit(k,k==='push'?{x:1300}:0);
  const slideStep=()=>{};const real=step;
  const dodge=(k,how,x=1500)=>{at({item:k},{x});run(1);tap.item=1;let h=0;run(110,()=>{if(how==='slide'){d.slide=true;d.h=30}if(how==='jump'){d.y=1260;d.vy=0;d.ground=false}if(how==='star')d.star=1;if(d.stun>0)h=1});return h};
  // the dummy would stand back up by itself, so it is not stepped here
- const keep=d.local;d.local=false;const seen=(k,how)=>{at({item:k},{x:1500,nx:1500,ny:1560});run(1);tap.item=1;let g='';run(110,()=>{d.nx=1500;d.ny=how==='jump'?1210:1560;d.x=1500;d.y=d.ny;d.ground=how!=='jump';d.slide=how==='slide';d.star=how==='star'?1:0;for(const q of G.pops)if(/Dodged|Blasted|Obliter/.test(q.s||q.text||q.t||''))g=q.s||q.text||q.t});return g};
- o.pop=G.pops[0]?Object.keys(G.pops[0]):0;o.dodge={ceroSlide:seen('cero','slide'),hadoSlide:seen('hado','slide'),kameSlide:seen('kame','slide'),kameStar:seen('kame','star'),purpleSlide:seen('purple','slide')};d.local=keep;
+ const keep=d.local;d.local=false;const seen=(k,how)=>{at({item:k},{x:1500,nx:1500,ny:1560});run(1);tap.item=1;let g='';run(110,()=>{d.nx=1500;d.ny=how==='jump'?1210:1560;d.x=1500;d.y=d.ny;d.ground=how!=='jump';d.slide=how==='slide';d.star=how==='star'?1:0;for(const q of G.pops)if(/Dodged|Blasted|Obliter|Kicked|Flatt/.test(q.s||q.text||q.t||''))g=q.s||q.text||q.t});return g};
+ o.pop=G.pops[0]?Object.keys(G.pops[0]):0;o.dodge={ceroSlide:seen('cero','slide'),hadoSlide:seen('hado','slide'),kameSlide:seen('kame','slide'),kameStar:seen('kame','star'),purpleSlide:seen('purple','slide'),kickSlide:seen('shinra','slide'),punchSlide:seen('titan','slide')};d.local=keep;
  // the arm drags the next racer back
  at({item:'gum',prog:0},{x:1700,prog:1600});run(1);tap.item=1;let far=0,near=9e9;run(70,()=>{near=Math.min(near,Math.abs(d.x-m.x))});o.gum=[Math.round(1700-d.x),Math.round(near)];
  at({item:'stop',vx:640},{x:1600,vx:300,ground:true});run(1);tap.item=1;let x0;run(76,i=>{R();if(i===48)x0=[m.x,d.x]});o.stop=[Math.round(m.x-x0[0]),Math.round(d.x-x0[1]),+d.frz.toFixed(2)];
@@ -35,8 +35,8 @@ const r=await p.evaluate(OLD=>{const FLAT={...OLD,w:16000,solid:[[0,0,16000,140]
 console.log(JSON.stringify(r));
 ok('Speed builds the longer you run, up to a set max',r.build.every((v,i,a)=>!i||v>=a[i-1]-1)&&r.build[1]>=600&&r.build[1]<1000&&r.build.at(-1)===1200&&r.maxAt>2.8&&r.maxAt<6.5,[r.build,r.maxAt]);ok('Boost reaches max sooner',r.boostAt<r.maxAt*.7,[r.boostAt,r.maxAt]);
 ok('Stopping or a hit costs momentum',r.lose[0]<.2&&r.lose[1]<.9,r.lose);ok('Racers behind build speed faster',r.catchup[1]>r.catchup[0]*1.8,r.catchup);
-for(const k of['cero','kame','hado','purple','push'])ok(k+' hits and throws you away',r[k][0]>0&&r[k][1]>100,r[k]);
-ok('Slide goes under Cero and Hadouken, not Kamehameha or Hollow Purple',/Dodged/.test(r.dodge.ceroSlide)&&/Dodged/.test(r.dodge.hadoSlide)&&/Oblit/.test(r.dodge.kameSlide)&&/Oblit/.test(r.dodge.purpleSlide),r.dodge);ok('Super Star shrugs off a Kamehameha',/Dodged/.test(r.dodge.kameStar),r.dodge.kameStar);
+for(const k of['cero','kame','hado','purple','push','shinra','titan'])ok(k+' hits and throws you away',r[k][0]>0&&r[k][1]>100,r[k]);
+ok('Slide goes under Cero, Hadouken and the kick, not Kamehameha, Hollow Purple or the punch',/Dodged/.test(r.dodge.ceroSlide)&&/Dodged/.test(r.dodge.hadoSlide)&&/Oblit/.test(r.dodge.kameSlide)&&/Oblit/.test(r.dodge.purpleSlide)&&/Dodged/.test(r.dodge.kickSlide)&&/Flatt/.test(r.dodge.punchSlide),r.dodge);ok('Super Star shrugs off a Kamehameha',/Dodged/.test(r.dodge.kameStar),r.dodge.kameStar);
 ok('The stretching arm drags them back to you',r.gum[0]>250&&r.gum[1]<220,r.gum);ok('Time Stop freezes them while you run',r.stop[0]>250&&!r.stop[1],r.stop);ok('Super Star: past max speed, bonks, cannot be hit',r.star[0]&&r.star[1]>1200&&!r.star[2],r.star);
 ok('Almighty Push sends a CD back',!r.clear[0]&&!r.clear[1],r.clear);ok('Recoil boost pushes you forward',r.recoil[1]>r.recoil[0]+150,r.recoil);ok('Junk from the network is ignored',r.junk,r.junk);ok('A move shows its card and prop',r.peek[0]==='cero'&&r.peek[1]&&r.peek[2]===1,r.peek);
 ok('Danger warns only me, only near the edge, only online',r.danger[0]===0&&r.danger[1]<.05&&r.danger[2]>.2&&r.danger[3]>.95&&!r.danger[4]&&!r.danger[5],r.danger);

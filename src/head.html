@@ -5,186 +5,86 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Last Train</title>
 <meta name="claude:search" content="Last Train is a 2D side-scrolling running game set in a slimy cartoon subway, a train yard at night and a jungle. Pick one of 23 cartoon rappers on an arcade-style select screen, then run, slide, wall jump, boost and swing on a grapple hook around a big looping track with trains, shutting doors, bounce speakers and vines. Each racer has one special move, and pickups give anime and game attacks such as beams, a stretching arm and time stop. Practice alone here with lap times, or open the practice menu to race computer rivals and change the rules, or play 2 to 4 friends on one screen with controllers; similar to SpeedRunners or Fun Run.">
-<style>
-:root{color-scheme:dark;--ink:#15101a;--dark:#1d2430;--steel:#2b3442;--edge:#55647b;--slime:#9bf25a;--teal:#35c8ee;--yell:#ffd42e;--pink:#ff4f93}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;color:#fff;font:600 18px/1.35 Body,"Arial Narrow",Arial,sans-serif;background:#938f7c;overflow-x:clip}
-#bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
-main{min-height:100dvh;display:grid;padding:max(10px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left))}
-h1,h2,p,ul{margin:0;padding:0}
-h2{font:400 32px/1.05 Tag,cursive;color:var(--slime)}
-#home{display:grid;gap:12px;align-content:center;justify-items:center;width:min(100%,980px);margin:auto}
-#home h1{width:min(100%,680px);line-height:0}#logo{width:100%;display:block}
-#msg{width:fit-content;max-width:100%;padding:6px 16px;background:var(--ink);border-radius:9px;text-align:center}
-.box{background:var(--steel);border:5px solid var(--ink);border-radius:14px;box-shadow:inset 0 0 0 2px var(--edge),0 7px 0 #00000040}
-#stage{display:block;width:100%;height:clamp(130px,25vh,210px);cursor:pointer;background:linear-gradient(#5d6d86,#333f51)}
-.play{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;width:100%;padding:16px;align-items:end}
-label{display:grid;gap:4px}
-input[type=text],input[type=email],input[type=password]{display:block;width:100%;height:50px;border:4px solid var(--ink);border-radius:9px;background:var(--dark);color:var(--slime);text-align:center;font:400 24px Tag,cursive;padding:4px 8px}
-#joinCode{text-transform:uppercase}
-.go{font:400 23px/1 Tag,cursive;min-height:50px;padding:8px 16px;border:4px solid var(--ink);border-radius:9px;background:#5b6a80;color:#fff;box-shadow:0 5px 0 var(--ink);cursor:pointer;transition:transform .09s ease-out,box-shadow .09s ease-out}
-.go.main{background:#5fbf33;color:var(--ink)}.go.alt{background:var(--yell);color:var(--ink)}.go.dim{background:var(--dark)}
-.go:active{transform:translateY(5px);box-shadow:0 0 0 var(--ink)}.go:disabled{opacity:.55;cursor:default}
-:focus-visible{outline:4px solid #fff;outline-offset:3px}
-input[type=email],input[type=password]{font:600 21px Body,Arial,sans-serif;color:#fff}input:disabled{opacity:.6}
-select{height:50px;border:4px solid var(--ink);border-radius:9px;background:var(--dark);color:#fff;font:600 20px Body,Arial,sans-serif;padding:0 10px}
-#who{position:absolute;top:max(12px,env(safe-area-inset-top));right:14px;display:grid;justify-items:end;gap:8px}#who .go,#seeRoom{font-size:20px;min-height:44px}
-#demo{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}#demo p{flex:1 1 300px}a.go{display:inline-grid;place-items:center;text-decoration:none}
-#acctForm{display:grid;gap:12px}#dAcct{width:min(94vw,520px)}.tick{display:flex;align-items:center;gap:10px}.tick input{width:26px;height:26px;accent-color:var(--slime)}#acctMsg,#bMsg,#acctWhy{color:var(--yell)}#acctMsg:empty,#bMsg:empty{display:none}.fine{font-size:16px;color:#c4cede}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}.two [aria-checked=true]{background:var(--yell);color:var(--ink)}#fAdd{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
-/* the leaderboards are an old arcade machine */
-#dBoard{width:min(96vw,1000px);max-height:92dvh;padding:0;background:#050507;border-color:var(--ink);box-shadow:0 0 0 3px #3a3f4d,0 0 70px #9bf25a30}
-#crt{position:relative;display:grid;gap:14px;padding:16px 22px 22px;font:14px/1.3 Pix,monospace;text-transform:uppercase;color:#f4f4ff;text-shadow:0 0 7px #ffffff50;background:repeating-linear-gradient(#0000 0 2px,#0009 2px 4px) fixed,radial-gradient(#14141f,#050507 75%) fixed}
-#crt button{font:inherit;text-transform:inherit;min-height:44px;padding:4px 10px;border:0;background:none;color:#8d93a8;cursor:pointer;text-shadow:inherit}#crt button:not([aria-checked=true]):hover{color:#fff}#crt button:focus-visible{outline:2px solid #ffd42e;outline-offset:-4px}
-#bTop{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 -8px -8px 0}#bWho{display:flex;align-items:center}#bWho i{font-style:normal;color:#555b70}#crt [aria-checked=true]{color:#050507;background:linear-gradient(var(--on,#9bf25a),var(--on,#9bf25a)) center/100% 2em no-repeat;text-shadow:none}#bWho{--on:#ffd42e}#crt [data-shut]{color:#ff4b5c}
-#bH:focus{outline:0}#bH{font:22px/1.4 Pix,monospace;color:#3dff5a;text-align:center;text-shadow:0 0 12px #3dff5a80}#bTabs{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 8px}
-#bHead,#bList li{display:grid;grid-template-columns:4em 7em minmax(0,1fr) minmax(0,1.25fr) 5em;gap:0 1.7em;align-items:center}#bHead b{font-weight:400;color:#ff8a2b;text-shadow:0 0 8px #ff8a2b70}#bHead :nth-child(-n+2),#bHead :last-child,#bList b,#bList em,#bList u{text-align:right}
-#bList{list-style:none;margin:0;padding:0;min-height:min(44vh,340px);display:grid;align-content:start;gap:4px}#bList li{position:relative;min-height:34px;animation:type .34s steps(16) calc(var(--i)*42ms) both}#bList :is(b,em,u,i){font-weight:400;font-style:normal;text-decoration:none}#bList .nm,.rc span{overflow:hidden;white-space:nowrap;text-overflow:clip}
-.rc{display:flex;align-items:center;gap:.7em;min-width:0}.rc canvas{width:30px;height:30px;flex:none;image-rendering:pixelated}#bList .rc i{color:#5fd8ff;white-space:nowrap}
-#bList .no1,#bList .no1 .rc i{color:#ff7fae;text-shadow:0 0 9px #ff4f9390}#bList .me,#bList .me .rc i{color:#ffe24a;text-shadow:0 0 9px #ffd42e90}#bList .me b::before{content:'>';position:absolute;left:0;animation:blink 1s steps(2) infinite}
-#crt.nowins :is(#bHead,#bList li){grid-template-columns:4em 7em minmax(0,1fr) minmax(0,1.25fr)}#crt.nowins :is(#bHead b:last-child,#bList u){display:none}#crt.mates :is(#bHead,#bList li){padding-right:2.2em}#crt #bList button{position:absolute;right:-6px;min-height:34px;padding:0 5px;color:#ff4b5c}#crt :is(#bMsg,#fAdd){justify-self:center;text-align:center}#crt #bMsg{line-height:1.7;color:#ffd42e}#fAdd input{font:14px Pix,monospace;background:#000;border:2px solid #555b70;border-radius:0}#crt #fAdd button{color:#050507;background:#ffd42e}
-@keyframes type{from{clip-path:inset(-4px 100% -4px 0)}to{clip-path:inset(-4px -30px -4px -30px)}}@keyframes blink{50%{opacity:0}}
-#crt.gl{animation:gl .3s steps(1)}#crt.gl::after{content:'';position:absolute;inset:0;pointer-events:none;animation:snow .3s steps(1) both;background:repeating-linear-gradient(90deg,#fff 0 7px,#0000 7px 19px,#35c8ee 19px 26px,#0000 26px 61px,#ff4f93 61px 66px,#0000 66px 90px)}
-@keyframes gl{0%{transform:translateX(-12px) skewX(-7deg);filter:drop-shadow(7px 0 #f04) drop-shadow(-7px 0 #0cf)}18%{transform:translate(15px,5px) scaleY(1.05);filter:hue-rotate(110deg) contrast(1.8)}36%{transform:translateX(-7px) skewX(5deg);filter:drop-shadow(-10px 0 #f04) drop-shadow(10px 0 #0cf)}54%{transform:translate(5px,-7px) scaleY(.96);filter:hue-rotate(250deg) contrast(1.5)}72%{transform:translateX(3px);filter:drop-shadow(3px 0 #f04) drop-shadow(-3px 0 #0cf)}88%,100%{transform:none;filter:none}}
-@keyframes snow{0%{clip-path:inset(12% 0 80% 0);transform:translateX(-30px)}18%{clip-path:inset(55% 0 33% 0);transform:translateX(24px)}36%{clip-path:inset(30% 0 64% 0)}54%{clip-path:inset(76% 0 8% 0);transform:translateX(-12px)}72%{clip-path:inset(44% 0 53% 0)}88%,100%{clip-path:inset(0 0 100% 0)}}
-@media(max-width:900px){#crt{font-size:12px}}
-@media(max-width:760px){#bTabs{font-size:9px}#crt #bTabs button{padding:4px;min-height:38px}#crt{font-size:10px;padding:10px 12px 16px;gap:10px}#crt button{padding:4px 7px}#bH{font-size:15px}#fAdd input{font-size:12px}#bTabs{gap:2px 4px}:is(#bHead,#bList li,#crt.nowins :is(#bHead,#bList li)){grid-template-columns:4em 6em minmax(0,1fr) 4em;gap:0 1.2em}#bHead :nth-child(4){display:none}.rc{grid-area:2/3/3/5;font-size:.85em}.rc canvas{width:22px;height:22px}#bList li{padding:5px 0;border-bottom:1px solid #1d2030}}
-@media(prefers-reduced-motion:reduce){#crt.gl,#crt.gl::after,#bList li,#bList .me b::before{animation:none}#crt.gl::after{display:none}}
-.card.full canvas{filter:grayscale(1) brightness(.5)}.card.full i{transform:rotate(7deg);background:var(--yell);color:var(--ink)}
-#deck{position:absolute;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(96%,980px);display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;justify-content:center;padding:10px 14px}#deck input{flex:1 1 240px;height:36px;accent-color:var(--slime)}#deck .go{font-size:20px;min-height:44px;box-shadow:none}#tPlay{min-width:86px}#tSp{min-width:74px}#tAt{min-width:168px;text-align:center}
-#race.tape .tb,#race.tape #stick,#race.tape #hudb{display:none}
-.join{display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:8px}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center}
-#room{display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:10px;width:min(100%,1240px);height:calc(100dvh - 24px);min-height:560px;margin:auto}
-.top{display:flex;gap:18px;align-items:center;justify-content:center}.top h2{line-height:0;flex:0 1 560px}#pickLogo{width:100%;display:block}
-#led{padding:9px 14px;background:#0f1d18;color:#7ddb5a;border:5px solid var(--ink);border-radius:9px;box-shadow:0 0 0 5px #6f7e67,0 0 0 9px var(--ink);font:700 26px/1 ui-monospace,Consolas,monospace;white-space:nowrap;text-shadow:0 0 9px #7ddb5a}
-.cards{position:relative;display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:12px 9px;padding:6px}.card{grid-column:span 2;min-width:0}.card:nth-of-type(17){grid-column:2/span 2}
-.card{position:relative;display:grid;grid-template-rows:minmax(0,1fr) auto;padding:7px;border:5px solid var(--ink);border-radius:14px;background:var(--steel);box-shadow:inset 0 0 0 2px var(--edge);overflow:hidden;cursor:pointer;color:#fff;font:600 19px/1 Body,"Arial Narrow",Arial,sans-serif}
-.card canvas{display:block;width:100%;height:100%;border-radius:6px}
-.card span{padding:8px 2px 4px}
-.card i{position:absolute;top:12px;right:8px;padding:4px 9px;background:#c9f28a;color:#1d4a16;border:3px solid var(--ink);border-radius:5px;font-style:normal;transform:rotate(7deg) scale(0);transition:transform .16s cubic-bezier(.3,1.6,.6,1)}
-.card.lock{background:var(--yell);color:var(--ink);box-shadow:0 0 22px 5px #8fe04a}.card.lock i{transform:rotate(7deg)}
-.cur{position:absolute;left:0;top:0;border:6px solid var(--c);border-radius:16px;pointer-events:none;transition:transform .14s ease-out,width .14s,height .14s;z-index:2}
-.cur b{position:absolute;bottom:-14px;max-width:max(44%,62px);padding:3px 8px;background:var(--c);color:var(--ink);border:3px solid var(--ink);border-radius:6px;font-size:16px;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.card[aria-pressed=true]:focus-visible{outline:none}
-.panel{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;align-items:center;padding:12px 20px}
-#toast{grid-column:1/-1;padding:4px 12px;background:var(--ink);border-radius:7px;text-align:center;font-size:20px}
-#tSpec{color:var(--slime)}#roomNote{color:var(--yell)}
-.panel .row{justify-content:end}.panel .set{grid-column:1/-1;grid-row:3;justify-content:start;border-top:2px solid var(--edge);padding-top:9px}.set .go{font-size:20px;min-height:44px;padding:6px 14px;box-shadow:none}.set .go:active{transform:none}#trail{display:flex;gap:10px;align-items:center}#trailPic{width:94px;height:30px}#style{color:#c4cede}#party{font-size:21px;white-space:nowrap;padding-inline:0}#dPrac.duo>:not(.row){display:none}#code{font:400 40px/1 Tag,cursive;letter-spacing:.08em;user-select:all;color:var(--teal)}
-dialog{width:min(94vw,860px);max-height:88dvh;padding:20px 24px;background:var(--steel);color:#fff;border:5px solid var(--ink);border-radius:14px;box-shadow:inset 0 0 0 2px var(--edge)}
-dialog[open]{display:grid;gap:12px;align-content:start}dialog::backdrop{background:#15101ab0}
-.bar{display:flex;justify-content:space-between;align-items:center;gap:12px}
-table{border-collapse:collapse;width:100%}th,td{text-align:left;padding:6px 10px 6px 0;border-bottom:2px solid var(--edge);vertical-align:top}
-th{font:400 21px/1.2 Tag,cursive;color:var(--teal)}#track{overflow-wrap:anywhere}
-.item{display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}.item canvas{width:64px;height:64px}
-#race{position:fixed;inset:0;background:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-#view{position:absolute;inset:0;margin:auto;display:block}
-@keyframes in{from{opacity:0}}#race,#home,#room{animation:in .28s ease-out}
-.opt i:active::before{transform:scale(.8)}.tall #view{bottom:auto;top:calc(62px + env(safe-area-inset-top))}
-.tb{position:absolute;width:76px;height:76px;border-radius:50%;border:4px solid #fff;background:#3aa7a0;color:#fff;font:400 20px/1 Tag,cursive;display:none;touch-action:none;opacity:.88;padding:0}
-.tb:active{transform:scale(.93);opacity:1}
-.tb[data-a=jump]{right:18px;bottom:22px;width:98px;height:98px;background:var(--pink);font-size:26px}
-.tb[data-a=hook]{right:124px;bottom:16px;background:#b8740c}.tb[data-a=boost]{right:20px;bottom:128px}.tb[data-a=item]{right:104px;bottom:102px;background:#7a4fd0}.tb[data-a=sp]{right:102px;bottom:188px;background:#3b7a2a;font-size:17px}
-#stick{position:absolute;left:0;bottom:0;width:46%;height:46%;display:none;touch-action:none}
-#stick i{position:absolute;left:24px;bottom:28px;width:130px;height:130px;border-radius:50%;border:4px solid #ffffffa0;background:#15101a70}
-#stick b{position:absolute;left:66px;bottom:70px;width:46px;height:46px;border-radius:50%;background:#fffffff0}
-.touch .tb,.touch #stick{display:block}
-@keyframes hint{50%{box-shadow:0 0 0 10px #ffd42e;transform:scale(1.08)}}
-.tb.hint{animation:hint .8s infinite;opacity:1}
-@media(prefers-reduced-motion:reduce){.tb.hint{animation:none;box-shadow:0 0 0 8px #ffd42e}}
-#race.done .tb,#race.done #stick{display:none}
-.tall .tb{margin-bottom:calc(20px + env(safe-area-inset-bottom))}.tall #stick i,.tall #stick b{margin-bottom:calc(30px + env(safe-area-inset-bottom))}
-#hudb{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}#hudb .go{min-height:44px;font-size:20px;padding:6px 14px;box-shadow:none}#hudb #mute{padding:6px 9px;display:grid;place-items:center}#mute .on,#mute .off{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
-.vols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 24px;margin:6px 0 16px}.vols input{display:block;width:100%;height:44px;accent-color:var(--slime)}
-kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(--ink);border-radius:5px;background:#e9e6da;color:var(--ink)}.touch kbd,.touch~#dPrac kbd{display:none}
-#dPrac{width:min(96vw,1080px);max-height:94dvh;padding:14px 20px 16px;background:repeating-linear-gradient(90deg,#262f3d 0 7px,#232b38 7px 14px);gap:10px}
-.sides{display:flex;gap:10px;align-items:center}.sides button{flex:1;min-height:50px;font:400 25px/1 Tag,cursive;border:4px solid var(--ink);border-radius:5px;background:#8a8876;color:var(--ink);cursor:pointer;transform:rotate(-.8deg);transition:transform .12s ease-out,background .12s}.sides button+button{transform:rotate(.7deg)}
-.sides [aria-selected=true]{background:#f3f1ec;transform:rotate(-1.4deg) scale(1.03)}#side1[aria-selected=true]{transform:rotate(1.2deg) scale(1.03)}
-#tape{display:block;height:clamp(96px,23vh,200px);max-width:100%;margin:auto;aspect-ratio:14/3}
-#modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}#modes button{min-height:46px;font:400 20px/1 Tag,cursive;border:4px solid var(--ink);border-radius:7px;background:#5b6a80;color:#fff;cursor:pointer;box-shadow:0 4px 0 var(--ink)}#modes [aria-checked=true]{background:var(--pink);color:var(--ink);transform:translateY(4px);box-shadow:none}
-#opts{display:grid;gap:6px 12px;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);grid-template-rows:repeat(5,auto)}#modes:not([hidden])+#opts{grid-template-rows:repeat(3,auto)}.opt{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.25fr) 36px;align-items:center;min-height:42px;padding-left:12px;border-radius:7px;background:#15101a66;cursor:pointer;font-size:20px}
-.opt b{display:grid;place-items:center;height:36px;padding:0 6px;border:3px solid var(--ink);border-radius:5px;background:#0f1d18;color:#7ddb5a;text-align:center;line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.opt i{height:42px;background:linear-gradient(var(--edge),var(--edge)) center/0 0 no-repeat;display:grid;place-items:center}.opt i::before{content:'';width:15px;height:20px;background:#aeb9c9;clip-path:polygon(100% 0,100% 100%,0 50%)}.opt .next::before{clip-path:polygon(0 0,0 100%,100% 50%)}
-.opt:hover i::before,.opt:focus-visible i::before{background:var(--yell)}.opt.set b{background:var(--yell);color:var(--ink)}.opt:focus-visible{background:#15101ad0;outline-offset:0}.opt.off{opacity:.4;cursor:default}
-#pNote{color:var(--yell);text-align:center}#dPrac .go{font-size:21px;min-height:48px}
-[hidden]{display:none!important}
-@media(max-height:760px) and (min-width:821px){#home{gap:9px}#home h1{max-width:640px}.top h2{flex-basis:380px}.panel{padding:8px 18px}}
-@media(max-width:1100px){#who{position:static;display:flex;flex-wrap:wrap;justify-content:center}}
-@media(max-width:820px){.play{grid-template-columns:minmax(0,1fr)}#host,#match{grid-column:1/-1}.join{grid-template-columns:minmax(0,1fr) auto}.panel{grid-template-columns:minmax(0,1fr);padding:10px 14px}.panel .row{justify-content:start}#room{height:auto}.cards{gap:9px;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));grid-auto-rows:140px}.card,.card:nth-of-type(17){grid-column:auto}.card{font-size:17px;padding:4px}.card i{font-size:13px;top:6px;right:3px}.top{gap:16px}#led{font-size:17px;padding:8px}}
-@media(max-width:560px){.cards{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:132px}.card{font-size:15px}.card{scroll-margin-bottom:270px}.panel{position:sticky;bottom:6px;z-index:3;gap:8px}.panel .row{gap:8px}.panel button{font-size:20px;padding:8px 12px}.panel .set{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-inline:-4px}.panel .set>*{flex:none}.panel .set button{font-size:17px;padding:4px 10px}.top{flex-direction:column;gap:12px}.top h2{flex:none;width:100%}#code{font-size:32px}dialog{padding:16px}}
-@media(max-width:820px),(max-height:480px){.cur b{font-size:13px;padding:2px 6px;bottom:-17px}}
-@media(max-width:820px){#opts#opts,#modes:not([hidden])+#opts#opts{grid-auto-flow:row;grid-template-rows:none}}
-@media(max-width:560px){#tape{height:auto;width:100%}#dPrac{padding:10px 10px 12px}.sides button{font-size:19px;min-height:46px}#modes{grid-template-columns:repeat(2,minmax(0,1fr))}.opt{font-size:17px;grid-template-columns:minmax(0,1fr) 34px minmax(0,1.15fr) 34px;padding-left:8px}#dPrac .go{font-size:18px;padding:8px 12px}}
-@media(max-height:480px){#tape{display:none}#dPrac{padding-bottom:0}#dPrac>.row{position:sticky;bottom:0;padding:8px 0;background:#262f3d;border-top:3px solid var(--ink)}#room{height:auto}.cards{grid-auto-rows:128px;gap:8px 6px}.card{font-size:14px;padding:3px}}
-@media(prefers-reduced-motion:reduce){.card i,.go,.cur{transition:none}#race,#home,#room{animation:none}}
-</style>
-<style>/*FONTS*/</style>
+<style>/*FONTS*/
+/*SHOTS*/
+/*STYLE*/</style>
 </head>
 <body>
 <canvas id="bg" aria-hidden="true"></canvas>
 <main id="menu">
  <div id="home">
-  <div id="who"><button class="go main" id="acct">Log in</button><button class="go alt" id="boards">Leaderboards</button><button class="go" id="seeHome" hidden>Watch last race</button></div>
+  <header id="who"><div><button class="go main" id="acct">Log in</button><p id="wallet"></p></div><div><button class="go" id="seeHome" hidden>Watch last race</button><button class="go" id="optsBtn" data-open="dOpts">Settings</button></div></header>
   <h1 aria-label="Last Train"><canvas id="logo" width="1280" height="390"></canvas></h1>
-  <p id="msg" role="status">Stay in the frame while it closes in. Last one left wins the round.</p>
-  <canvas id="stage" class="box" aria-label="All the racers running. Tap to make them jump." role="img"></canvas>
-  <div class="play box">
-   <label>Your name<input type="text" id="name" maxlength="14" autocomplete="off"></label>
-   <button class="go main" id="versus">Race the computer</button>
-   <button class="go alt" id="party">Friends on one screen</button>
-   <button class="go alt" id="solo">Practice alone</button>
-   <div class="join net" style="grid-column:1/-1"><button class="go main" id="match">Find a match</button><input type="text" id="joinCode" maxlength="5" autocomplete="off" placeholder="Room code" aria-label="Room code"><button class="go main" id="join">Join room</button><button class="go main" id="host">Create room</button></div>
-   <div id="demo" hidden><p>This is the demo. The full game has 3 tracks, 23 racers, online play and leaderboards. It is free, too.</p><a class="go main" href="https://richoffyarts.github.io/last-train/" target="_blank" rel="noopener">Play the full game</a><a class="go alt" href="https://www.spawn.co/@richoffyarts/last-train" target="_blank" rel="noopener">Play on Spawn</a></div>
-   <p id="offline" hidden>This preview has no online play. Online rooms work in the game file.</p>
-  </div>
-  <div class="row"><button class="go dim" id="teach">First Ride</button><button class="go dim" data-open="dControls">Controls</button><button class="go dim" data-open="dTricks">Tricks</button><button class="go dim" data-open="dSpecs">Special moves</button><button class="go dim" data-open="dItems">Power-ups</button><button class="go dim" data-open="dMusic">Sound</button></div>
+  <div id="hall" role="group" aria-label="Pick a machine"><button class="cab" id="boards"></button><button class="cab" id="pals"></button><button class="cab" id="net"></button><button class="cab" id="versus"></button><button class="cab" id="party"></button><button class="cab" id="solo"></button><button class="cab" id="how"></button><button class="cab" id="shop"></button></div>
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <button class="walk" id="prev" aria-label="Machine to the left">&lt;</button><button class="walk" id="next" aria-label="Machine to the right">&gt;</button>
+  <div id="foot"><p id="msg" role="status" hidden></p><p class="keys"><em>&lt; &gt;</em> Walk &nbsp; <em>Enter</em> Play &nbsp; <em>O</em> Settings</p></div>
  </div>
  <section id="room" hidden>
-  <div class="top"><h2 aria-label="Pick your racer"><canvas id="pickLogo" width="1000" height="190"></canvas></h2><div id="led" role="timer">00:00:00</div></div>
+  <div class="top"><h2>Pick your racer</h2><div id="led" role="timer">00:00:00</div></div>
+  <div class="show"><canvas id="big" aria-hidden="true"></canvas><h2 id="tName"></h2><p id="tSpec"></p><p id="bio"></p></div>
   <div class="cards" id="cards"></div>
-  <div class="panel box">
-   <p id="toast" role="status" hidden></p>
-   <div><h2 id="tName"></h2><p id="bio"></p><p id="tSpec"></p><p id="roomNote" role="status"></p></div>
-   <div class="row set"><button class="go dim" id="map"></button><button class="go dim" id="rule"></button><button class="go dim" id="trail"><span></span><canvas id="trailPic" width="150" height="48" aria-hidden="true"></canvas></button><p id="style"></p></div>
-   <div class="row"><div class="row" id="codeBox"><span>Room code</span><b id="code"></b></div><button class="go" id="seeRoom" hidden>Watch replay</button><button class="go" id="invite" hidden>Copy invite link</button><button class="go" id="start" hidden>Start now</button><button class="go main" id="lock">Lock in</button><button class="go dim" data-open="dControls">Controls</button><button class="go dim" id="leave">Back</button></div>
+  <div id="seats"></div>
+  <div class="panel">
+   <p id="toast" role="status" hidden></p><p class="chatvote" hidden></p>
+   <div class="row set"><button class="go" id="setup"></button><button class="go" id="map"></button><button class="go" id="pair" hidden>Swap partners</button><button class="go" id="trail"><span></span><canvas id="trailPic" width="150" height="48" aria-hidden="true"></canvas></button><p id="style"></p></div>
+   <div id="vote" role="radiogroup" aria-label="Vote for a track" hidden><button role="radio"><b></b><i></i></button><span>or</span><button role="radio"><b></b><i></i></button></div>
+   <p id="roomNote" role="status"></p><p id="crowd" hidden></p>
+   <div class="row"><div class="row" id="codeBox"><span>Room code</span><b id="code"></b></div><button class="go" id="seeRoom" hidden>Watch replay</button><button class="go" id="invite" hidden>Copy invite link</button><button class="go alt" id="start" hidden>Start now</button><button class="go" id="sit" hidden></button><button class="go main" id="lock">Lock in</button><button class="go alt" id="parkBtn" title="P">Playground</button><button class="go" id="palsBtn" hidden>Friends</button><button class="go" id="talk" hidden>Chat</button><button class="go" data-open="dHow">Help</button><button class="go" data-open="dOpts">Settings</button><button class="go" id="leave">Back</button></div>
   </div>
+  <canvas id="wheel" aria-hidden="true" hidden></canvas>
  </section>
- <dialog id="dRide" aria-labelledby="rideQ"><h2 id="rideQ">New here?</h2><p>First Ride teaches you every move in a bit over a minute. You get a paint trail for finishing it, and it stays in the menu.</p><div class="row"><button class="go main" id="rideYes">Teach me</button><button class="go dim" id="rideNo">Just race</button></div></dialog>
- <dialog id="dMatch" aria-labelledby="matchQ"><h2 id="matchQ">Race strangers?</h2><p>Find a match puts you in a room with whoever is waiting. Your computers connect directly, so theirs can see your internet (IP) address. They never see the name you typed.</p><div class="row"><button class="go main" id="matchYes">Find a match</button><button class="go dim" data-shut>Not now</button></div></dialog>
- <dialog id="dAcct" aria-labelledby="acctH"><div class="bar"><h2 id="acctH">Log in</h2><button class="go" data-shut>Close</button></div><p id="acctWhy" hidden></p>
+ <dialog id="dNet" class="page" aria-labelledby="netH"><div class="bar"><h2 id="netH">Online</h2><button class="go" data-shut>Back</button></div><canvas class="hero" aria-hidden="true"></canvas>
+  <div class="in"><div class="list net"><button id="match" data-first>Quick match</button><button id="host">Make a room</button><div class="join"><input type="text" id="joinCode" maxlength="5" autocomplete="off" placeholder="Code" aria-label="Room code"><button class="go main" id="join">Join room</button></div><label>Your name<input type="text" id="name" maxlength="14" autocomplete="off"></label><p class="say" id="netMsg" role="status"></p><p class="fine">Quick match puts you with whoever is waiting. Make a room to play with friends, and invite them or send them the code. Up to 4 racers.</p></div>
+   <div id="demo" hidden><p>This is the demo. The full game has 3 tracks, 23 racers, online play and leaderboards. It is free, too.</p><a class="go main" href="https://richoffyarts.github.io/last-train/" target="_blank" rel="noopener">Play the full game</a><a class="go alt" href="https://www.spawn.co/@richoffyarts/last-train" target="_blank" rel="noopener">Play on Spawn</a></div>
+   <p id="offline" hidden>This preview has no online play. Online rooms work in the game file.</p></div></dialog>
+ <dialog id="dHow" class="page" aria-labelledby="howH"><div class="bar"><h2 id="howH">How to play</h2><button class="go" data-shut>Back</button></div><canvas class="hero" aria-hidden="true"></canvas>
+  <div class="in"><div class="list"><button id="teach" data-first>First Ride</button><button data-open="dControls">Controls</button><button data-open="dTricks">Tricks</button><button data-open="dSpecs">Special moves</button><button data-open="dItems">Power-ups</button><button data-open="dOpts" data-tab="Keybinds">Keybinds</button><p class="fine">First Ride teaches you every move in a bit over a minute, and gives you a paint trail.</p></div></div></dialog>
+ <dialog id="dRide" class="ask" aria-labelledby="rideQ"><h2 id="rideQ">New here?</h2><p>First Ride teaches you every move in a bit over a minute. You get a paint trail for finishing it, and it stays in the menu.</p><div class="row"><button class="go main" id="rideYes">Teach me</button><button class="go" id="rideNo">Just race</button></div></dialog>
+ <dialog id="dSetup" class="page full" aria-labelledby="setH"><div class="bar"><h2 id="setH">Match setup</h2><button class="go" data-shut>Back</button></div><div class="in"><div id="kinds" role="radiogroup" aria-label="Kind of match"></div><div class="sets" id="setRows"></div><h3>Tracks that are in</h3><div class="tiles wide" id="setMaps" role="group" aria-label="Tracks that are in"></div><h3>Power-ups that are in</h3><div class="tiles" id="setItems" role="group" aria-label="Power-ups that are in"></div><p class="say" id="setNote"></p></div></dialog>
+ <dialog id="dMatch" class="ask" aria-labelledby="matchQ"><h2 id="matchQ">Quick match</h2><p>You race whoever is waiting. Computers take the seats that stay empty.</p><div class="list" id="matchKinds"><button data-m="0" data-first>Race</button><button data-m="1">Crown chase</button><button data-m="2">2 against 2</button></div><p class="fine">Your computers connect directly, so theirs can see your internet (IP) address. They never see the name you typed, and you can only talk in ready-made lines.</p><div class="row"><button class="go" data-shut>Not now</button></div></dialog>
+ <dialog id="dAcct" class="page" aria-labelledby="acctH"><div class="bar"><h2 id="acctH">Log in</h2><button class="go" data-shut>Back</button></div><div class="in"><canvas class="hero" aria-hidden="true"></canvas><p id="acctWhy" hidden></p>
   <form id="acctForm"><label>Email<input type="email" id="mail" autocomplete="email" maxlength="200" required></label><label>Password<input type="password" id="pw" minlength="8" maxlength="200" required></label><label>Player name<input type="text" id="pname" maxlength="14" pattern="[A-Za-z0-9_]{3,14}" title="3 to 14 letters, numbers or underscores" autocomplete="off" autocapitalize="off" required></label><label class="tick"><input type="checkbox" id="age" required>I am 13 or older</label>
-   <p id="acctMsg" role="alert"></p><div class="row"><button class="go main" id="acctGo">Log in</button><button type="button" class="go dim" id="acctSwap"></button><button type="button" class="go dim" id="acctForgot">Forgot password</button></div>
+   <p id="acctMsg" role="alert"></p><div class="row"><button class="go main" id="acctGo">Log in</button><button type="button" class="go" id="acctSwap"></button><button type="button" class="go" id="acctForgot">Forgot password</button></div>
    <p class="fine" id="acctFine">Other players see your player name, racer and scores, never your email. Google's Firebase stores the account, and your email is only used to log in and to reset your password. You can delete your account at any time.</p></form>
-  <div id="acctMe" hidden><p id="acctStats"></p><br><div class="row"><button class="go main" id="acctOut">Log out</button><button class="go dim" id="acctDel">Delete account</button></div></div></dialog>
- <dialog id="dBoard" aria-labelledby="bH"><div id="crt"><div id="bTop"><div id="bWho" role="radiogroup" aria-label="Who to show"><button role="radio" data-v="all">World</button><i aria-hidden="true">|</i><button role="radio" data-v="friends">Friends</button></div><button data-shut aria-label="Close">X</button></div>
-  <h2 id="bH" tabindex="-1" autofocus>Leaderboards</h2><div id="bTabs" role="radiogroup" aria-label="What to rank"></div><form id="fAdd" hidden><input type="text" id="fName" maxlength="14" placeholder="Player name" aria-label="Your friend's player name" autocomplete="off" autocapitalize="off"><button class="go main">Add friend</button></form>
+  <div id="acctMe" hidden><p id="acctStats"></p><br><div class="row"><button class="go main" id="acctOut">Log out</button><button class="go" id="acctDel">Delete account</button></div></div></div></dialog>
+ <dialog id="dBoard" class="page full" aria-labelledby="bH"><div id="crt"><div id="bTop"><div id="bWho" role="radiogroup" aria-label="Who to show"><button role="radio" data-v="all">World</button><i aria-hidden="true">|</i><button role="radio" data-v="friends">Friends</button></div><button data-shut aria-label="Close">X</button></div>
+  <h2 id="bH" tabindex="-1" data-first>Leaderboards</h2><div id="bTabs" role="radiogroup" aria-label="What to rank"></div><form id="fAdd" hidden><input type="text" id="fName" maxlength="14" placeholder="Player name" aria-label="Your friend's player name" autocomplete="off" autocapitalize="off"><button class="go main">Add friend</button></form>
   <div id="bHead" aria-hidden="true"><b>Rank</b><b>Time</b><b>Name</b><b>Racer</b><b>Wins</b></div><ol id="bList"></ol><p id="bMsg" role="status"></p></div></dialog>
- <dialog id="dControls"><div class="bar"><h2>Controls</h2><button class="go" data-shut>Close</button></div><table>
+ <dialog id="dControls" class="page full"><div class="bar"><h2>Controls</h2><button class="go" data-shut>Back</button></div><div class="in" tabindex="0" data-first><table>
    <tr><th>Move</th><th>Keyboard</th><th>Controller</th></tr>
-   <tr><td>Run</td><td>Left, Right or A, D</td><td>Left stick or D-pad</td></tr>
-   <tr><td>Jump, double jump, wall jump</td><td>Space, Up or W</td><td>A or Cross</td></tr>
-   <tr><td>Slide, or fast fall in the air</td><td>Down or S</td><td>Stick down</td></tr>
-   <tr><td>Shoot the hook, hold to swing on striped beams</td><td>X or J</td><td>X, Square or right bumper</td></tr>
-   <tr><td>Special move</td><td>Z or I</td><td>Y, Triangle or left bumper</td></tr>
-   <tr><td>Use power-up</td><td>C or K</td><td>B or Circle</td></tr>
-   <tr><td>Boost (hold)</td><td>V or L</td><td>Either trigger</td></tr>
-   <tr><td>Flash step</td><td>Left or Right twice, fast (A A or D D)</td><td>Flick the stick or D-pad twice</td></tr>
+   <tr><td>Run</td><td data-keys="l,r"></td><td>Left stick or D-pad</td></tr>
+   <tr><td>Jump, double jump, wall jump</td><td data-keys="jump,up"></td><td data-pads="jump"></td></tr>
+   <tr><td>Slide, or fast fall in the air</td><td data-keys="down"></td><td>Stick down</td></tr>
+   <tr><td>Shoot the hook, hold to swing on striped beams</td><td data-keys="hook"></td><td data-pads="hook"></td></tr>
+   <tr><td>Special move</td><td data-keys="sp"></td><td data-pads="sp"></td></tr>
+   <tr><td>Use power-up</td><td data-keys="item"></td><td data-pads="item"></td></tr>
+   <tr><td>Charge it: hold for a second, let go. Smashes walls, cars, gates and more</td><td>Hold <span data-keys="item"></span></td><td>Hold <span data-pads="item"></span></td></tr>
+   <tr><td>Boost (hold)</td><td data-keys="boost"></td><td data-pads="boost"></td></tr>
+   <tr><td>Flash step, any of 8 ways</td><td>Hold a way and press <span data-keys="flash"></span></td><td>Hold a way and press <span data-pads="flash"></span></td></tr>
+   <tr><td>Dodge on the spot</td><td>Just <span data-keys="flash"></span></td><td>Just <span data-pads="flash"></span></td></tr>
+   <tr><td>Emote: tap for your favorite, hold and press a way for three more</td><td data-keys="emote"></td><td data-pads="emote"></td></tr>
    <tr><td>Mute</td><td>M</td><td>None</td></tr>
+   <tr><td>In a room: up to the playground and back</td><td>P</td><td>X</td></tr>
+   <tr><td>In the playground: next racer, chat</td><td>R, Enter</td><td>View</td></tr>
+   <tr><td>In a room: open the chat, vote for a track</td><td>C, or tap a track</td><td>Y, and LB</td></tr>
+   <tr><td>Answer an invite or a friend request</td><td>Y for yes, N for later</td><td>Y for yes, View for later</td></tr>
    <tr><td>Menu (races against the computer and practice)</td><td>P or Esc</td><td>Start</td></tr>
    <tr><td>Start over (same)</td><td>R</td><td>Back or View</td></tr></table>
-   <p>On a phone, buttons appear on screen. Drag the left side to run, pull down to slide, and flick it twice to flash step.</p>
+   <p>On a phone, buttons appear on screen. Drag the left side to run, pull down to slide. Pull any way and press Flash to flash step that way, or press Flash alone to dodge on the spot. You can move the buttons in Settings, Keybinds, Phone.</p>
    <h2>Friends on one screen</h2><table>
    <tr><th>Move</th><th>First half of the keyboard</th><th>Second half</th></tr>
    <tr><td>Run, jump, slide</td><td>A and D, W, S</td><td>Arrow keys</td></tr>
    <tr><td>Hook</td><td>F</td><td>K</td></tr>
    <tr><td>Boost</td><td>G</td><td>L</td></tr>
-   <tr><td>Flash step</td><td>A A or D D</td><td>Left or Right twice</td></tr>
+   <tr><td>Flash step</td><td>T</td><td>U</td></tr>
    <tr><td>Use power-up</td><td>E</td><td>I</td></tr>
-   <tr><td>Special move</td><td>Q</td><td>O</td></tr></table>
-   <p>Every controller is one more player, up to four in all. Esc or Start opens the menu.</p></dialog>
- <dialog id="dTricks"><div class="bar"><h2>Tricks</h2><button class="go" data-shut>Close</button></div><table>
+   <tr><td>Special move</td><td>Q</td><td>O</td></tr>
+   <tr><td>Emote</td><td>C</td><td>J</td></tr></table>
+   <p>Every controller is one more player, up to four in all. Esc or Start opens the menu.</p></div></dialog>
+ <dialog id="dTricks" class="page full"><div class="bar"><h2>Tricks</h2><button class="go" data-shut>Back</button></div><div class="in" tabindex="0" data-first><table>
    <tr><th>Trick</th><th>How</th></tr>
+   <tr><td>Skating</td><td>You push off and glide. Each push adds speed, and it keeps you going when you let go. To turn round quickly, slide, jump or flash step.</td></tr>
    <tr><td>Momentum</td><td>Keep running and you get faster and faster, up to max speed. Stopping, turning back or getting hit slows you down again. Boost gets you there sooner.</td></tr>
    <tr><td>Payback</td><td>A hit knocks you out for a moment, but you get up with extra boost and your special move charges sooner. Trains and the live rail pay nothing.</td></tr>
    <tr><td>Recoil boost</td><td>Fire a beam or fireball at someone behind you. The kick throws you forward.</td></tr>
@@ -200,7 +100,10 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Stop them first</td><td>Hit a racer while they charge an attack and it never happens. That goes for Time Stop and Almighty Push too.</td></tr>
    <tr><td>Star, kart and Pounce</td><td>A star blinks before it ends, and merch boxes slow it. A kart can not climb ropes, and merch spins it out. A shadow shows where a Pounce lands: slide out from under it.</td></tr>
    <tr><th colspan="2">From anime, games and comics</th></tr>
-   <tr><td>Flash step</td><td>Tap left or right twice, fast. You blink that way, on the ground or in the air, and nothing can hit you. Costs boost, unless it saves you from an attack.</td></tr>
+   <tr><td>Flash step</td><td>Hold any of 8 ways and press Flash step. You blink that way, on the ground or in the air, and nothing can hit you. Costs boost, unless it saves you from an attack.</td></tr>
+   <tr><td>Dodge</td><td>Press Flash step without holding a way. You lean out of the way right where you are and keep all your speed, on the ground, in the air or on the hook.</td></tr>
+   <tr><td>Rising flip, Flash flip</td><td>Flash step up, or up and to the side. You keep rising a little after it.</td></tr>
+   <tr><td>Drill drop, Comet kick</td><td>Flash step down, or down and to the side. Aim it at a slope for a Slope slam.</td></tr>
    <tr><td>Sky walk</td><td>After a double jump, keep tapping jump to kick off the air. Each kick costs boost.</td></tr>
    <tr><td>Wall run</td><td>Hit a wall at high speed and keep holding toward it. You run straight up, and over the top if you reach it.</td></tr>
    <tr><td>Record spin</td><td>Stand still, hold down and boost to spin up, then let go to ride the record. It works during the countdown too.</td></tr>
@@ -211,6 +114,7 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Switchback</td><td>Turn around in the air, then hook right away. Your speed goes the new way.</td></tr>
    <tr><td>Boost swing</td><td>Save boost and hold it while you swing.</td></tr>
    <tr><th colspan="2">Slopes, floor and walls</th></tr>
+   <tr><td>Slope slam</td><td>Fast fall or flash step down onto a slope. You shoot off faster than max speed for a while, with some boost back.</td></tr>
    <tr><td>Slope launch</td><td>Fall onto a downhill ramp while facing down it. Bigger falls launch you faster.</td></tr>
    <tr><td>Slope jump</td><td>Slide down a ramp and jump at the bottom.</td></tr>
    <tr><td>Slide boost</td><td>Hold boost while sliding to keep your speed.</td></tr>
@@ -226,45 +130,79 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Carts and the crane</td><td>Stand on them for a free ride past the slime.</td></tr>
    <tr><th colspan="2">On the Jungle Line</th></tr>
    <tr><td>Vines</td><td>Jump near one and you grab it. It throws you across and lets go by itself at the top. Jump to let go early, or fast fall to go under it.</td></tr>
-   <tr><td>Vine to vine</td><td>Grab the next vine before you land. Every swing makes you faster.</td></tr>
    <tr><td>Branches</td><td>Yellow rope on a branch means your hook holds there.</td></tr>
-   <tr><td>Crocs and mushrooms</td><td>Crocs carry you over the river, which slows you down. Mushrooms throw you up.</td></tr>
+   <tr><td>Waterfalls</td><td>In the water you fall faster than anywhere else. Beside it you can steer.</td></tr>
+   <tr><td>Mushrooms</td><td>They throw you up. Fast fall onto one to go higher.</td></tr>
+   <tr><td>Crocs</td><td>They sleep in the first round. After that you can ride them across the water, but stay away from the mouth.</td></tr>
+   <tr><td>The snake</td><td>Its back is the high road along the river. Once it wakes up it carries you forward.</td></tr>
+   <tr><td>The dam</td><td>It breaks once a round, and a wave runs down the river. A double jump gets you on top of it for a free ride. The tunnel and the high road stay dry.</td></tr>
+   <tr><td>Rain and storm</td><td>Leaves or sparks from above show where a branch or lightning comes down a second later.</td></tr>
    <tr><th colspan="2">Style points</th></tr>
    <tr><td>Earn them</td><td>Tricks, dodges, hits and wins. Tricks in a row are worth more each time. Practice with help switched on pays nothing.</td></tr>
-   <tr><td>Paint trails</td><td>Reaching a total unlocks a new paint trail for good. It shows behind you at max speed. Spray paint is the one you get for finishing First Ride.</td></tr>
+   <tr><td>Paint trails</td><td>They show behind you at max speed. Buy them in the shop with coins, or get special ones for every 5th level. Spray paint is the one you get for finishing First Ride.</td></tr>
+   <tr><th colspan="2">Kinds of match</th></tr>
+   <tr><td>Race</td><td>Stay in the frame. The last one in it wins the round, and the next round starts where that one ended.</td></tr>
+   <tr><td>Crown chase</td><td>Touch the crown to wear it and stay ahead of everyone. Any hit makes you drop it. It is heavy, so you run slower. Everyone who chases you runs faster the further back they are, charges their special twice as fast and finds more power-ups. After 2 minutes, whoever held it longest wins the round. If you fall out you are back after 3 seconds.</td></tr>
+   <tr><td>2 against 2</td><td>Partners can not hurt each other. When yours is about to be left behind, press the power-up button to pull them back.</td></tr>
+   <tr><td>Feature</td><td>Use your special move right after your partner uses theirs, close to them. You both get a full boost and a shield.</td></tr>
+   <tr><td>Ghost train</td><td>Out of the race? A ticket or 40 coins brings you back once a round, a little behind the others. The host can turn it off.</td></tr>
+   <tr><td>Watching</td><td>In a room you can press Just watch and take a seat again later. Whoever joins a race that is already going watches until it ends.</td></tr>
    <tr><th colspan="2">Power-ups</th></tr>
    <tr><td>Slingshot</td><td>Land a Mic Drop and the cable pulls you forward. Hit someone at superspeed and you take some of it.</td></tr>
    <tr><td>Lock on</td><td>Throws and beams go for the closest racer, in front or behind. An arrow shows who. When the brackets close on you, slide or jump.</td></tr>
    <tr><td>808 launch</td><td>An 808 Blast pushes you the way you are moving. Use it just after a jump to go higher.</td></tr>
    <tr><td>808 counter</td><td>An 808 Blast also smashes merch, sends back anything thrown at you, and blows Static and Smoke Screens away.</td></tr>
-   <tr><td>Block</td><td>Boost through an 808 Blast. Drop merch to stop a Mic Drop or Diss Track.</td></tr></table></dialog>
- <dialog id="dSpecs"><div class="bar"><h2>Special moves</h2><button class="go" data-shut>Close</button></div><p>Everyone runs and jumps the same. This one move is what sets each racer apart. It recharges by itself.</p><div id="specs" style="display:grid;gap:10px"></div></dialog>
- <dialog id="dItems"><div class="bar"><h2>Power-ups</h2><button class="go" data-shut>Close</button></div>
-   <p>Run through a mixtape to grab one. Every one of them is just as likely, whatever place you are in. When someone uses a move from a show or game, they put on something from it.</p><div id="items" style="display:grid;gap:10px"></div></dialog>
- <dialog id="dMusic"><div class="bar"><h2>Sound</h2><button class="go" data-shut>Close</button></div>
-   <div class="vols"><label>Sounds<input type="range" id="volFx" min="0" max="1" step="0.05" value="0.8"></label><label>Music<input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label></div>
-   <div class="row" style="justify-content:start"><button class="go" id="muteAll">Mute everything</button><button class="go main" id="pickSongs">Play my own songs</button><button class="go" id="nextSong" hidden>Next song</button><button class="go" id="ownBeat" hidden>Back to the game's music</button></div>
-   <input type="file" id="songs" accept="audio/*" multiple hidden><p id="track">Every map has its own song. Last Stop plays "CTS-V" (instrumental, OsamaSon), Jungle Line plays "left right" (instrumental prod. perc40), the menus play "perubaby" (instrumental prod. percanthem), Night Yard plays "Pissy Coffee" (instrumental, Che), and First Ride plays "stay the night" (instrumental, perc40, ohsxnta and 1oneam). Your own songs play from your device, and only you hear them.</p></dialog>
+   <tr><td>Block</td><td>Boost through an 808 Blast. Drop merch to stop a Mic Drop or Diss Track.</td></tr></table></div></dialog>
+ <dialog id="dSpecs" class="page full"><div class="bar"><h2>Special moves</h2><button class="go" data-shut>Back</button></div><div class="in" tabindex="0" data-first><p>Everyone runs and jumps the same. This one move is what sets each racer apart. It recharges by itself.</p><div id="specs"></div></div></dialog>
+ <dialog id="dItems" class="page full"><div class="bar"><h2>Power-ups</h2><button class="go" data-shut>Back</button></div><div class="in" tabindex="0" data-first><p>Run through a mixtape to grab one. Every one of them is just as likely, whatever place you are in. When someone uses a move from a show or game, they put on something from it.</p><p><b>Tap or hold.</b> A tap hits racers. Hold the button for a second and let go: a charged attack knocks racers down for longer and smashes whatever it hits, like cars, gates, planks, signs, thin walls and the blocks you slide under. It stays broken until the next match. Getting hit loses the charge. This works with Cero, Kamehameha, Almighty Push, Hollow Purple, Hadouken, Shinra Kick, Titan Punch and 808 Blast.</p><div id="items"></div></div></dialog>
+ <dialog id="dShop" class="page full" aria-labelledby="shopH"><div class="bar"><h2 id="shopH">Shop</h2><p id="shopStat" class="px"></p><button class="go" data-shut>Back</button></div><div id="shopTabs" role="radiogroup" aria-label="Shop categories"></div><div class="in" id="shopBody" tabindex="0"></div><p id="shopMsg" class="say" role="status"></p></dialog>
+ <dialog id="dOpts" class="page full" aria-labelledby="optH"><div class="bar"><h2 id="optH">Settings</h2><button class="go" data-shut>Back</button></div><div id="optIn"><div id="optTabs" role="tablist" aria-label="Settings" aria-orientation="vertical"></div><div class="in" id="optBody">
+  <section data-tab="Keybinds"><div id="kbDev" class="chips" role="radiogroup" aria-label="Which buttons"><button role="radio" data-v="kb">Keyboard</button><button role="radio" data-v="pad">Controller</button><button role="radio" data-v="touch">Phone</button></div><div class="sets"></div><div id="keyRows"></div>
+   <div id="padTouch"><p>Drag the buttons to where your thumbs are, and make each one bigger or smaller. Holding your phone upright and sideways are kept apart.</p><button class="go main" id="tOpen">Move the buttons</button></div>
+   <div class="row"><button class="go" id="keysBack">Put them back</button><p class="say" id="keyMsg" role="status"></p></div><p class="fine" id="keyFine"></p></section>
+  <section data-tab="Sound"><div class="vols"><label>Sounds<input type="range" id="volFx" min="0" max="1" step="0.05" value="0.8"></label><label>Menu sounds<input type="range" id="volUi" min="0" max="1" step="0.05" value="0.8"></label><label>Race music<input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label><label>Menu music<input type="range" id="volMenu" min="0" max="1" step="0.05" value="0.6"></label></div><div class="sets"></div>
+   <div class="row"><button class="go" id="muteAll">Mute everything</button><button class="go main" id="pickSongs">Play my own songs</button><button class="go" id="nextSong" hidden>Next song</button><button class="go" id="ownBeat" hidden>Back to the game's music</button></div><input type="file" id="songs" accept="audio/*" multiple hidden><p id="track" class="fine">Every map has its own song. Last Stop plays "CTS-V" (instrumental, OsamaSon), Jungle Line plays "left right" (instrumental prod. perc40), the menus play "perubaby" (instrumental prod. percanthem), Night Yard plays "Pissy Coffee" (instrumental, Che), and First Ride plays "stay the night" (instrumental, perc40, ohsxnta and 1oneam). Your own songs play from your device, and only you hear them.</p></section>
+  <section data-tab="Screen"><div class="sets"></div></section>
+  <section data-tab="Game"><div class="sets"></div></section>
+  <section data-tab="Online"><div class="sets"></div><label id="twRow">Your Twitch channel<input type="text" id="twName" maxlength="25" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Channel name"><span id="twSay" role="status"></span></label><div id="blocks"></div></section>
+ </div></div></dialog>
+ <dialog id="dPals" class="page full" aria-labelledby="palsH"><div class="bar"><h2 id="palsH">Friends</h2><button class="go" data-shut>Back</button></div><div id="palIn">
+  <div id="palL"><form id="palAdd"><input type="text" id="palName" maxlength="14" placeholder="Player name" aria-label="Player name" autocomplete="off" autocapitalize="off"><button class="go main">Add friend</button></form><p id="palMsg" class="say" role="status"></p><div id="palList" class="in"></div></div>
+  <div id="palR" hidden><div id="palTop"><canvas id="palPic" aria-hidden="true"></canvas><div><button type="button" class="go" id="palBack">All friends</button><h2 id="palH"></h2><p id="palStat"></p><div class="row" id="palBtns"></div></div></div>
+   <div id="palLog" class="in log" tabindex="0" role="log" aria-label="Messages"></div><div id="palLines" class="lines" aria-label="Ready-made lines"></div><form id="palForm"><input type="text" id="palText" maxlength="160" placeholder="Write something" aria-label="Your message" autocomplete="off"><button class="go main">Send</button></form></div></div></dialog>
+ <dialog id="dChat" class="page full" aria-labelledby="chatH"><div class="bar"><h2 id="chatH">Room chat</h2><button class="go" data-shut>Back</button></div><div id="chatIn">
+  <div id="chatL"><div id="chatLog" class="in log" tabindex="0" role="log" aria-label="Messages"></div><div id="chatLines" class="lines" aria-label="Ready-made lines"></div><form id="chatForm"><input type="text" id="chatText" maxlength="160" placeholder="Write something" aria-label="Your message" autocomplete="off"><button class="go main">Send</button></form></div>
+  <div class="in"><h3 id="chatWhoH">In this room</h3><div id="chatWho"></div><p id="chatMsg" class="say" role="status"></p></div></div></dialog>
+ <dialog id="dRep" class="ask" aria-labelledby="repH"><h2 id="repH"></h2><p id="repMsg" role="status"></p><div class="list" id="repWhy"></div><div class="row"><button class="go" data-shut>Close</button></div></dialog>
+ <dialog id="dTouch" class="page full" aria-labelledby="tSay"><div id="tEdit" class="touch"></div><div id="tDock"><p id="tSay" role="status"></p><div class="row"><button class="go" id="tMinus" aria-label="Smaller">-</button><button class="go" id="tPlus" aria-label="Bigger">+</button><button class="go" id="tBack">Put them back</button><button class="go main" data-shut data-first>Done</button></div></div></dialog>
 </main>
 <div id="race" hidden>
+ <p id="fps" hidden></p>
  <canvas id="view"></canvas>
- <div id="stick"><i></i><b id="knob"></b></div>
+ <div id="stick" class="stick" data-a="stick"><i></i><b id="knob"></b></div>
  <button class="tb" data-a="jump">Jump</button>
  <button class="tb" data-a="hook">Swing</button>
  <button class="tb" data-a="boost">Boost</button>
  <button class="tb" data-a="item">Item</button>
  <button class="tb" data-a="sp">Special</button>
- <div id="deck" class="box" role="group" aria-label="Replay" hidden><button class="go main" id="tPlay">Pause</button><input type="range" id="tBar" step="0.05" aria-label="Place in the race"><span id="tAt"></span><button class="go dim" id="tSp" title="Speed">1x</button><button class="go dim" id="tWho">Follow</button><button class="go" id="tOut">Close</button></div>
- <div id="hudb"><button class="go" id="mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button><button class="go" id="pm" hidden>Menu <kbd>P</kbd></button><button class="go" id="quit">Quit</button></div>
+ <button class="tb" data-a="flash">Flash</button>
+ <button class="tb" data-a="emote">Emote</button>
+ <button id="chance" hidden><b>Catch the ghost train</b><span></span></button>
+ <div id="deck" role="group" aria-label="Replay" hidden><button class="go main" id="tPlay">Pause</button><input type="range" id="tBar" step="0.05" aria-label="Place in the race"><span id="tAt"></span><button class="go" id="tSp" title="Speed">1x</button><button class="go" id="tWho">Follow</button><button class="go" id="tOut">Close</button></div>
+ <div id="parkBar" role="group" aria-label="Playground" hidden><b id="pkLed" role="status"></b><button class="go main" id="pkLock">Lock in</button><button class="go" id="pkNext" title="R">Next racer</button><button class="go" id="pkTalk" title="Enter">Chat</button><button class="go" id="pkBack" title="Esc">Back</button><p class="chatvote" hidden></p></div>
+ <div id="hudb"><button class="go" id="mute" aria-label="Mute" aria-pressed="false"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M3 9h4l6-5v16l-6-5H3z" fill="currentColor"/><path class="on" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="off" d="M16 9l6 6M22 9l-6 6"/></svg></button><button class="go" id="quit" hidden>Skip</button><button class="go" id="pm" aria-label="Menu" title="Menu"><svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M5 4h5v16H5zM14 4h5v16h-5z" fill="currentColor"/></svg></button></div>
 </div>
-<dialog id="dPrac" aria-label="Practice menu">
+<dialog id="dPrac" class="page full" aria-label="Practice menu">
  <div class="sides" role="tablist"><kbd>Q</kbd><button role="tab" id="side0">Side A: You</button><button role="tab" id="side1">Side B: Rivals</button><kbd>E</kbd></div>
  <canvas id="tape" width="1400" height="300" aria-hidden="true"></canvas>
  <div id="modes" role="radiogroup" aria-label="What rivals do"></div>
  <div id="opts" role="tabpanel"></div>
  <p id="pNote">Lap records don't count with these settings.</p>
- <div class="row"><button class="go main" id="pGo">Resume</button><button class="go alt" id="pBack"></button><button class="go dim" id="pReset">Normal rules</button></div>
+ <div class="row"><button class="go main" id="pGo">Resume</button><button class="go alt" id="pBack"></button><button class="go" id="pReset">Normal rules</button><button class="go" data-open="dOpts">Settings</button><button class="go" data-quit>Quit</button></div>
 </dialog>
+<dialog id="dWin" class="page full" aria-labelledby="winH"><div class="bar"><h2 id="winH"></h2><div class="row"><button class="go" id="winTalk" hidden>Chat</button><button class="go main" data-shut data-first>Next</button></div></div><div class="in"><canvas id="podium" aria-hidden="true"></canvas><div id="winTv"><canvas id="clip" aria-hidden="true"></canvas><b class="px">Best moment</b></div><div id="awards"></div><p id="winNote"></p></div></dialog>
+<dialog id="dPause" class="page" aria-labelledby="pauseH"><div class="bar"><h2 id="pauseH">Menu</h2><button class="go" data-shut>Back</button></div><div class="in"><canvas class="hero" aria-hidden="true"></canvas><div class="list"><button data-shut data-first>Keep racing</button><button data-open="dOpts">Settings</button><button data-open="dControls">Controls</button><button data-open="dItems">Power-ups</button><button data-quit>Leave the race</button></div><p class="say">Online, the race does not stop while this is open.</p></div></dialog>
+<div id="ping" popover="manual" role="status"><canvas id="pingPic" width="88" height="88" aria-hidden="true"></canvas><div><b id="pingWho"></b><span id="pingWhat"></span></div><button type="button" class="go main" id="pingYes"></button><button type="button" class="go" id="pingNo"></button></div>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);

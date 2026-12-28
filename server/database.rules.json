@@ -1,0 +1,95 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    // Everything a player gets from others lands in their own box, u/{their id}. Only they can read it.
+    // Friends stand in both boxes, and only somebody who was asked can make a friendship
+    "u": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": "auth != null && auth.uid === $uid && !newData.exists()",
+        "pals": {
+          "$o": {
+            ".write": "auth != null && $o !== $uid && (!newData.exists() ? auth.uid === $uid || auth.uid === $o : !data.exists() && (auth.uid === $uid ? root.child('u/' + $uid + '/ask/' + $o).exists() : auth.uid === $o && root.child('u/' + $o + '/ask/' + $uid).exists()))",
+            ".validate": "newData.val() === true"
+          }
+        },
+        // friend requests, one for each player who asks. How they know you: 1 by name, 2 you raced each other
+        "ask": {
+          "$o": {
+            ".write": "auth != null && $o !== $uid && (!newData.exists() ? auth.uid === $uid || auth.uid === $o : auth.uid === $o && !data.exists() && !root.child('u/' + $uid + '/no/' + $o).exists() && !root.child('u/' + $uid + '/pals/' + $o).exists() && root.child('u/' + $uid + '/set/ask').val() !== 1 && newData.parent().parent().parent().parent().child('rate/' + $o).val() === now)",
+            ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 2"
+          }
+        },
+        // which friends are here right now. They say so themselves, about once a minute
+        "on": {
+          "$o": {
+            ".write": "auth != null && (!newData.exists() ? auth.uid === $uid || auth.uid === $o : auth.uid === $o && root.child('u/' + $uid + '/pals/' + $o).exists())",
+            ".validate": "newData.hasChildren(['at', 's'])",
+            "at": { ".validate": "newData.val() === now" },
+            "s": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+            "m": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+            "v": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9" },
+            "c": { ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{5}$/)" },
+            "$x": { ".validate": false }
+          }
+        },
+        // messages and invites: from friends who are both here, one every half a second, and gone once they are read
+        "box": {
+          "$id": {
+            ".write": "auth != null && (!newData.exists() ? auth.uid === $uid : !data.exists() && newData.child('f').val() === auth.uid && root.child('u/' + $uid + '/pals/' + auth.uid).exists() && root.child('u/' + auth.uid + '/on/' + $uid + '/at').val() > now - 200000 && newData.parent().parent().parent().parent().child('rate/' + auth.uid).val() === now && (newData.child('c').exists() ? root.child('u/' + $uid + '/set/inv').val() !== 1 : root.child('u/' + $uid + '/set/msg').val() !== 1))",
+            ".validate": "newData.hasChildren(['f', 'at']) && $id.length < 40 && (newData.hasChild('t') !== newData.hasChild('c'))",
+            "f": { ".validate": "newData.isString()" },
+            "at": { ".validate": "newData.val() === now" },
+            "t": { ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 160" },
+            "c": { ".validate": "newData.isString() && newData.val().matches(/^[A-Z2-9]{5}$/)" },
+            "m": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 2" },
+            "v": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 9" },
+            "$x": { ".validate": false }
+          }
+        },
+        // people you blocked, and what you switched off: 1 is off
+        "no": { "$o": { ".write": "auth != null && auth.uid === $uid && $o !== $uid", ".validate": "newData.val() === true" } },
+        "set": {
+          ".write": "auth != null && auth.uid === $uid",
+          "ask": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "inv": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "msg": { ".validate": "newData.val() === 0 || newData.val() === 1" },
+          "moved": { ".validate": "newData.val() === 1" },
+          "$x": { ".validate": false }
+        }
+      }
+    },
+    // when you last sent something to somebody else
+    "rate": { "$uid": { ".write": "auth != null && auth.uid === $uid && newData.exists()", ".validate": "newData.val() === now && (!data.exists() || now - data.val() > 450)" } },
+    // a new secret word each time you enter a room. Somebody else in it who says they are you does not have it
+    "here": { "$uid": { ".read": "auth != null", ".write": "auth != null && auth.uid === $uid", ".validate": "newData.isString() && newData.val().length <= 40" } },
+    // the waiting line for Quick match, one for each kind of match: open rooms, how many are in them, and since when
+    "line": {
+      "$m": {
+        ".read": "auth != null && $m.matches(/^[012]$/)",
+        "$c": {
+          ".write": "auth != null && (!newData.exists() ? data.child('h').val() === auth.uid || data.child('at').val() < now - 45000 : newData.child('h').val() === auth.uid && (!data.exists() || data.child('h').val() === auth.uid || data.child('at').val() < now - 45000))",
+          ".validate": "$m.matches(/^[012]$/) && $c.matches(/^[A-Z2-9]{5}$/) && newData.hasChildren(['h', 'n', 'at'])",
+          "h": { ".validate": "newData.isString()" },
+          "n": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 4" },
+          "at": { ".validate": "newData.val() === now" },
+          "$x": { ".validate": false }
+        }
+      }
+    },
+    // reports. Nobody can read them here, only the owner of the game in the Firebase console. One for each pair of players
+    "report": {
+      "$who": {
+        "$by": {
+          ".write": "auth != null && auth.uid === $by && $who !== $by && !data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['at', 'why'])",
+          "at": { ".validate": "newData.val() === now" },
+          "why": { ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() <= 3" },
+          "said": { ".validate": "newData.isString() && newData.val().length <= 600" },
+          "$x": { ".validate": false }
+        }
+      }
+    }
+  }
+}

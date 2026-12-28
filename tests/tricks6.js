@@ -3,7 +3,7 @@ const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))};
 p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await require('./track').small(p);
 const r=await p.evaluate(OLD=>{const m=G.ps[0],d=G.ps[1],o={};
- const at=(z,e)=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();prev.tapN=-99;const zero={vx:0,vy:0,h:58,ground:true,grade:0,stun:0,inv:0,item:null,face:1,rope:null,hk:null,slide:false,dive:false,air:1,cd:0,lock:0,coy:0,wallT:0,tk:0,meter:1,onT:false,mo:0,hop:false,turn:0,down:0,crawl:0,side:0,sw:0,trk:0,dash:0,dv:0,ride:0,chg:0,wr:0,hero:0,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,spc:0,out:false};
+ const at=(z,e)=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();const zero={vx:0,vy:0,h:58,ground:true,grade:0,stun:0,inv:0,item:null,face:1,rope:null,hk:null,slide:false,dive:false,air:1,cd:0,lock:0,coy:0,wallT:0,tk:0,meter:1,onT:false,mo:0,hop:false,turn:0,down:0,crawl:0,side:0,sw:0,trk:0,dash:0,dv:0,ride:0,chg:0,wr:0,hero:0,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,spc:0,out:false};
   Object.assign(m,zero,{x:900,y:1560,ch:0},z);m.prog=0;track(m);G.fly=[];G.merch=[];G.pulse=[];G.sm=0;G.zones=[];G.atk=[];G.fires=[];G.fx=[];G.time=1;Object.assign(inp,{jump:0,cast:0,use:0,dash:0,sp:0});Object.assign(d,zero,{x:6000,y:1260,ch:1},e);d.dummy=true;d.prog=e?.prog??m.prog+3000};
  const run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);G.time=1;m.trk=0;tick(1/60)}};
  const go=()=>{kb.ArrowRight=1},hurt=q=>q.stun>0||q.inv>0,near={x:760,y:1560};
@@ -16,7 +16,7 @@ const r=await p.evaluate(OLD=>{const m=G.ps[0],d=G.ps[1],o={};
  at({ch:9,x:600,vx:560});tap.sp=1;run(50,go);o.fires=G.fires.length;const fx=G.fires[8]?.x;
  {at({ch:0,x:600,vx:0},{ch:9});G.fires=[{x:660,y:1560,t:0,by:d.id,w:0}];let h=0;run(30,()=>{go();if(m.stun>0)h=1});at({ch:9,x:600},{});G.fires=[{x:660,y:1560,t:0,by:m.id,w:0}];let own=0;run(30,()=>{go();if(m.stun>0)own=1});at({ch:0,x:600,vx:560});G.fires=[{x:760,y:1560,t:0,by:d.id,w:0}];let j=0;run(40,i=>{go();if(i===3)tap.jump=1;if(m.stun>0)j=1});o.fire=[h,own,j]}
  o.bolt=[...both(foe,10,{},60),foe(10,1,{vx:900},60,()=>{kb.ArrowDown=1})];
- o.flip=both(foe,11,{x:300},62,go,{x:200,y:1560});
+ o.flip=both(foe,11,{x:620},50,go,{x:540,y:1560});
  o.quake=[...both(foe,12,{},30,null,{x:600,y:1560}),foe(12,1,{ground:false,y:1200},30,null,{x:600,y:1560})];
  o.hype=both(sp,13,{vx:900},null,120,()=>{go();kb.KeyV=1});
  o.under=both(sp,14,{},{x:900,y:1560},50,go);

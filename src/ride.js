@@ -11,10 +11,10 @@ const STATION={name:'Closed Station',sky:0,night:1,song:4,beat:1,climb:1e9,place
  signs:[['No trains tonight',1500,1130],['Tickets',3470,1210],['Track closed',7100,1240]],arrows:[]};
 const LESSON=['Run and jump','Slide','Swing','Max speed','Throw','Dodge','Special move','Stay in the frame'],
  // what to press, for whatever you are playing on
- KEYCAP={kb:{run:['D'],jump:['Space'],jump2:['Space','Space'],slide:['S'],hook:['X'],boost:['V'],item:['C'],sp:['Z'],dash:['D','D']},
-  pad:{run:['Stick'],jump:['A'],jump2:['A','A'],slide:['Stick down'],hook:['X'],boost:['Trigger'],item:['B'],sp:['Y'],dash:['Flick','Flick']},
-  touch:{run:['Drag'],jump:['Jump'],jump2:['Jump','Jump'],slide:['Pull down'],hook:['Swing'],boost:['Boost'],item:['Item'],sp:['Special'],dash:['Flick','Flick']}},
- HOLDS2={hook:1,boost:1,slide:1,run:1},PADS_={jump:'jump',jump2:'jump',hook:'hook',boost:'boost',item:'item',sp:'sp'};
+ KEYCAP={kb:{run:['D'],jump:['Space'],jump2:['Space','Space'],slide:['S'],hook:['X'],boost:['V'],item:['C'],sp:['Z'],dash:['F']},
+  pad:{run:['Stick'],jump:['A'],jump2:['A','A'],slide:['Stick down'],hook:['X'],boost:['Trigger'],item:['B'],sp:['Y'],dash:['LB']},
+  touch:{run:['Drag'],jump:['Jump'],jump2:['Jump','Jump'],slide:['Pull down'],hook:['Swing'],boost:['Boost'],item:['Item'],sp:['Special'],dash:['Flash']}},
+ HOLDS2={hook:1,boost:1,slide:1,run:1},PADS_={jump:'jump',jump2:'jump',hook:'hook',boost:'boost',item:'item',sp:'sp',dash:'flash'};
 const VOLLEY=[['cero','Slide','slide'],['kame','Jump','jump'],['stop','Flash step','dash']];
 // what the walls say from the start. The rest is sprayed ahead of you as you go
 const WALLS=[[1080,1000,'Run','run'],[1900,1060,'Jump','jump'],[2950,1000,'Jump twice','jump2'],[4350,1040,'Slide','slide'],[6700,1000,'Swing','hook','Jump first. Let go on the way up'],[TUN+500,1040,'Boost','boost','Blue strips fill it up']];
@@ -22,8 +22,8 @@ let RIDE=null,DEV='kb';
 addEventListener('keydown',()=>DEV='kb');
 const spray=(x,y,s,key,sub)=>{RIDE.walls.push({x,y,s,key,sub,k:0,n:RIDE.walls.length});if(RIDE.walls.length>16)RIDE.walls.shift()};
 function firstRide(then){lset('lt-ride',lget('lt-ride','')||'1');wake();closeNet();rules(0);PR={...PR0,mode:0};roster=[self('h')];useMap(STATION);TILES.clear();build();
- RIDE={i:0,t:0,slow:1,falls:0,then,walls:[],fade:1,calmT:0};for(const w of WALLS)spray(...w);launch();G.time=1;{const a=TRACKS[STATION.song].a;if(a)a.currentTime=0}G.ps[0].spc=9;$('quit').textContent='Skip';$('pm').hidden=true}
-function endRide(){const{then,done}=RIDE;RIDE=null;$('quit').textContent='Quit';for(const b of document.querySelectorAll('.tb'))b.classList.remove('hint');MAPI=-1;closeNet();G=null;const t=done?'Spray paint trail unlocked. It is on, and you can change it under Trail.':'';if(then===undefined){show('home');say(t)}else{rules(then);roster=then===2?[]:[self('h')];roomView();say(t)}}
+ RIDE={i:0,t:0,slow:1,falls:0,then,walls:[],fade:1,calmT:0};for(const w of WALLS)spray(...w);launch();G.time=1;{const a=TRACKS[STATION.song].a;if(a)a.currentTime=0}G.ps[0].spc=9;$('quit').hidden=false;$('pm').hidden=true}
+function endRide(){const{then,done}=RIDE;RIDE=null;$('quit').hidden=true;for(const b of document.querySelectorAll('.tb'))b.classList.remove('hint');MAPI=-1;closeNet();G=null;const t=done?'Spray paint trail unlocked. It is on, and you can change it under Trail.':'';if(then===undefined){show('home');say(t)}else{rules(then);roster=then===2?[]:[self('h')];roomView();say(t)}}
 // the lights blink out and you are somewhere else
 const hop=(x,keep)=>{if(!RIDE.to)RIDE.to={x,keep}};
 function moved(d){const m=G.ps[0],q=G.ps[1];for(const w of RIDE.walls)if(w.x>TUN+1500&&Math.abs(w.x-m.x)<3000)w.x+=d;if(BOX[0])BOX[0][0]+=d;for(const p of G.ps){p.x+=d;p.ox+=d;p.rope=p.hk=null;p.tr=null}G.cx+=d;G.ox+=d;G.ld=G.cam=null;if(q)track(q);m.prog=m.x-900;if(q)q.prog=q.x-900}
@@ -78,8 +78,6 @@ function sprayed(t,dt,vis){const m=G.ps[0];for(const w of RIDE.walls){if(!vis(w.
   if(w.k<.9)continue;const a=sat((w.k-.9)*10),caps=w.key?KEYCAP[DEV][w.key]:[];if(caps.length){g.font='400 66px '+TAG;const hold=HOLDS2[w.key]&&DEV!=='touch'||w.key==='hook'||w.key==='boost',ws=caps.map(k=>Math.max(104,g.measureText(k).width+56)),tw=ws.reduce((p,q)=>p+q+18,-18);let x=w.x-tw/2;
    caps.forEach((k,i)=>{const beat=(t*(caps.length>1?1.5:.9))%1,d=calm?0:hold?(beat<.7?12:0):Math.abs(beat-.2-i*.24)<.09?14:0,y=w.y+118;g.globalAlpha=a;rect(g,x,y+16,ws[i],92,'#8b90a6',18,7);rect(g,x,y+d,ws[i],88,'#fff',18,7);txt(k,x+ws[i]/2,y+d+66,66,INK,'center',TAG);x+=ws[i]+18});
    const sub=[hold&&w.key!=='run'?'Hold':'',w.key==='run'?{kb:'or the arrow keys',touch:'Left side of the screen',pad:''}[DEV]:'',w.sub||''].filter(Boolean).join('. ');if(sub){g.font='600 40px '+BODY;const z=g.measureText(sub).width+44;g.fillStyle='#15101ad0';g.beginPath();g.roundRect(w.x-z/2,w.y+244,z,58,14);g.fill();txt(sub,w.x,w.y+287,40,'#fff','center')}g.globalAlpha=1}}}
-// how far along you are, in place of the lap clock
-function rideHud(){card(14,14,268,68);txt(LESSON[RIDE.i],30,44,25,'#9bf25a','left',TAG);for(let i=0;i<8;i++)ink(g,ball(38+i*31,65,8),i<RIDE.i||RIDE.done?SLIME:i===RIDE.i?'#ffd42e':'#1d2430',3)}
 function blink(){if(RIDE.fade>0){g.globalAlpha=ease(RIDE.fade);g.fillStyle=INK;g.fillRect(0,0,VW,VH);g.globalAlpha=1}}
 // ---------- New here? ----------
 {const d=$('dRide');let then,asked;window.newHere=ko=>{if(asked||lget('lt-ride',''))return;asked=1;then=ko;d.showModal();$('rideYes').focus()};$('rideYes').onclick=()=>{d.close();firstRide(then)};$('rideNo').onclick=()=>{lset('lt-ride','1');d.close()};$('teach').onclick=()=>firstRide()}

@@ -1,9 +1,9 @@
 // The flying hook and the eight special moves, each against doing the same thing without it. node tricks4.js
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await require('./track').small(p);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await require('./track').old(p);await require('./track').small(p);
 const r=await p.evaluate(OLD=>{const m=G.ps[0],d=G.ps[1],o={};
- const at=(z,e)=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();prev.tapN=-99;const zero={vx:0,vy:0,h:58,ground:true,grade:0,stun:0,inv:0,item:null,face:1,rope:null,hk:null,slide:false,dive:false,air:1,cd:0,lock:0,coy:0,wallT:0,tk:0,meter:1,onT:false,mo:0,hop:false,turn:0,down:0,crawl:0,side:0,sw:0,trk:0,dash:0,dv:0,ride:0,chg:0,wr:0,hero:0,mosh:0,ghost:0,cloud:0,mute:0,spc:0,out:false};
+ const at=(z,e)=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();const zero={vx:0,vy:0,h:58,ground:true,grade:0,stun:0,inv:0,item:null,face:1,rope:null,hk:null,slide:false,dive:false,air:1,cd:0,lock:0,coy:0,wallT:0,tk:0,meter:1,onT:false,mo:0,hop:false,turn:0,down:0,crawl:0,side:0,sw:0,trk:0,dash:0,dv:0,ride:0,chg:0,wr:0,hero:0,mosh:0,ghost:0,cloud:0,mute:0,spc:0,out:false};
   Object.assign(m,zero,{x:900,y:1560,ch:0},z);m.prog=0;track(m);G.fly=[];G.merch=[];G.pulse=[];G.sm=0;G.zones=[];G.fx=[];G.time=1;Object.assign(inp,{jump:0,cast:0,use:0,dash:0,sp:0});Object.assign(d,zero,{x:6000,y:1260,ch:1},e);d.prog=e?.prog??m.prog+3000};
  const run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);G.time=1;m.trk=0;tick(1/60)}};
  const hook=(z,n=60)=>{at(z);let far=0,rope=0,back=0,gone=0;kb.KeyX=1;run(n,i=>{if(m.hk){far=Math.max(far,m.hk.d);if(m.hk.back)back||=i}else if(i>2&&!rope&&!m.rope)gone||=i;if(m.rope)rope||=i});return{far:Math.round(far),rope,back,gone}};
@@ -16,7 +16,7 @@ const r=await p.evaluate(OLD=>{const m=G.ps[0],d=G.ps[1],o={};
  const top=s=>Math.round(1560-Math.min(...s.map(q=>q[1])));o.leap=[top(sp(1,{x:700},{x:780,y:1560},60,go)),d.stun>0||d.inv>0];
  {const s=sp(2,{x:700,vx:560},null,2,go);o.portal=[Math.round(s[1][0]-700),Math.round(m.vx)];}
  // portals from everywhere on the real map, both ways: never into a wall, never out of the map
- useMap(CITY);let bad=[],n=0,moved=0;for(let x=240;x<MW-340;x+=90)for(let y=400;y<3420;y+=130)for(const f of[1,-1]){if(hitS(x-14,y-59,x+14,y-1))continue;at({x,y,ch:2,face:f,ground:false});special(m);n++;moved+=Math.abs(m.x-x);if(hitS(m.x-14,m.y-59,m.x+14,m.y-1)||m.x<200||m.x>MW-300)bad.push([x,y,f,m.x|0])}o.portals=[n,bad.length,Math.round(moved/n),bad.slice(0,3)];useMap(OLD);
+ useMap(MAPS[3]);let bad=[],n=0,moved=0;for(let x=240;x<MW-340;x+=90)for(let y=400;y<3420;y+=130)for(const f of[1,-1]){if(hitS(x-14,y-59,x+14,y-1))continue;at({x,y,ch:2,face:f,ground:false});special(m);n++;moved+=Math.abs(m.x-x);if(hitS(m.x-14,m.y-59,m.x+14,m.y-1)||m.x<200||m.x>MW-300)bad.push([x,y,f,m.x|0])}o.portals=[n,bad.length,Math.round(moved/n),bad.slice(0,3)];useMap(OLD);
  const thrown=g=>{at({ch:3,x:900,vx:300},{x:700,y:1560,prog:-500});if(g){tap.sp=1;run(3)}d.item='diss';d.prog=m.prog-200;const q=(()=>{useItem(d);return G.fly.length})();run(80);return[q,m.inv>0||m.stun>0]};o.ghost=[thrown(0),thrown(1)];
  at({x:900,vx:560,item:'mic',meter:1},{x:1200,y:1560,ch:4});applyEv({k:'sp',by:d.id,x:d.x,y:d.y});run(32);kb.ArrowRight=kb.KeyV=1;tap.item=1;run(10);o.mute=[m.mute>0,m.boosting,m.item,m.meter];run(170);o.mute.push(m.mute>0,m.boosting);
  const air=s=>{let i=s.findIndex((q,k)=>k>8&&q[1]>=1559.9);return i<0?s.length:i};
