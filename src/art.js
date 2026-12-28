@@ -340,7 +340,7 @@ function menu(){backdrop();
  SPECIAL.forEach(([n,,s],i)=>row('specs',c=>specialIcon(c,i,64,64,2.1,.4),CH[i].n+', '+n+': '+s))}
 const INFO={mic:'Throw a mic on a cable at the closest racer and yank them toward you. They can slide under it.',bass:'Slam the ground and knock back everyone close to you.',diss:'A flying CD chases the closest racer and stops them cold. They can slide under it.',merch:'Leave three boxes behind you. Anyone who runs into one trips, even you, so jump over them.',swap:'Sink into the shadows and swap places with the next racer ahead. They can slide to dodge it.'};
 $('name').value=lget('lt-name','');$('name').onchange=()=>lset('lt-name',cleanName($('name').value));
-for(const[k,ko]of[['versus',1],['solo',0],['party',2]])$(k).onclick=()=>{wake();closeNet();rules(ko);roster=ko===2?[]:[self('h')];roomView();say();newHere(ko)};$('host').onclick=()=>{wake();hostRoom()};$('join').onclick=()=>{wake();joinRoom()};
+for(const[k,ko]of[['versus',1],['solo',0],['party',2]])$(k).onclick=()=>{wake();closeNet();rules(ko);roster=ko===2?[]:[self('h')];roomView();say();newHere(ko)};$('host').onclick=()=>{wake();hostRoom()};$('match').onclick=()=>{wake();lget('lt-match','')?joinRoom(true):$('dMatch').showModal()};$('matchYes').onclick=()=>{lset('lt-match','1');$('dMatch').close();joinRoom(true)};$('join').onclick=()=>{wake();joinRoom()};
 $('leave').onclick=()=>goHome();$('quit').onclick=()=>goHome();$('lock').onclick=()=>{wake();lockIn(!roster.find(r=>r.id===me)?.ok)};
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>$(b.dataset.open).showModal();
 for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.dataset.shut!==undefined)d.close()};

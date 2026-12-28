@@ -21,7 +21,7 @@ function runMoves(dt){for(const p of G.ps)p.cast=0;if(G.stop&&(G.stop.t+=dt)>1.2
    // the aim follows its target while it charges, then holds still so there is a moment to get away
    if(w.q&&was<m.c){const X=w.q.x-by.x,T=(m.c-was)*SPD,d=(w.q.vx-by.vx)*T;if(Math.abs(X)>40)w.f=X<0?-1:1;w.x=by.x+w.f*26;if(was<=m.c-m.k)w.ang=angTo(w,w.q,d+(m.v?lead(w,w.q,m.v,X+d):(w.q.vx-by.vx)*Math.abs(X)/9000))}by.castA=w.ang}
   if(w.t<m.c)continue;
-  if(was<m.c){w.ang=w.a0??w.ang;sfx('r_'+w.a,by);if(Math.abs(w.x-G.cx)<VW/2)G.shake=Math.max(G.shake,m.big?.8:.35);
+  if(was<m.c){w.ang=w.a0===undefined?w.ang:(w.q?w.ang:0)+w.a0;sfx('r_'+w.a,by);if(Math.abs(w.x-G.cx)<VW/2)G.shake=Math.max(G.shake,m.big?.8:.35);
    // fired backwards, the kick throws you forward
    if(by.local&&by.vx*w.f<0){by.vx=num(by.vx-w.f*(m.big?420:240),-HARD,HARD);trick(by,'Recoil boost')}}
   if(m.h&&w.q&&!w.q.out&&(w.q.x-w.x)*w.f>0)w.ang=toward(w.ang,angTo(w,w.q,lead(w,w.q,m.v)),m.h*dt);
@@ -34,7 +34,7 @@ function runMoves(dt){for(const p of G.ps)p.cast=0;if(G.stop&&(G.stop.t+=dt)>1.2
   for(const q of G.ps){if(q===by||q.out||w.hit.has(q.id))continue;const X=q.x-w.x,Y=q.y-(q.slide?15:34)-w.y,al=X*dx+Y*dy,off=Math.abs(Y*dx-X*dy);
    if(m.v?Math.hypot(X,Y)>m.r+26:al<10||al>w.len+20||off>m.r+(q.slide?12:26))continue;w.hit.add(q.id);
    const miss=safe(q)||q.inv>0||(!m.big&&(q.slide||q.dive));pop(miss?'Dodged!':m.hit?m.hit:m.big?'Obliterated!':'Blasted!',q.x,q.y-90,miss?'#3fd07c':'#ffd42e',62);style(miss?q:by,miss?40:50);if(miss){perfect(q);continue}
-   burst(q.x,q.y-40,18,m.col,480);if(q.id===me)G.shake=1;if(q.local&&w.p)q.meter=0;if(q.local)knock(q,q.vx*w.f>0?q.vx*.3:w.f*520,-400,m.s,0,w.a,by);if(m.v&&!m.thru){w.end=1;break}}}
+   burst(q.x,q.y-40,18,m.col,480);if(q.id===me)G.shake=1;if(w.p&&q.local)q.meter=0;if((w.p||w.a==='stars')&&by.local){by.hype=Math.max(by.hype,1.5)}if(q.local)knock(q,q.vx*w.f>0?q.vx*.3:w.f*520,-400,m.s,0,w.a,by);if(m.v&&!m.thru&&!w.p){w.end=1;break}}}
  clashes();G.atk=G.atk.filter(w=>!w.end&&w.t<w.m.c+w.m.d)}
 // burning floor behind a Fire Trail
 function runFire(dt){for(const p of G.ps)if(p.fire>0&&!p.out&&(p.fd=(p.fd||0)-dt)<=0){p.fd=.055;const x=p.x-p.face*26,y=floorAt(x,p.y-8);if(y-p.y<220)G.fires.push({x,y,t:0,by:p.id,d:p.face,w:Math.random()*9})}

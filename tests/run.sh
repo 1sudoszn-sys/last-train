@@ -8,6 +8,7 @@ batch "tricks6:tricks6.js" "lap:lap.js" "menu:menu.js" "new:new.js" "yard:yard.j
 # each online check runs four copies of the game, so they get room
 batch "online-match:online.js match $((port+1))" "online-cast:online.js cast $((port+2))"
 batch "online-items:online.js items $port" "sound:sound.js"
+batch "strangers:strangers.js $((port+3))"
 batch "music:music.js" "store:store.js" "counters:counters.js"
 batch "smooth:smooth.js"
 batch "ride:ride.js"

@@ -21,7 +21,7 @@ const r=await p.evaluate(OLD=>{const m=G.ps[0],d=G.ps[1],o={};
  o.hype=both(sp,13,{vx:900},null,120,()=>{go();kb.KeyV=1});
  o.under=both(sp,14,{},{x:900,y:1560},50,go);
  o.stars=both(sp,15,{vx:0},{x:900,y:1560},40);
- o.snake=[...both(foe,16,{meter:1,x:760},60,null,{x:600,y:1560}),foe(16,1,{meter:1,x:760},30,i=>{if(i===5)tap.jump=1},{x:600,y:1560})];
+ o.snake=[...both(foe,16,{meter:1,x:760},60,null,{x:600,y:1560}),foe(16,1,{meter:1,x:760},60,i=>{if(i===20)tap.jump=1},{x:600,y:1560})];
  {const f=both(sp,17,{vx:300},{x:1050,y:1560},50,i=>{});o.pounce=f}
  o.slow=both(foe,18,{x:300},55,go,{x:200,y:1560});
  {const h=on=>{at({ch:19,x:600});if(on){tap.sp=1;run(3)}applyEv({k:'bass',by:d.id,x:640,y:1530});const a=m.stun>0;run(70);applyEv({k:'bass',by:d.id,x:m.x+40,y:1530});return[a,m.stun>0]};o.halo=[h(0),h(1)]}
@@ -32,7 +32,7 @@ const r=await p.evaluate(OLD=>{const m=G.ps[0],d=G.ps[1],o={};
  const inS=on=>{at({x:600,vx:560},{x:5000});if(on)specialEv({k:'sp',by:d.id,x:760,y:1560,f:1,c:22},Object.assign(d,{ch:22}));run(20,go);return Math.round(m.vx)};o.smokeV=[inS(0),inS(1)];render(1/60);for(let i=0;i<20;i++)render(1/60);o.fog=G.fog;
  // the lot, at once, in front of every racer: nothing throws while drawing
  for(let c=0;c<NCH;c++){at({ch:c,x:700},{x:900,y:1560,ch:(c+7)%NCH});for(const t of TIMERS)m[t]=.5;for(let i=0;i<20;i++){run(2);render(1/60)}}
- o.spec=[SPECIAL.length,NCH,SPECIAL.filter(s=>s[1]>9&&s[1]<16&&s[2]).length,new Set(SPECIAL.map(s=>s[0])).size,SIGNS.length];
+ o.spec=[SPECIAL.length,NCH,SPECIAL.filter(s=>s[1]>7&&s[1]<16&&s[2]).length,new Set(SPECIAL.map(s=>s[0])).size,SIGNS.length];
 return o},require('./track').OLD).catch(e=>{console.log('CRASH',e.message);process.exit(2)});
 const T=(n,f,x)=>{let v=false;try{v=f()}catch(e){x=e.message}ok(n,v,x)};
 T('Zero to Max reaches max speed at once',()=>r.zero[0].top<300&&r.zero[1].top>=1199,r.zero);T('Fire Trail leaves flames',()=>r.fires>6,r.fires);T('Flames trip others, not the owner, and can be jumped',()=>r.fire[0]&&!r.fire[1]&&!r.fire[2],r.fire);

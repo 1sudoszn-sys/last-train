@@ -12,7 +12,7 @@ Race cartoon underground rappers through a slimy subway, a train yard at night a
 
 - Stay in the frame. It follows whoever is ahead, up or down, and closes in as the round goes on. Fall behind it and you're out, last one left takes the round, and three rounds win the match
 - Three maps: Last Stop, a subway with trains to dodge. Jungle Line, the biggest, where you swing from vine to vine, ride crocs and fall down a waterfall. Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
-- Play 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
+- Play strangers with Find a match, 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
 - House rules: 808s only, always max speed, or no power-ups
 - Earn style points for tricks and hits, and unlock paint trails that show at max speed
 - Get hit and you go flying like a ragdoll, then get up with extra boost
@@ -30,7 +30,8 @@ Race cartoon underground rappers through a slimy subway, a train yard at night a
 |---|---|
 | ![Racing](media/screenshot-1-race.jpg) | ![Picking a racer](media/screenshot-2-pick.jpg) |
 | ![A special move](media/screenshot-3-special.jpg) | ![A beam attack](media/screenshot-4-beam.jpg) |
-| ![Swinging over the river on the Jungle Line](media/screenshot-8-jungle.jpg) | |
+| ![Swinging over the river on the Jungle Line](media/screenshot-8-jungle.jpg) | ![A warning that shows how to dodge a beam](media/screenshot-9-warning.jpg) |
+| ![The replay card after a hit, with a tip](media/screenshot-10-replay.jpg) | ![First Ride, the tutorial, with the moves sprayed on the walls](media/screenshot-11-first-ride.jpg) |
 | ![The Night Yard, with grates dropping behind the leader](media/screenshot-6-yard.jpg) | ![Four friends on one screen](media/screenshot-7-friends.jpg) |
 
 ## Controls

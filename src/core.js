@@ -113,12 +113,12 @@ function drop(p,kick){if(!p.rope)return;loose(p,p.rope.x,p.rope.y);p.rope=null;i
 const SPECIAL=[['Mosh Pit',14,'Spin with spikes out. Anyone you touch goes flying.'],['Jump Out',10,'One huge leap. It trips everyone close to you, unless they slide.'],['Portal Dash',11,'Step through a portal and come out far ahead.'],['Runway Ghost',14,'Turn invisible. Nothing can target or hit you.'],
  ['Mute',15,'A ring that takes away boost and power-ups for a moment. They can flash step through it.'],['Cloud Nine',12,'Ride a cloud. A long, fast glide.'],['Cook Up',15,'Make a power-up out of nothing.'],['Static',13,'Leave a noisy field that slows everyone else.'],
  ['Zero to Max',11,'Hit max speed instantly, even from a standstill.'],['Fire Trail',13,'Leave flames behind you. Anyone who runs through them trips.'],['Lightning',13,'A bolt strikes the next racer ahead. They can slide to dodge it.'],['Third Eye',14,'A ring that hypnotizes. Left becomes right. They can flash step through it.'],
- ['Quake',12,'Slam the floor. Everyone standing on it near you gets thrown up. Jumping saves them.'],['Hype Mode',14,'Boost that never runs out for a few seconds.'],['Undercover Slide',12,'A long slide past max speed, under everything, that trips people.'],['Shooting Stars',12,'Throw three stars that spread out ahead of you.'],
- ['Snake Bite',13,'A snake races along the floor. It trips the first racer it reaches and drains their boost.'],['Pounce',12,'Leap at the next racer ahead and knock them over. Your shadow shows where, so they can slide out from under it.'],['Slow Motion',14,'A ring that puts everyone else in slow motion. They can flash step through it.'],['Halo',13,'A halo that takes the next hit for you.'],
+ ['Quake',12,'Slam the floor. Everyone standing on it near you gets thrown up. Jumping saves them.'],['Hype Mode',14,'Boost that never runs out for a few seconds.'],['Undercover Slide',12,'A long slide past max speed, under everything, that trips people.'],['Shooting Stars',8,'Throw three stars at the closest racer. You boost for free while they fly. They can slide under them.'],
+ ['Snake Bite',8,'A snake races along the floor and trips everyone in its way. You boost for free while it hunts. They can jump over it.'],['Pounce',12,'Leap at the next racer ahead and knock them over. Your shadow shows where, so they can slide out from under it.'],['Slow Motion',14,'A ring that puts everyone else in slow motion. They can flash step through it.'],['Halo',13,'A halo that takes the next hit for you.'],
  ['Go-Kart',14,'Drive a kart faster than max speed and bump people out of the way. It can not climb ropes, and merch boxes spin it out.'],['Wild Card',12,'Does the special move of someone else, picked at random.'],['Smoke Screen',13,'Drop a cloud of smoke. Nobody inside can see a thing.']];
 // moves that last a while, counted down on every screen
 const TIMERS=['mosh','ghost','cloud','mute','star','wearT','fire','flip','hype','under','pnc','halo','kart','gh','clog'],
- STARM={v:1900,r:22,c:.12,d:1,s:.3,col:'#ffd42e',core:'#fff',look:'star',hit:'Star struck!'},SNAKE={v:1550,r:22,c:.12,d:1.5,s:.35,big:1,col:'#f3e08a',core:'#fff',look:'snake',hit:'Bitten!'};
+ STARM={v:1900,r:22,c:.3,k:.1,d:1.5,s:.5,col:'#ffd42e',core:'#fff',look:'star',hit:'Star struck!'},SNAKE={v:2000,r:22,c:.3,d:1.9,s:.5,big:1,col:'#f3e08a',core:'#fff',look:'snake',hit:'Bitten!'};
 // a pounce goes over anyone who slides
 const beneath=(p,q)=>p.pnc>0&&!(p.mosh>0||p.star>0||p.kart>0)&&(q.slide||q.dive);
 // while true, nothing can hit this racer
@@ -129,6 +129,7 @@ function special(p){let c=p.ch;p.spc=SPECIAL[c][1];if(c===21){c=Math.random()*(N
  if(c===2){let x=p.x;for(let d=40;d<=660;d+=20){const q=p.x+p.face*d;if(q<220||q>MW-320)break;if(!hitS(q-14,p.y-59,q+14,p.y-1))x=q}p.rope=p.hk=null;p.x=p.nx=x;p.ground=p.ground&&floorAt(x,p.y-15)<=p.y+2;p.vx=p.face*Math.max(700,Math.abs(p.vx));e.x2=x}
  if(c===8){p.mo=1;p.vx=p.face*Math.max(MAXV,Math.abs(p.vx))}
  if(c===10)e.to=(ahead()||alive().filter(q=>q!==p&&!(q.ghost>0)).sort((a,b)=>b.prog-a.prog)[0])?.id;
+ if(c===15||c===16){const q=lockOn(p,c===15?'hado':'');if(q&&Math.abs(q.x-p.x)<1800&&(c===15||Math.abs(q.y-p.y)<160)){e.to=q.id;if(Math.abs(q.x-p.x)>20)e.f=Math.sign(q.x-p.x)}}
  if(c===17){const q=ahead(),near=q&&Math.abs(q.x-p.x)<1300&&Math.abs(q.y-p.y)<700,T=.55;p.rope=p.hk=null;if(near){p.vx=num((q.x+q.vx*T-p.x)/T,-HARD,HARD);p.vy=num((q.y-p.y)/T-GRAV/2*T,-1300,300);p.face=Math.sign(p.vx)||p.face}else{p.vx=p.face*Math.max(1300,Math.abs(p.vx));p.vy=-620}p.ground=p.onT=p.slide=p.hop=false;p.h=58;p.air=1}
  if(c===6){p.meter=1;p.item=HR===3?null:HR===1?'bass':any(['mic','diss','bass','merch','swap'].filter(k=>k!==p.item&&(k!=='swap'&&k!=='mic'&&k!=='diss'||alive().some(q=>q.prog>p.prog))))}
  fire(e)}
@@ -151,8 +152,9 @@ function specialEv(e,by){if(e.off){by.halo=0;if(by.A?.z.halo)by.A.z.halo=[0,0];s
  if(c===12){pulse('quake',by,x,y)}
  if(c===13){by.hype=4;wave(200,SLIME)}
  if(c===14){by.under=1.3}
- if(c===15){for(const a0 of by.ground?[-.44,-.22,0]:[-.26,0,.26])G.atk.push({a:'stars',m:STARM,by,q:null,f,t:0,x,y:y-42,ang:0,a0,len:0,hit:new Set})}
+ if(c===15){for(const a0 of by.ground?[-.44,-.22,0]:[-.26,0,.26])G.atk.push({a:'stars',m:STARM,by,q:G.ps.find(q=>q.id===e.to&&q!==by)||null,f,t:0,x,y:y-42,ang:0,a0,len:0,hit:new Set})}
  if(c===16){G.atk.push({a:'snake',m:SNAKE,by,q:null,f,t:0,x,y:y-18,ang:0,a0:0,len:0,hit:new Set,p:[]})}
+ if(c===15||c===16)by.hype=1.5;
  if(c===17){by.pnc=1;puff2(x,y,10)}
  if(c===18){pulse('slow',by,x,y)}
  if(c===19){by.halo=9}
@@ -335,15 +337,21 @@ function tick(dt){if(!G||G.over)return;for(const p of G.ps){p.ox=p.x;p.oy=p.y}G.
  if((G.net+=dt)>.04){G.net=0;netState()}
  if(role==='host'||solo()&&KO)referee(dt)}
 function referee(dt){
- if(G.phase==='won'){if((G.wait-=dt)<0){const w=G.ps.find(p=>p.score>=3);if(w){const s=w.name+' won the match '+G.ps.map(p=>p.score).sort((a,b)=>b-a).join(' to ');send({m:'end',s});finish(s)}else{send({m:'round',n:G.n+1});resetRound(G.n+1)}}return}
+ if(G.phase==='won'){if((G.wait-=dt)<0){const w=G.ps.find(p=>p.score>=3);if(w){send({m:'end'});finish(outcome())}else{send({m:'round',n:G.n+1});resetRound(G.n+1)}}return}
  const z=zoneAt(G.time),a=alive();
  if(a.length>1){let worst=null,wd=0;for(const p of a){const[x,y]=far(p,z),d=Math.max(x,y);p.off=y>1?p.off+dt:0;if((x>1||p.off>1.5)&&d>wd){wd=d;worst=p}} // left behind is out at once, too high or too low has a moment to get back
  if(worst)fire({k:'out',id:worst.id})}
  const l=alive();if(l.length<2){const w=l[0];if(w)w.score++;const sc=G.ps.map(p=>[p.id,p.score]);send({m:'rend',w:w?.id,sc});roundWon(w)}}
 function roundWon(w){G.phase='won';G.wait=3;if(w)style(w,w.score>=3?300:150);bank();if(w)for(let i=0;i<5;i++)burst(w.x,w.y-80,10,LINE[i],560);if(w){banner(w.id===me?'You win the round!':w.name+' wins the round',3);sfx(w.id===me||w.inp?'win':'lose')}}
+const outcome=()=>(G.ps.find(p=>p.score>=3)?.name||'Somebody')+' won the match '+G.ps.map(p=>p.score).sort((a,b)=>b-a).join(' to ');
 function finish(s){sfx(!G.ps.some(p=>p.score>=3)?'leave':KO===2&&solo()||mine()?.score>=3?'champ':'beaten');bank();s+=earned();G.over=true;G=null;roomView();say(s)}
 // ---------- network: the host relays; each player moves their own racer ----------
-let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v12-';
+let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v13-';
+// Strangers: eight rooms whose codes every copy of the game knows. Look in all of them at once, and if nobody is waiting, open one.
+// ponytail: 8 rooms hold 32 players at a time; past that, keep a list on a small server
+const OPEN=[...'23456789'].map(n=>'OPEN'+n);let pub=false;
+// what a stranger typed as their name never reaches your screen
+const nameOf=(id,n)=>!pub?cleanName(n):id===me?cleanName($('name').value):'Rider '+(10+[...String(id)].reduce((a,c)=>(a*31+c.charCodeAt(0))%90,7));
 function send(o,skip){if(role==='host'){for(const[id,c]of conns)if(id!==skip&&c.open)c.send(o)}else if(role==='client'&&up?.open)up.send(o)}
 const pack=p=>({id:p.id,x:p.x,y:p.y,vx:p.frz>0?0:p.vx,vy:p.frz>0?0:p.vy,f:p.face,g:p.ground,t:p.onT,l:p.slide,d:p.dive,s:p.stun,i:p.inv,b:p.boosting,r:p.rope&&[p.rope.x,p.rope.y],p:p.prog,h:p.dash>0,w:p.wr>0,q:p.chg,o:p.ride>0,j:p.hk&&!p.hk.back?(p.hk.at?[p.hk.at.x,p.hk.at.y]:1):0});
 // k is the sender's clock. An update that took longer than usual is moved ahead by that much, so uneven internet does not show.
@@ -352,19 +360,19 @@ function unpack(p,s,k){const l=G.time-num(k,-9,1e5);p.lag=Math.abs(l-p.lag)<.3?p
 function netState(){if(role==='solo')return;const m=G.ps.find(p=>p.id===me);if(role==='client'){if(m)send({m:'s',n:G.n,k:G.time,a:[pack(m)]})}else send({m:'s',n:G.n,k:G.time,a:G.ps.map(pack)})}
 let libP=null;
 function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(Error("Couldn't load the online part. Check your internet connection."))};document.head.append(s)})}
-function closeNet(){const p=peer;peer=null;up=null;conns.clear();role='solo';me='h';roster=[];ready=false;left=0;if(p)p.destroy();RULE=num(+lget('lt-rule',0),0,RULES.length-1)|0;pickMap(lget('lt-map',0))}
+function closeNet(){const p=peer;peer=null;up=null;pub=false;conns.clear();role='solo';me='h';roster=[];ready=false;left=0;if(p)p.destroy();RULE=num(+lget('lt-rule',0),0,RULES.length-1)|0;pickMap(lget('lt-map',0))}
 function goHome(t){if(RIDE)return endRide();sfx(t?'error':'back');closeNet();G=null;busy(false);show('home');say(t)}
 const self=id=>({id,name:cleanName($('name').value),ch:pick,ok:false,tr:TRAIL});
-const busy=b=>{for(const k of['versus','solo','host','join'])$(k).disabled=b};
-async function hostRoom(){busy(true);say('Creating room...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}
- const code=Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join(''),p=peer=new Peer(PRE+code);
+const busy=b=>{for(const k of['versus','solo','match','host','join'])$(k).disabled=b};
+async function hostRoom(code=Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')){busy(true);say('Creating room...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}
+ const p=peer=new Peer(PRE+code);pub=OPEN.includes(code);
  p.on('open',()=>{if(peer!==p||role==='host')return;busy(false);role='host';me='h';roster=[self('h')];$('code').textContent=code;roomView();say()});
  p.on('connection',c=>{c.on('data',d=>{if(peer===p&&d&&typeof d==='object')fromClient(c,d)});c.on('close',()=>dropClient(c));c.on('error',()=>dropClient(c))});
  p.on('disconnected',()=>{if(peer===p&&!p.destroyed)setTimeout(()=>{if(peer===p&&p.disconnected&&!p.destroyed)p.reconnect()},2000)});
- p.on('error',e=>{if(peer!==p)return;if(role==='host')say('Connection problem: '+e.type);else goHome("Couldn't create a room ("+e.type+'). Try again.')})}
+ p.on('error',e=>{if(peer!==p)return;if(role==='host')say('Connection problem: '+e.type);else if(pub&&e.type==='unavailable-id'){closeNet();joinRoom(true)}else goHome("Couldn't create a room ("+e.type+'). Try again.')})}
 function fromClient(c,d){
  if(d.m==='hello'){if(conns.has(c.peer))return;if(roster.length>=4||G){c.send({m:'no',why:G?'That match already started. Try again when it ends.':'That room is full.'});setTimeout(()=>c.close(),500);return}
-  conns.set(c.peer,c);roster.push({id:c.peer,name:cleanName(d.name),ch:num(d.ch,0,NCH-1)|0,ok:false,tr:num(d.tr,0,TRAILS.length-1)|0});roomView();return}
+  conns.set(c.peer,c);roster.push({id:c.peer,name:nameOf(c.peer,d.name),ch:num(d.ch,0,NCH-1)|0,ok:false,tr:num(d.tr,0,TRAILS.length-1)|0});roomView();return}
  if(conns.get(c.peer)!==c)return;
  if(d.m==='pick'){const q=roster.find(q=>q.id===c.peer);if(q&&!G){q.ch=num(d.ch,0,NCH-1)|0;q.ok=d.ok===true;q.tr=num(d.tr,0,TRAILS.length-1)|0;sync()}return}
  if(!G)return;
@@ -375,18 +383,21 @@ function fromClient(c,d){
   d.e.by=c.peer;applyEv(d.e);send({m:'ev',e:d.e},c.peer)}}
 function dropClient(c){if(conns.get(c.peer)!==c)return;const id=c.peer,who=roster.find(r=>r.id===id);conns.delete(id);roster=roster.filter(r=>r.id!==id);
  if(!G){roomView();return}G.ps=G.ps.filter(p=>p.id!==id);G.fly=G.fly.filter(f=>f.q.id!==id&&f.by.id!==id);send({m:'left',id});if(G.ps.length<2)finish((who?.name||'A player')+' left the match.')}
-async function joinRoom(){const code=$('joinCode').value.trim().toUpperCase();if(!/^[A-Z2-9]{5}$/.test(code)){sfx('error');return say('Enter the 5-character room code.')}
- busy(true);say('Joining...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}
- const p=peer=new Peer(),late=setTimeout(()=>{if(peer===p&&role!=='client')goHome("Couldn't reach that room. Some networks block direct connections.")},15000);
- p.on('open',()=>{if(peer!==p||up)return;const c=up=p.connect(PRE+code,{reliable:true,serialization:'json'});c.on('open',()=>c.send({m:'hello',name:cleanName($('name').value),ch:pick,tr:TRAIL}));
-  c.on('data',d=>{if(peer!==p||!d||typeof d!=='object')return;if(d.m==='room'&&role!=='client'){clearTimeout(late);busy(false);role='client';me=p.id;$('code').textContent=code;say()}fromHost(d)});
-  c.on('close',()=>{clearTimeout(late);if(peer===p)goHome('The host closed the room.')})});
- p.on('error',e=>{if(peer!==p||role==='client')return;clearTimeout(late);goHome(e.type==='peer-unavailable'?'No room with that code.':"Couldn't connect ("+e.type+').')})}
+async function joinRoom(any){const one=$('joinCode').value.trim().toUpperCase(),list=any===true?OPEN:[one];any=any===true;if(!any&&!/^[A-Z2-9]{5}$/.test(one)){sfx('error');return say('Enter the 5-character room code.')}
+ busy(true);say(any?'Looking for players...':'Joining...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}
+ pub=OPEN.includes(list[0]);const p=peer=new Peer(),wait=[],free=[];let n=list.length;
+ const none=t=>{if(peer!==p||role==='client')return;clearTimeout(late);if(!any)return goHome(t);const c=free.sort()[0];closeNet();c?hostRoom(c):goHome('Every room is busy right now. Try again in a minute.')},
+  late=setTimeout(()=>none("Couldn't reach that room. Some networks block direct connections."),any?6000:15000),gone=()=>{if(!--n)none('No room with that code.')},
+  ask=()=>{if(!up&&(up=wait.shift()||null))up.send({m:'hello',name:cleanName($('name').value),ch:pick,tr:TRAIL})},skip=()=>{up=null;gone();ask()};
+ p.once('open',()=>{if(peer===p)for(const code of list){const c=p.connect(PRE+code,{reliable:true,serialization:'json'});c.on('open',()=>{if(peer!==p||role==='client')return c.close();wait.push(c);ask()});
+  c.on('data',d=>{if(peer!==p||c!==up||!d||typeof d!=='object')return;if(any&&d.m==='no'&&role!=='client')return skip();if(d.m==='room'&&role!=='client'){clearTimeout(late);busy(false);role='client';me=p.id;$('code').textContent=code;for(const o of wait)o.close();say()}fromHost(d)});
+  c.on('close',()=>{if(peer!==p||c!==up)return;if(any&&role!=='client')return skip();clearTimeout(late);goHome('The host closed the room.')})}});
+ p.on('error',e=>{if(peer!==p||role==='client')return;if(e.type==='peer-unavailable'){const c=/OPEN\d/.exec(e.message);if(c)free.push(c[0]);return gone()}clearTimeout(late);goHome("Couldn't connect ("+e.type+').')})}
 function fromHost(d){
- const L=a=>a.slice(0,4).map(r=>({id:String(r.id),name:cleanName(r.name),ch:num(r.ch,0,NCH-1)|0,ok:r.ok===true,tr:num(r.tr,0,TRAILS.length-1)|0}));
+ const L=a=>a.slice(0,4).map(r=>({id:String(r.id),name:nameOf(String(r.id),r.name),ch:num(r.ch,0,NCH-1)|0,ok:r.ok===true,tr:num(r.tr,0,TRAILS.length-1)|0}));
  if(d.m==='no')return goHome(String(d.why).slice(0,80));if(role!=='client')return;
  if((d.m==='room'||d.m==='start'&&!G)&&Array.isArray(d.r)){RULE=num(d.h,0,RULES.length-1)|0;pickMap(d.v)}
- if(d.m==='room'&&Array.isArray(d.r)){roster=L(d.r);const q=roster.find(q=>q.id===me);if(G)G=null;else if(q&&!$('room').hidden){q.ch=pick;q.ok=ready}if(q)ready=q.ok;left=num(d.t,0,9);roomView()}
+ if(d.m==='room'&&Array.isArray(d.r)){roster=L(d.r);const q=roster.find(q=>q.id===me);if(G)G=null;else if(q&&!$('room').hidden){q.ch=pick;q.ok=ready}if(q)ready=q.ok;left=num(d.t,0,30);roomView()}
  else if(d.m==='start'&&Array.isArray(d.r))begin(L(d.r));
  else if(!G)return;
  else if(d.m==='s'&&Array.isArray(d.a)){if(d.n===G.n)for(const s of d.a){const p=G.ps.find(p=>p.id===s?.id);if(p&&!p.local)unpack(p,s,d.k)}}
@@ -394,21 +405,22 @@ function fromHost(d){
  else if(d.m==='round')resetRound(d.n|0);
  else if(d.m==='rend'&&Array.isArray(d.sc)){for(const[id,s]of d.sc){const p=G.ps.find(p=>p.id===id);if(p)p.score=num(s,0,9)}roundWon(G.ps.find(p=>p.id===d.w))}
  else if(d.m==='left'){G.ps=G.ps.filter(p=>p.id!==d.id);G.fly=G.fly.filter(f=>f.q.id!==d.id&&f.by.id!==d.id)}
- else if(d.m==='end')finish(String(d.s).slice(0,120))}
+ else if(d.m==='end')finish(outcome())}
 // ---------- arcade lobby: move a cursor, lock in, and a countdown starts the race once everyone has ----------
 let left=0,ready=false;
 const allIn=()=>roster.length>1&&roster.every(q=>q.ok);
 function roomView(){if($('room').hidden)show('room');sync()}
-function sync(){lobby();options();if(role==='host'){left=allIn()?left||5:0;send({m:'room',r:roster,t:left,v:MAPI,h:RULE})}const net=role!=='solo',n=roster.length;
+function sync(){lobby();options();if(role==='host'){left=allIn()?Math.min(left||5,5):pub&&roster.length>1?left||25:0; // with strangers, nobody can hold up the start
+ send({m:'room',r:roster,t:left,v:MAPI,h:RULE})}const net=role!=='solo',n=roster.length;
  cursors();$('codeBox').hidden=!net;$('invite').hidden=!/^http/.test(location.protocol);$('invite').textContent='Copy invite link';$('start').hidden=role!=='host'||n<2;
  $('lock').textContent=ready?'Change racer':'Lock in';$('lock').classList.toggle('alt',ready);$('lock').hidden=false;
  if(KO===2&&!net)return party();
- $('roomNote').textContent=!net?(ready?'Doors closing...':'Press Enter or tap your racer again to race.'):n<2?'You need 2 to 4 players. Send friends the '+($('invite').hidden?'code.':'invite link.'):left?'Doors closing...':ready?'Waiting for the others to lock in.':'Lock in when you are ready. First to win 3 rounds takes the match.'}
+ $('roomNote').textContent=!net?(ready?'Doors closing...':'Press Enter or tap your racer again to race.'):n<2&&pub?'Nobody is waiting right now, so this room is yours. The next player to press Find a match lands here.':n<2?'You need 2 to 4 players. Send friends the '+($('invite').hidden?'code.':'invite link.'):left&&(!pub||allIn())?'Doors closing...':pub?'Pick your racer and lock in. The race starts when the clock runs out.':ready?'Waiting for the others to lock in.':'Lock in when you are ready. First to win 3 rounds takes the match.'}
 function tellPick(){const q=roster.find(q=>q.id===me);if(q){q.ch=pick;q.ok=ready;q.tr=TRAIL}if(role==='client')up?.send({m:'pick',ch:pick,ok:ready,tr:TRAIL});sync()}
 function lockIn(on){if(G||on===ready||$('room').hidden)return;ready=on;if(role==='solo')left=on?1.3:0;if(on){sfx('lock');sfx('tag'+pick,undefined,1,.2)}else sfx('unlock');tellPick()}
 function launch(){left=0;send({m:'start',r:roster,v:MAPI,h:RULE});begin(roster)}
-function countdown(d){if(G||$('room').hidden)return;if(left){const o=Math.ceil(left);left=Math.max(role==='client'?.001:0,left-d);if(Math.ceil(left)<o&&role!=='solo')sfx('tick');if(!left)return launch()}
- const n=roster.filter(q=>q.ok).length,b=+lget(bk(),0),s=left?'00:0'+Math.floor(left)+':'+String(Math.floor(left%1*100)).padStart(2,'0'):role!=='solo'?n+'/'+roster.length+' READY':KO?'FIRST TO 3':b?'BEST '+b.toFixed(2):'00:00:00';if($('led').textContent!==s)$('led').textContent=s}
+function countdown(d){if(G||$('room').hidden)return;if(left){const o=Math.ceil(left);left=Math.max(role==='client'?.001:0,left-d);if(Math.ceil(left)<o&&left<5&&role!=='solo')sfx('tick');if(!left)return launch()}
+ const n=roster.filter(q=>q.ok).length,b=+lget(bk(),0),s=left?'00:'+String(Math.floor(left)).padStart(2,'0')+':'+String(Math.floor(left%1*100)).padStart(2,'0'):role!=='solo'?n+'/'+roster.length+' READY':KO?'FIRST TO 3':b?'BEST '+b.toFixed(2):'00:00:00';if($('led').textContent!==s)$('led').textContent=s}
 function next(at,dx,dy){const a=CARDS[at].b,rows=[...new Set(CARDS.map(o=>o.b.offsetTop))],y=rows[(rows.indexOf(a.offsetTop)+dy+rows.length)%rows.length],off=i=>Math.abs(CARDS[i].b.offsetLeft-a.offsetLeft);
  return dy?CARDS.map((o,i)=>i).filter(i=>CARDS[i].b.offsetTop===y).reduce((m,i)=>off(i)<off(m)?i:m):(at+dx+NCH)%NCH}
 function nudge(dx,dy){choose(next(pick,dx,dy));CARDS[pick].b.focus();CARDS[pick].b.scrollIntoView({block:'nearest'})}
