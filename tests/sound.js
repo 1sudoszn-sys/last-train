@@ -1,6 +1,6 @@
 // Plays the game and checks that every sound is set off by something, that it really comes out, and that mute, volume and clean-up work.
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch({args:['--autoplay-policy=no-user-gesture-required']}),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,typeof x==='string'?x:JSON.stringify(x))};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n').slice(1,3).join('|'))});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n').slice(1,3).join('|'))});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await p.evaluate(()=>{FB.key=''});
 await p.evaluate(()=>{window.H={};const was=sfx;sfx=(n,...a)=>{H[n]=(H[n]||0)+1;if(!SFX[n])throw Error('no sound called '+n);return was(n,...a)}});
 // ---- menus, by hand ----
 await p.mouse.move(640,20);await p.hover('#solo');await p.click('#stage');await p.fill('#name','A');await p.focus('#name');await p.keyboard.type('bc');await p.keyboard.press('Backspace');await p.click('#join');await p.click('[data-open=dMusic]');await p.evaluate(()=>{$('volFx').value='.8';$('volFx').oninput()});await p.click('#muteAll');const off=await p.evaluate(()=>muted);await p.waitForTimeout(150);

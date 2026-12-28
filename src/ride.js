@@ -63,7 +63,7 @@ function volley(R,m,q,dt){const v=R.v||={n:0,rest:1.4},[a,s,key]=VOLLEY[v.n]||[]
 // the green frame moves on by itself and shrinks until the bell
 function chase(R,m,q,dt){const C=R.cam;C.t=(C.t||0)+dt/SPD;R.z=mix(1,.52,ease(sat((C.t-1.5)/8)));C.v=toward(C.v,mix(420,900,sat(C.t/7)),900*dt);C.x+=C.v*dt;C.x=Math.max(C.x,m.x-60);
  for(const p of G.ps)if(!p.out&&p.x<G.cx-VW/2*R.z-20){if(p===m){pop('Again!',G.cx,G.cy,'#ffd42e',110);R.cam=null;R.z=1;R.walls.length-=5;R.go=1;hop(LAST);q.out=false;return}q.out=true;sfx('out',q);pop('Out!',G.cx-VW/2*R.z+120,p.y-90,'#ff4b3e',130)}
- if(C.t>10||m.x>HOME){G.cam={y:m.y,l:0,vx:m.vx,vy:0};G.ld=m;R.cam=null;R.end=3.2;R.done=1;R.z=undefined;lset('lt-ride','2');TRAIL=TRAILS.findIndex(r=>r.gift);lset('lt-trail',TRAIL);m.pt=TRAIL;m.mo=1;sfx('bell');sfx('champ');banner('New trail: Spray paint',3.2);for(let i=0;i<6;i++)burst(m.x+(i-3)*120,m.y-200,12,COL[i%4],620)}}
+ if(C.t>10||m.x>HOME){G.cam={y:m.y,l:0,vx:m.vx,vy:0};G.ld=m;R.cam=null;R.end=3.2;R.done=1;R.z=undefined;lset('lt-ride','2');save(4000);TRAIL=TRAILS.findIndex(r=>r.gift);lset('lt-trail',TRAIL);m.pt=TRAIL;m.mo=1;sfx('bell');sfx('champ');banner('New trail: Spray paint',3.2);for(let i=0;i<6;i++)burst(m.x+(i-3)*120,m.y-200,12,COL[i%4],620)}}
 // ---------- its look ----------
 function stationSolid(c,s){const{x,y,w,h}=s;if(s.k==='bench'){for(const a of[24,w-36])rect(c,x+a,y+14,14,h-14,'#39434f',3,4);rect(c,x,y,w,18,'#c98a3a',6,5);rect(c,x+8,y+27,w-16,9,'#94601f',4,4);line(c,[[x+18,y+8],[x+w*.5,y+7]],2.4,'#94601f');return}
  // a ticket kiosk with its shutter down

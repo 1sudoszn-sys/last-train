@@ -1,11 +1,13 @@
+// itch.io and anywhere else that is not our own page gets the demo: one track, the first 8 racers and no online play
+const DEMO=/[?&]demo\b/.test(location.search)||!/^$|^localhost$|^127\.|github\.io$|claude/.test(location.hostname);
 const bk=()=>'lt-best2'+(MAPI||'');// each track keeps its own best lap
 const LINE=CH.map(k=>k.tag);
 const num=(v,a,b)=>Math.min(b,Math.max(a,Number.isFinite(v)?v:a));
 const toward=(v,t,d)=>v<t?Math.min(t,v+d):Math.max(t,v-d);
-const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,14)||'Player',NCH=CH.length;
+const cleanName=s=>String(s||'').replace(/[^\p{L}\p{N} _.\-]/gu,'').trim().slice(0,14)||'Player',NCH=CH.length,PICKS=DEMO?8:NCH;
 const lget=(k,d)=>{try{return localStorage.getItem(k)??d}catch{return d}},lset=(k,v)=>{try{localStorage.setItem(k,v)}catch{}};
 const say=t=>{$('msg').textContent=t||'Stay on screen. Last one left wins the round.';$('toast').textContent=t||'';$('toast').hidden=!t};
-const show=id=>{$('home').hidden=id!=='home';$('room').hidden=id!=='room';$('menu').hidden=!id;$('race').hidden=!!id;document.documentElement.style.overflow=id?'':'hidden'};
+const show=id=>{$('home').hidden=id!=='home';$('room').hidden=id!=='room';$('menu').hidden=!id;$('race').hidden=!!id;document.documentElement.style.overflow=id?'':'hidden';seeTape()};
 // ---------- your own music ----------
 const song=new Audio();let list=[],si=0,songUrl='';
 function playSong(i,tries=0){if(!list.length)return;si=i%list.length;URL.revokeObjectURL(songUrl);songUrl=URL.createObjectURL(list[si]);song.src=songUrl;song.volume=+$('vol').value;song.muted=muted;
@@ -75,7 +77,7 @@ const MOVES={
  hado:{n:'Hadouken',from:'Street Fighter',c:.4,k:0,h:1.5,d:1.6,v:2300,r:30,s:.35,col:'#4f8dff',core:'#fff',info:'A fast fireball that chases the closest racer. They can slide under it, and walls stop it.'},
  star:{n:'Super Star',from:'Super Mario',d:2.6,col:'#ff5a4f',info:'Nothing can hurt you, you run past max speed, and anyone you touch goes flying. Merch boxes still slow you down. You blink just before it ends.'}};
 const ITEMS={...Object.fromEntries(Object.entries(MOVES).map(([k,m])=>[k,m.n])),mic:'Mic Drop',bass:'808 Blast',diss:'Diss Track',merch:'Merch Drop',swap:'Beat Switch'},ITEM_WAIT=4,any=a=>a[Math.random()*a.length|0];
-let me='h',role='solo',G=null,roster=[],pick=num(+lget('lt-pick',0),0,NCH-1)|0;
+let me='h',role='solo',G=null,roster=[],pick=num(+lget('lt-pick',0),0,PICKS-1)|0;
 const ctl=()=>({l:0,r:0,jump:0,hold:0,down:0,hook:0,cast:0,boost:0,use:0,dash:0,sp:0});
 const inp=ctl();
 function moveX(p,dx){if(!dx)return;const nx=p.x+dx,s=hitS(nx-14,p.y-p.h+2,nx+14,p.y-1);
@@ -248,7 +250,7 @@ function step(p,c,dt){
  // merch trips anyone who runs into it, and its owner too once it has settled
  if(!p.inv&&(!safe(p)||p.star>0&&!p.dash)&&!p.dummy){const b=G.merch.find(b=>b.t>(b.by===p.id?1.2:0)&&Math.abs(b.x-p.x)<27&&p.y>b.y-32&&p.y<b.y+12);if(b)fire({k:'trip',by:p.id,n:b.n})}
  track(p);
- if(lone()&&!p.bot&&Math.floor((p.prog-G.p0)/LOOP)>G.lap){G.lap=Math.floor((p.prog-G.p0)/LOOP);const s=(t-G.lapAt)/SPD;G.lapAt=t;G.last=s;const b=+lget(bk(),0);if(!G.easy&&(!b||s<b)){lset(bk(),s);G.best=s;sfx('best');banner('Best lap: '+s.toFixed(2)+' s')}else sfx('lap'),banner('Lap: '+s.toFixed(2)+' s');G.easy=0}}
+ if(lone()&&!p.bot&&Math.floor((p.prog-G.p0)/LOOP)>G.lap){G.lap=Math.floor((p.prog-G.p0)/LOOP);const s=(t-G.lapAt)/SPD;G.lapAt=t;G.last=s;const b=+lget(bk(),0);if(!G.easy&&(!b||s<b)){lset(bk(),s);save();G.best=s;sfx('best');banner('Best lap: '+s.toFixed(2)+' s')}else sfx('lap'),banner('Lap: '+s.toFixed(2)+' s');G.easy=0}}
 // Throws and beams go for the closest racer, in front or behind. A shot that walls stop picks the closest one it can reach.
 function lockOn(p,k=p.item){const m=MOVES[k],l=G.ps.filter(q=>q!==p&&!q.out&&!(q.ghost>0)).map(q=>[Math.hypot(q.x-p.x,q.y-p.y),q]).sort((a,b)=>a[0]-b[0]||b[1].prog-a[1].prog);
  return((m&&!m.thru&&l.find(([d,q])=>ray(p.x,p.y-42,(q.x-p.x)/d,(q.y+8-p.y)/d,d)>=d))||l[0])?.[1]}
@@ -297,14 +299,15 @@ const fire=e=>{applyEv(e);send({m:'ev',e})};
 const banner=(s,t=2)=>{if(G&&!RIDE?.v?.on){G.msg=s;G.msgT=t;G.msgAt=G.time}};
 function racer(d,i){return{id:d.id,name:d.name,ch:d.ch,i,score:0,pt:d.tr|0,dev:d.dev,inp:d.dev?ctl():null,local:d.id===me||solo(),bot:solo()&&d.id!==me&&!d.dev,dummy:solo()&&d.id!==me&&!d.dev&&PR.mode<3}}
 function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,last:null,pf:0,paid:0,wn:null,cast:0,mad:0,ct:null,pad:-1,off:0,vn:-1,vt:0})}
-function resetRound(n){G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.map(()=>0);G.part=[];G.fly=[];G.merch=[];G.atk=[];G.pulse=[];G.sm=0;G.cuts=[];G.stop=null;G.dg=0;G.maxed=0;WIND.length=0;G.zones=[];G.fires=[];G.fog=0;G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
+function resetRound(n){REC.length=0;G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.map(()=>0);G.part=[];G.fly=[];G.merch=[];G.atk=[];G.pulse=[];G.sm=0;G.cuts=[];G.stop=null;G.dg=0;G.maxed=0;WIND.length=0;G.zones=[];G.fires=[];G.fog=0;G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
  const o=startPos();G.p0=solo()&&PR.at?o.at:0;G.easy=0;G.trail=[];G.tt=0;
  G.ps.forEach((p,i)=>{const k=(i+n)%G.ps.length*70;spawn(p,o.x+o.f*k,o.y,o.at+k);p.face=o.f});for(const p of G.ps)if(p.dummy)place(p);
  G.cx=num(o.x+o.f*200,VW/2,MW-VW/2);G.cy=num(o.y-200,VH/2,MH-VH/2);G.ld=G.cam=null;Object.assign(inp,ctl());for(const p of G.ps)if(p.inp)Object.assign(p.inp,ctl())}
-function begin(l){HR=lone()?0:RULE;ready=false;left=0;for(const q of roster)q.ok=false;if(solo())l=[...l,...crew()];$('pm').hidden=!solo();$('pm').querySelector('kbd').textContent=KO===2?'Esc':'P';sfx('doors');G={ps:l.map(racer),best:+lget(bk(),0),net:0,pts:0,part:[],over:false};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
+function begin(l){if(WATCH)shutTape(null);HR=lone()?0:RULE;ready=false;left=0;for(const q of roster)q.ok=false;if(solo())l=[...l,...crew()];$('pm').hidden=!solo();$('pm').querySelector('kbd').textContent=KO===2?'Esc':'P';sfx('doors');G={ps:l.map(racer),best:+lget(bk(),0),net:0,pts:0,part:[],over:false};if(!lone())REEL={map:MAPI,me,ko:KO||1,shots:[]};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
 // The frame closes in all through a round. Leave it and you are out. Practice is the only place without it.
 const SHUT=20,lone=()=>solo()&&!KO&&!RIDE?.cam;
-function zoneAt(t){if(RIDE)return RIDE.z||1;return lone()||t<SHUT?1:Math.max(.3,1-(t-SHUT)/90)}
+function zoneAt(t){if(RIDE)return RIDE.z||1;return lone()?1:shrink(t)}
+const shrink=t=>t<SHUT?1:Math.max(.3,1-(t-SHUT)/90);
 const alive=()=>G.ps.filter(p=>!p.out);let VW=2560,VH=1440;
 // It belongs to whoever is ahead, however high or low they are. It only leans, a little, to keep somebody close behind them on the other road in it.
 // Who is ahead changes once they are clearly past, so two racers side by side don't throw it about. Small hops don't move it either.
@@ -344,7 +347,7 @@ function referee(dt){
  const l=alive();if(l.length<2){const w=l[0];if(w)w.score++;const sc=G.ps.map(p=>[p.id,p.score]);send({m:'rend',w:w?.id,sc});roundWon(w)}}
 function roundWon(w){G.phase='won';G.wait=3;if(w)style(w,w.score>=3?300:150);bank();if(w)for(let i=0;i<5;i++)burst(w.x,w.y-80,10,LINE[i],560);if(w){banner(w.id===me?'You win the round!':w.name+' wins the round',3);sfx(w.id===me||w.inp?'win':'lose')}}
 const outcome=()=>(G.ps.find(p=>p.score>=3)?.name||'Somebody')+' won the match '+G.ps.map(p=>p.score).sort((a,b)=>b-a).join(' to ');
-function finish(s){sfx(!G.ps.some(p=>p.score>=3)?'leave':KO===2&&solo()||mine()?.score>=3?'champ':'beaten');bank();s+=earned();G.over=true;G=null;roomView();say(s)}
+function finish(s){sfx(!G.ps.some(p=>p.score>=3)?'leave':KO===2&&solo()||mine()?.score>=3?'champ':'beaten');if(pub&&ME&&mine()?.score>=3)ME.owe++;bank();s+=earned();G.over=true;G=null;roomView();say(s)}
 // ---------- network: the host relays; each player moves their own racer ----------
 let peer=null,conns=new Map(),up=null;const PRE='lasttrain-v13-';
 // Strangers: eight rooms whose codes every copy of the game knows. Look in all of them at once, and if nobody is waiting, open one.
@@ -361,7 +364,7 @@ function netState(){if(role==='solo')return;const m=G.ps.find(p=>p.id===me);if(r
 let libP=null;
 function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(Error("Couldn't load the online part. Check your internet connection."))};document.head.append(s)})}
 function closeNet(){const p=peer;peer=null;up=null;pub=false;conns.clear();role='solo';me='h';roster=[];ready=false;left=0;if(p)p.destroy();RULE=num(+lget('lt-rule',0),0,RULES.length-1)|0;pickMap(lget('lt-map',0))}
-function goHome(t){if(RIDE)return endRide();sfx(t?'error':'back');closeNet();G=null;busy(false);show('home');say(t)}
+function goHome(t){if(RIDE)return endRide();sfx(t?'error':'back');if(WATCH)shutTape(null);closeNet();G=null;busy(false);show('home');say(t)}
 const self=id=>({id,name:cleanName($('name').value),ch:pick,ok:false,tr:TRAIL});
 const busy=b=>{for(const k of['versus','solo','match','host','join'])$(k).disabled=b};
 async function hostRoom(code=Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')){busy(true);say('Creating room...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}
@@ -396,7 +399,7 @@ async function joinRoom(any){const one=$('joinCode').value.trim().toUpperCase(),
 function fromHost(d){
  const L=a=>a.slice(0,4).map(r=>({id:String(r.id),name:nameOf(String(r.id),r.name),ch:num(r.ch,0,NCH-1)|0,ok:r.ok===true,tr:num(r.tr,0,TRAILS.length-1)|0}));
  if(d.m==='no')return goHome(String(d.why).slice(0,80));if(role!=='client')return;
- if((d.m==='room'||d.m==='start'&&!G)&&Array.isArray(d.r)){RULE=num(d.h,0,RULES.length-1)|0;pickMap(d.v)}
+ if((d.m==='room'||d.m==='start'&&!G)&&Array.isArray(d.r)){RULE=num(d.h,0,RULES.length-1)|0;WATCH?WATCH.back=num(d.v,0,MAPS.length-1)|0:pickMap(d.v)}
  if(d.m==='room'&&Array.isArray(d.r)){roster=L(d.r);const q=roster.find(q=>q.id===me);if(G)G=null;else if(q&&!$('room').hidden){q.ch=pick;q.ok=ready}if(q)ready=q.ok;left=num(d.t,0,30);roomView()}
  else if(d.m==='start'&&Array.isArray(d.r))begin(L(d.r));
  else if(!G)return;
@@ -409,20 +412,20 @@ function fromHost(d){
 // ---------- arcade lobby: move a cursor, lock in, and a countdown starts the race once everyone has ----------
 let left=0,ready=false;
 const allIn=()=>roster.length>1&&roster.every(q=>q.ok);
-function roomView(){if($('room').hidden)show('room');sync()}
+function roomView(){if($('room').hidden&&!WATCH)show('room');sync()}
 function sync(){lobby();options();if(role==='host'){left=allIn()?Math.min(left||5,5):pub&&roster.length>1?left||25:0; // with strangers, nobody can hold up the start
- send({m:'room',r:roster,t:left,v:MAPI,h:RULE})}const net=role!=='solo',n=roster.length;
+ send({m:'room',r:roster,t:left,v:WATCH?WATCH.back:MAPI,h:RULE})}const net=role!=='solo',n=roster.length;
  cursors();$('codeBox').hidden=!net;$('invite').hidden=!/^http/.test(location.protocol);$('invite').textContent='Copy invite link';$('start').hidden=role!=='host'||n<2;
  $('lock').textContent=ready?'Change racer':'Lock in';$('lock').classList.toggle('alt',ready);$('lock').hidden=false;
  if(KO===2&&!net)return party();
  $('roomNote').textContent=!net?(ready?'Doors closing...':'Press Enter or tap your racer again to race.'):n<2&&pub?'Nobody is waiting right now, so this room is yours. The next player to press Find a match lands here.':n<2?'You need 2 to 4 players. Send friends the '+($('invite').hidden?'code.':'invite link.'):left&&(!pub||allIn())?'Doors closing...':pub?'Pick your racer and lock in. The race starts when the clock runs out.':ready?'Waiting for the others to lock in.':'Lock in when you are ready. First to win 3 rounds takes the match.'}
 function tellPick(){const q=roster.find(q=>q.id===me);if(q){q.ch=pick;q.ok=ready;q.tr=TRAIL}if(role==='client')up?.send({m:'pick',ch:pick,ok:ready,tr:TRAIL});sync()}
 function lockIn(on){if(G||on===ready||$('room').hidden)return;ready=on;if(role==='solo')left=on?1.3:0;if(on){sfx('lock');sfx('tag'+pick,undefined,1,.2)}else sfx('unlock');tellPick()}
-function launch(){left=0;send({m:'start',r:roster,v:MAPI,h:RULE});begin(roster)}
-function countdown(d){if(G||$('room').hidden)return;if(left){const o=Math.ceil(left);left=Math.max(role==='client'?.001:0,left-d);if(Math.ceil(left)<o&&left<5&&role!=='solo')sfx('tick');if(!left)return launch()}
+function launch(){if(WATCH)shutTape(null);left=0;send({m:'start',r:roster,v:MAPI,h:RULE});begin(roster)}
+function countdown(d){if(G||$('room').hidden&&!WATCH)return;if(left){const o=Math.ceil(left);left=Math.max(role==='client'?.001:0,left-d);if(Math.ceil(left)<o&&left<5&&role!=='solo')sfx('tick');if(!left)return launch()}
  const n=roster.filter(q=>q.ok).length,b=+lget(bk(),0),s=left?'00:'+String(Math.floor(left)).padStart(2,'0')+':'+String(Math.floor(left%1*100)).padStart(2,'0'):role!=='solo'?n+'/'+roster.length+' READY':KO?'FIRST TO 3':b?'BEST '+b.toFixed(2):'00:00:00';if($('led').textContent!==s)$('led').textContent=s}
-function next(at,dx,dy){const a=CARDS[at].b,rows=[...new Set(CARDS.map(o=>o.b.offsetTop))],y=rows[(rows.indexOf(a.offsetTop)+dy+rows.length)%rows.length],off=i=>Math.abs(CARDS[i].b.offsetLeft-a.offsetLeft);
- return dy?CARDS.map((o,i)=>i).filter(i=>CARDS[i].b.offsetTop===y).reduce((m,i)=>off(i)<off(m)?i:m):(at+dx+NCH)%NCH}
+function next(at,dx,dy){const a=CARDS[at].b,rows=[...new Set(CARDS.slice(0,PICKS).map(o=>o.b.offsetTop))],y=rows[(rows.indexOf(a.offsetTop)+dy+rows.length)%rows.length],off=i=>Math.abs(CARDS[i].b.offsetLeft-a.offsetLeft);
+ return dy?CARDS.map((o,i)=>i).filter(i=>i<PICKS&&CARDS[i].b.offsetTop===y).reduce((m,i)=>off(i)<off(m)?i:m):(at+dx+PICKS)%PICKS}
 function nudge(dx,dy){choose(next(pick,dx,dy));CARDS[pick].b.focus();CARDS[pick].b.scrollIntoView({block:'nearest'})}
 addEventListener('keydown',e=>{if($('room').hidden||$('menu').hidden||document.querySelector('dialog[open]'))return;if(KO===2&&solo())return partyKey(e);const k={ArrowLeft:[-1,0],KeyA:[-1,0],ArrowRight:[1,0],KeyD:[1,0],ArrowUp:[0,-1],KeyW:[0,-1],ArrowDown:[0,1],KeyS:[0,1]}[e.code];
  if(k){e.preventDefault();nudge(...k)}else if(e.code==='Escape'){if(ready)lockIn(false)}else if((e.code==='Enter'||e.code==='Space')&&document.activeElement===document.body&&!e.repeat){e.preventDefault();lockIn(true)}});
@@ -454,7 +457,7 @@ function feed(o,now,q){o.l=now.l;o.r=now.r;o.down=now.down;o.hold=now.jump;o.hoo
 function readInput(){tickN+=1/slowmo(); // fingers do not slow down with the race
  if(KO===2&&solo())return partyInput();for(const k in gp)delete gp[k];for(const g of pads())if(g)padIn(g,gp);
  const now={};for(const a of ACT){now[a]=Object.entries(KEY).some(([k,v])=>v===a&&kb[k])||tp[a]||gp[a]||tap[a]?1:0;delete tap[a]}feed(inp,now,prev)}
-addEventListener('keydown',e=>{if(e.code==='KeyM'&&e.target.type!=='text')setMute(!muted);const two=KO===2&&solo();if($('race').hidden||held()||!(two?KEY2:KEY)[e.code]||e.ctrlKey||e.metaKey)return;e.preventDefault();$('race').classList.remove('touch');if(!e.repeat){kb[e.code]=1;tap[two?e.code:KEY[e.code]]=1}});
+addEventListener('keydown',e=>{if(e.code==='KeyM'&&(e.target.tagName!=='INPUT'||e.target.type==='range'))setMute(!muted);const two=KO===2&&solo();if($('race').hidden||held()||!(two?KEY2:KEY)[e.code]||e.ctrlKey||e.metaKey)return;e.preventDefault();$('race').classList.remove('touch');if(!e.repeat){kb[e.code]=1;tap[two?e.code:KEY[e.code]]=1}});
 addEventListener('keyup',e=>{delete kb[e.code]});addEventListener('blur',()=>{for(const k in kb)delete kb[k];for(const k in tp)delete tp[k]});
 if(matchMedia('(pointer:coarse)').matches)$('race').classList.add('touch');
 addEventListener('touchstart',()=>$('race').classList.add('touch'),{passive:true});

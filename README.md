@@ -2,7 +2,7 @@
 
 Race cartoon underground rappers through a slimy subway, a train yard at night and a jungle. Swing, slide and blast your friends.
 
-**[Play on itch.io](https://sudoszn.itch.io/last-train)**, **[on the web](https://1sudoszn-sys.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download.
+**[Play on itch.io](https://sudoszn.itch.io/last-train)**, **[on the web](https://1sudoszn-sys.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download. The itch.io version is a demo: one map and 8 racers, no online play.
 
 ![Last Train](media/cover.png)
 
@@ -13,6 +13,8 @@ Race cartoon underground rappers through a slimy subway, a train yard at night a
 - Stay in the frame. It follows whoever is ahead, up or down, and closes in as the round goes on. Fall behind it and you're out, last one left takes the round, and three rounds win the match
 - Three maps: Last Stop, a subway with trains to dodge. Jungle Line, the biggest, where you swing from vine to vine, ride crocs and fall down a waterfall. Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
 - Play strangers with Find a match, 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
+- Make a free account to play online. Your best lap on each map, online wins and style points go on a worldwide board and a friends board. Add a friend by typing their player name
+- Watch your whole last race again: pause, go back, slow it down, or follow any racer
 - House rules: 808s only, always max speed, or no power-ups
 - Earn style points for tricks and hits, and unlock paint trails that show at max speed
 - Get hit and you go flying like a ragdoll, then get up with extra boost
@@ -76,16 +78,29 @@ npm test                # plays the game in a real browser
 | `src/moves.js` | Special moves and anime attacks |
 | `src/counter.js` | Warnings, dodging, clashes and the ring attacks |
 | `src/replay.js` | The replay card |
+| `src/tape.js` | Watching the last race again |
+| `src/account.js` | Accounts, friends and leaderboards |
 | `src/ride.js` | First Ride, the tutorial |
 | `src/prac.js` | Practice menu, races against the computer and the rivals |
 | `src/sound.js` | Every sound, the music player and the backup beats |
 | `src/art.js` | Level, effects and screens |
 | `music/` | The five songs |
 | `peerjs.min.js` | The online play library, so rooms do not depend on another site |
+| `server/` | The rules that guard the accounts database |
 | `media/` | Cover and screenshots for the store page |
 | `tests/` | The checks |
 
-**Updating the game:** pushing to `main` updates the web version by itself. For itch.io, open Edit game, upload a zip of `index.html`, `peerjs.min.js` and the `music` folder (`zip -r last-train-itch.zip index.html peerjs.min.js music`) in place of the old file and tick "This file will be played in the browser".
+**Updating the game:** pushing to `main` updates the web version by itself. For itch.io, open Edit game, upload a zip of `index.html` and the `music` folder (`zip -r last-train-itch.zip index.html music`) in place of the old file and tick "This file will be played in the browser". The same file turns itself into the demo anywhere but the website. To see the demo on your own computer, add `?demo` to the address.
+
+**Accounts:** they live in a free [Firebase](https://console.firebase.google.com) project (Authentication with email and password, and Firestore). Its public key and project id go in `FB` at the top of `src/account.js`; with those empty the game runs without accounts. After changing `server/firestore.rules`, check it and then paste it into Firestore > Rules and press Publish:
+
+```
+npm install -g firebase-tools
+cd server
+firebase emulators:exec --project demo-lasttrain --only auth,firestore 'node ../tests/rules.js && node ../tests/accounts.js'
+```
+
+To remove a player with a bad name, delete them under Firestore > players, their name under names, and their login under Authentication.
 
 ## Credits
 

@@ -164,7 +164,7 @@ let HALO=0,HC='#fff',LW=1; // while HALO is set, every shape is a fat blob in HC
 function ink(c,q,fill,w=3){c.lineJoin=c.lineCap='round';if(HALO){c.strokeStyle=HC;c.lineWidth=w+HALO;c.stroke(q);return}
  if(fill){c.fillStyle=fill;c.fill(q)}c.strokeStyle=INK;c.lineWidth=w*LW;c.stroke(q)}
 function line(c,pts,w,col=INK){if(HALO)return;c.beginPath();for(const[x,y]of pts)c.lineTo(x,y);c.lineWidth=w*LW;c.strokeStyle=col;c.lineCap=c.lineJoin='round';c.stroke()}
-function dot(c,x,y,a,b,col){if(HALO)return;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=col;c.fill()}
+function dot(c,x,y,a,b,col){if(HALO||!(a>0&&b>0))return;c.beginPath();c.ellipse(x,y,a,b,0,0,7);c.fillStyle=col;c.fill()}
 function soft(p){const q=new Path2D,n=p.length,m=(a,b)=>[(a[0]+b[0])/2,(a[1]+b[1])/2];q.moveTo(...m(p[n-1],p[0]));for(let i=0;i<n;i++)q.quadraticCurveTo(...p[i],...m(p[i],p[(i+1)%n]));q.closePath();return q}
 const hard=p=>{const q=new Path2D;for(const a of p)q.lineTo(...a);q.closePath();return q},ball=(x,y,a,b=a)=>{const q=new Path2D;q.ellipse(x,y,a,b,0,0,TAU);return q};
 function tube(pts,w,off=0){const L=[],R=[],n=pts.length-1;pts.forEach((p,i)=>{const a=pts[Math.max(0,i-1)],b=pts[Math.min(n,i+1)],d=Math.hypot(b[0]-a[0],b[1]-a[1])||1,h=w(i/n)/2,x=-(b[1]-a[1])/d,y=(b[0]-a[0])/d;L.push([p[0]+x*(h+off),p[1]+y*(h+off)]);R.push([p[0]-x*(h-off),p[1]-y*(h-off)])});return soft([L[0],...L,L[n],R[n],...R.reverse(),R[n]])}

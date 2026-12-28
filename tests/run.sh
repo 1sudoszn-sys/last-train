@@ -9,7 +9,7 @@ batch "tricks6:tricks6.js" "lap:lap.js" "menu:menu.js" "new:new.js" "yard:yard.j
 batch "online-match:online.js match $((port+1))" "online-cast:online.js cast $((port+2))"
 batch "online-items:online.js items $port" "sound:sound.js"
 batch "strangers:strangers.js $((port+3))"
-batch "music:music.js" "store:store.js" "counters:counters.js"
+batch "music:music.js" "store:store.js" "counters:counters.js" "accounts:accounts.js"
 batch "smooth:smooth.js"
 batch "ride:ride.js"
 exit $bad

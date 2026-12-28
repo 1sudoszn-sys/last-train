@@ -184,7 +184,7 @@ function drawFx(back){for(const f of G.fx)if(f.t>=0&&!FRONT[f.kind]===back){cons
  if(f.kind==='arc'){const a=-1.9+ease(1-k)*2.6,b=Math.max(-1.9,a-1.7*Math.sin(Math.PI*Math.min(1,.15+(1-k)*.85)));g.save();g.translate(f.x,f.y);g.scale(f.dir,1);for(const[w,c]of[[1,f.col],[.4,'#fff']]){g.globalAlpha=.85*sat(k*2);g.fillStyle=c;g.beginPath();g.arc(0,0,f.r,b,a);g.arc(-9*w,0,f.r-13*w,a,b,true);g.fill()}g.restore();continue}
  g.globalAlpha=f.kind==='mist'?.55*k:1;g.beginPath();g.arc(f.x,f.y,Math.max(.1,f.kind==='mist'?f.r*(1.6-k*.6):f.r*k),0,7);if(f.kind!=='mist'){g.lineWidth=4;g.strokeStyle=INK;g.stroke()}g.fillStyle=f.col;g.fill()}g.globalAlpha=1}
 let was=0,HD=1,slow=0;
-function render(now){requestAnimationFrame(render);advance(now);const t=now/1000,gap=t-was,dt=Math.min(.05,gap||.016);was=t;if(!READY)return;mixer(dt);if(!$('menu').hidden)return menuFrame(dt,t);if(!G||$('race').hidden)return;if(solo())pracPads();
+function render(now){requestAnimationFrame(render);advance(now);const t=now/1000,gap=t-was,dt=Math.min(.05,gap||.016);was=t;if(!READY)return;mixer(dt);if(!$('menu').hidden)return menuFrame(dt,t);if(WATCH)return playTape(dt,t);if(!G||$('race').hidden)return;if(solo())pracPads();
  if(held()){if(stale){stale=0;draw(0,t)}return tape(dt,t)}
  // Too slow for this computer? Draw with fewer pixels. The race itself never changes.
  if(gap<.25&&G.time>0){slow+=(gap-slow)*.03;if(slow>1/42&&Q>.5){Q*=.8;slow=0;fit()}}
@@ -330,24 +330,25 @@ st.onclick=()=>{for(const p of PARADE)if(!(p.hop>0))p.hop=.84};
 function cursors(){const box=$('cards'),mine=roster.length?roster:[{id:me,name:'You',ch:pick,ok:false}];for(const e of[...box.querySelectorAll('.cur')])if(!mine.some(r=>r.id===e.dataset.id))e.remove();
  mine.forEach((r,i)=>{let e=[...box.querySelectorAll('.cur')].find(e=>e.dataset.id===r.id);if(!e){e=document.createElement('div');e.className='cur';e.dataset.id=r.id;e.append(document.createElement('b'));box.append(e)}const c=CARDS[r.ch]?.b;if(!c)return;const o=roster.length<2?0:i*5;e.style.setProperty('--c',COL[i%4]);e.style.transform='translate('+(c.offsetLeft-o)+'px,'+(c.offsetTop-o)+'px)';e.style.width=c.offsetWidth+o*2+'px';e.style.height=c.offsetHeight+o*2+'px';e.firstChild.textContent=(r.id===me?'You':r.name)+(r.ok?' \u2713':'');e.firstChild.style.left=3+i*24+'%';e.classList.toggle('ok',!!r.ok)});
  CARDS.forEach((o,i)=>{o.b.setAttribute('aria-pressed',i===pick);o.b.classList.toggle('lock',mine.some(r=>r.ok&&r.ch===i))})}
-function choose(i){if(roster.find(r=>r.id===me)?.ok)return;if(i!==pick&&!$('room').hidden){sfx('move');sfx('tag'+i,undefined,.55,.03)}pick=i;lset('lt-pick',i);about(i);tellPick()}
+function choose(i){if(i>=PICKS){sfx('error');return say(CH[i].n+' is in the full game. It is free.')}if(roster.find(r=>r.id===me)?.ok)return;if(i!==pick&&!$('room').hidden){sfx('move');sfx('tag'+i,undefined,.55,.03)}pick=i;lset('lt-pick',i);about(i);tellPick()}
 function about(i){$('tName').textContent=CH[i].n;$('bio').textContent=CH[i].bio;$('tSpec').textContent='Special: '+SPECIAL[i][0]+'. '+SPECIAL[i][2]}
 function menu(){backdrop();
- CH.forEach((k,i)=>{const b=document.createElement('button');b.className='card';b.setAttribute('aria-label',k.n);const c=sheet(280,220),n=document.createElement('span'),s=document.createElement('i');n.textContent=k.n;s.textContent='Selected!';b.append(c,n,s);b.onclick=()=>{if(KO===2&&solo())return;if(i===pick)lockIn(true);else choose(i)};$('cards').append(b);CARDS.push({b,cv:c,x:c.getContext('2d'),p:demo(i)})});
+ CH.forEach((k,i)=>{const b=document.createElement('button');b.className='card';b.setAttribute('aria-label',k.n);const c=sheet(280,220),n=document.createElement('span'),s=document.createElement('i');n.textContent=k.n;s.textContent=i<PICKS?'Selected!':'Full game';b.classList.toggle('full',i>=PICKS);b.append(c,n,s);b.onclick=()=>{if(KO===2&&solo())return;if(i===pick)lockIn(true);else choose(i)};$('cards').append(b);CARDS.push({b,cv:c,x:c.getContext('2d'),p:demo(i)})});
  choose(pick);{const l=$('logo').getContext('2d'),im=piece('Last Train',250,'#35c8ee','#2788b5');put(l,im,640,252,Math.min(1,1180/im.width),-.03)}{const l=$('pickLogo').getContext('2d'),im=piece('Pick your racer',120,'#35c8ee','#2788b5');put(l,im,500,112,Math.min(1,980/im.width),-.02)}
  const row=(box,draw,text)=>{const d=document.createElement('div'),c=sheet(128,128),p=document.createElement('p');d.className='item';draw(c.getContext('2d'));p.textContent=text;d.append(c,p);$(box).append(d)};
  for(const k in ITEMS)row('items',c=>itemIcon(c,k,64,64,2.1,.4),MOVES[k]?MOVES[k].n+' ('+MOVES[k].from+'): '+MOVES[k].info:ITEMS[k]+': '+INFO[k]);
  SPECIAL.forEach(([n,,s],i)=>row('specs',c=>specialIcon(c,i,64,64,2.1,.4),CH[i].n+', '+n+': '+s))}
 const INFO={mic:'Throw a mic on a cable at the closest racer and yank them toward you. They can slide under it.',bass:'Slam the ground and knock back everyone close to you.',diss:'A flying CD chases the closest racer and stops them cold. They can slide under it.',merch:'Leave three boxes behind you. Anyone who runs into one trips, even you, so jump over them.',swap:'Sink into the shadows and swap places with the next racer ahead. They can slide to dodge it.'};
 $('name').value=lget('lt-name','');$('name').onchange=()=>lset('lt-name',cleanName($('name').value));
-for(const[k,ko]of[['versus',1],['solo',0],['party',2]])$(k).onclick=()=>{wake();closeNet();rules(ko);roster=ko===2?[]:[self('h')];roomView();say();newHere(ko)};$('host').onclick=()=>{wake();hostRoom()};$('match').onclick=()=>{wake();lget('lt-match','')?joinRoom(true):$('dMatch').showModal()};$('matchYes').onclick=()=>{lset('lt-match','1');$('dMatch').close();joinRoom(true)};$('join').onclick=()=>{wake();joinRoom()};
+for(const[k,ko]of[['versus',1],['solo',0],['party',2]])$(k).onclick=()=>{wake();closeNet();rules(ko);roster=ko===2?[]:[self('h')];roomView();say();newHere(ko)};$('host').onclick=gate(()=>hostRoom());$('match').onclick=gate(()=>lget('lt-match','')?joinRoom(true):$('dMatch').showModal());$('matchYes').onclick=()=>{lset('lt-match','1');$('dMatch').close();joinRoom(true)};$('join').onclick=gate(()=>joinRoom());
 $('leave').onclick=()=>goHome();$('quit').onclick=()=>goHome();$('lock').onclick=()=>{wake();lockIn(!roster.find(r=>r.id===me)?.ok)};
 for(const b of document.querySelectorAll('[data-open]'))b.onclick=()=>$(b.dataset.open).showModal();
 for(const d of document.querySelectorAll('dialog'))d.onclick=e=>{if(e.target===d||e.target.dataset.shut!==undefined)d.close()};
 // An invite link carries the room code after the #.
 if(/^#[A-Z2-9]{5}$/i.test(location.hash)){$('joinCode').value=location.hash.slice(1).toUpperCase();$('msg').textContent='You were invited. Add your name, then press Join room.'}
 // Claude's preview pages block player-to-player connections, so offer only what works there.
-if(window.claude||/claude/.test(location.hostname)){for(const e of document.querySelectorAll('.net'))e.hidden=true;$('offline').hidden=false;}
+if(DEMO||window.claude||/claude/.test(location.hostname)){for(const e of document.querySelectorAll('.net'))e.hidden=true;$(DEMO?'demo':'offline').hidden=false}
+welcome();
 // Fixed steps on a timer, so a host in a background tab keeps the match alive.
 let last=performance.now(),acc=0;
 function advance(n){if(n<=last)return;const d=Math.min(1.2,(n-last)/1000);last=n;countdown(d);if(G?.sm>0)G.sm-=d;if(held()){acc=0;return}acc+=d*rate();while(acc>=1/60){acc-=1/60;tick(1/60)}}

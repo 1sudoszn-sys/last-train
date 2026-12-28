@@ -47,7 +47,7 @@ const YARD={song:3,beat:2,name:'Night Yard',sky:1,places:['Start line','Sleeping
  murals:[['Night yard',9190,3090,150,'#35c8ee',-.04],['808',10850,3040,200,'#ff4f93',.05],['No sleep',14480,2560,170,'#ffd42e',-.03,1.7],['Loud',1240,2620,230,'#ff86c0',-.03,1.3],['Night ride',7560,2420,170,'#35c8ee',.02,1.7],['Turn up',2480,980,190,'#9bf25a',-.03,1.7]],
  signs:[['Doors shut behind you',3560,2920],['Carts',5080,3170],['Speaker',7480,3170],['Max speed only',9160,2620],['Doors shut behind you',12040,2920],['Way up',14820,3130],['Old grates',12760,1400],['Max speed tunnel',8000,1290],['Doors shut behind you',4460,1180],['Way down',980,1390]],arrows:[]};
 const MAPS=[CITY,YARD];
-function pickMap(i){i=num(+i,0,MAPS.length-1)|0;if(i===MAPI)return;MAPI=i;useMap(MAPS[i]);PLACES.splice(0,PLACES.length,...MAP.places);TILES.clear();if(READY)build()}
+function pickMap(i){i=DEMO?0:num(+i,0,MAPS.length-1)|0;if(i===MAPI)return;MAPI=i;useMap(MAPS[i]);PLACES.splice(0,PLACES.length,...MAP.places);TILES.clear();if(READY)build()}
 // ---------- its sounds ----------
 Object.assign(SFX,{
  shutter(){hiss(.13,2600,.35,500,1.2);thump(120,.26,.9,.1);crack(.12,900,.5,.1);bell(190,.5,.16,.11,1.41,2.4);hiss(.3,3200,.12,1800,1,.14)},

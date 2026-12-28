@@ -1,0 +1,50 @@
+rules_version = '2';
+// Who may read and write what in Last Train's database. Paste all of this into Firestore > Rules, then press Publish.
+// Everyone can read the leaderboards. You can only write your own scores, and only as fast as somebody could really earn them.
+service cloud.firestore {
+  match /databases/{db}/documents {
+    function mine(uid) { return request.auth != null && request.auth.uid == uid; }
+    function whole(v, lo, hi) { return v is int && v >= lo && v <= hi; }
+    // a lap in thousandths of a second: never faster than the track allows
+    function lap(d, k, lo) { return !(k in d) || whole(d[k], lo, 3600000); }
+    function player(d) {
+      return d.keys().hasOnly(['name', 'ch', 'style', 'wins', 'won', 'l0', 'l1', 'l2', 'trail', 'ride', 'at'])
+        && d.keys().hasAll(['name', 'ch', 'style', 'wins', 'at'])
+        && d.name is string && d.name.matches('^[A-Za-z0-9_]{3,14}$')
+        && !d.name.lower().matches('.*(n[i1]gg|f[a4]gg|k[i1]ke|r[a4]p[e3]|h[i1]tler|n[a4]z[i1]|ch[i1]nk|tr[a4]nny).*')
+        && whole(d.ch, 0, 22) && whole(d.style, 0, 1000000000) && whole(d.wins, 0, 1000000)
+        && whole(d.get('trail', 0), 0, 9) && d.get('ride', false) is bool
+        && lap(d, 'l0', 15000) && lap(d, 'l1', 15000) && lap(d, 'l2', 19000)
+        && d.at == request.time;
+    }
+    match /players/{uid} {
+      allow read: if true;
+      // a new player holds their own name, and brings along what they had before they signed up
+      allow create: if mine(uid) && player(request.resource.data)
+        && request.resource.data.wins == 0 && !('won' in request.resource.data) && request.resource.data.style <= 30000
+        && getAfter(/databases/$(db)/documents/names/$(request.resource.data.name.lower())).data.uid == uid;
+      allow update: if mine(uid) && player(request.resource.data)
+        && request.resource.data.name == resource.data.name
+        && request.resource.data.style >= resource.data.style
+        && request.resource.data.style - resource.data.style <= 6000
+        && request.resource.data.style - resource.data.style <= 30 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000
+        // one win at a time, and a match to three crowns takes at least 40 seconds
+        && (request.resource.data.wins == resource.data.wins && request.resource.data.get('won', null) == resource.data.get('won', null)
+          || request.resource.data.wins == resource.data.wins + 1 && request.resource.data.won == request.time
+            && (!('won' in resource.data) || request.time > resource.data.won + duration.value(40, 's')));
+      allow delete: if mine(uid);
+      // your friends list is yours alone
+      match /friends/{friend} {
+        allow read, delete: if mine(uid);
+        allow write: if mine(uid) && friend != uid && request.resource.data.keys().hasOnly(['at']) && exists(/databases/$(db)/documents/players/$(friend));
+      }
+    }
+    // one player per name, whatever the capital letters
+    match /names/{name} {
+      allow get: if true;
+      allow create: if request.auth != null && request.resource.data.keys().hasOnly(['uid']) && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(db)/documents/players/$(request.auth.uid)).data.name.lower() == name;
+      allow delete: if mine(resource.data.uid);
+    }
+  }
+}

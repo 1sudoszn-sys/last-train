@@ -5,7 +5,7 @@ const TRAILS=[{n:'Speed streak',at:0},{n:'Fresh paint',at:600,k:'drip'},{n:'Thre
 // one trail is a present for finishing First Ride, and no number of points buys it
 const has=r=>r.gift?lget('lt-ride','')==='2':r.at<=STYLE;
 let STYLE=num(+lget('lt-style',0),0,1e9)|0,TRAIL=num(+lget('lt-trail',0),0,TRAILS.length-1)|0;if(!has(TRAILS[TRAIL]))TRAIL=0;
-const bank=()=>lset('lt-style',STYLE),earned=()=>G.pts?'. You earned '+G.pts+' style points.':'';
+const bank=()=>{lset('lt-style',STYLE);save()},earned=()=>G.pts?'. You earned '+G.pts+' style points.':'';
 function style(p,n){if(!G||!p||p.bot||p.id!==me&&!p.inp||lone()&&easy())return;const was=STYLE;STYLE+=n;G.pts+=n;G.stN=G.time-(G.stT??-9)<1.2?G.stN+n:n;G.stT=G.time;
  const r=TRAILS.find(r=>r.at>was&&r.at<=STYLE);if(r){bank();sfx('best');banner('New trail: '+r.n,2.4)}}
 // q: where the racer has been, newest first, as [x, y, time]. w: half the width.
@@ -25,7 +25,7 @@ function paint(c,q,i,col,t,w=25){const n=q.length,T=TRAILS[i],W=j=>w*Math.min(1,
 // ---------- the pick screen's own settings ----------
 function options(){for(const k of['map','rule'])$(k).disabled=role==='client';$('map').textContent='Track: '+MAP.name;$('rule').textContent='Rules: '+RULES[RULE];$('rule').hidden=lone();const nx=TRAILS.find(r=>r.at>STYLE);$('trail').firstChild.textContent='Trail: '+TRAILS[TRAIL].n;$('style').textContent=STYLE.toLocaleString('en')+' style points. '+(nx?nx.n+' trail at '+nx.at.toLocaleString('en')+'.':'Every trail unlocked.');
  const c=$('trailPic').getContext('2d'),q=[];c.clearRect(0,0,150,48);for(let i=0;i<26;i++)q.push([138-i*5,20+Math.sin(i*.3)*4,9-i*.02]);if(TRAIL)paint(c,q,TRAIL,CH[pick].tag,9,11);else{const f=c.createLinearGradient(138,0,10,0);f.addColorStop(0,CH[pick].tag);f.addColorStop(1,CH[pick].tag+'00');c.fillStyle=f;c.beginPath();c.moveTo(138,10);c.lineTo(8,24);c.lineTo(138,34);c.fill()}}
-function cycle(k){if(G||role==='client'&&k!=='trail')return;if(k==='map'){pickMap((MAPI+1)%MAPS.length);lset('lt-map',MAPI)}else if(k==='rule'){RULE=(RULE+1)%RULES.length;lset('lt-rule',RULE)}else{do TRAIL=(TRAIL+1)%TRAILS.length;while(!has(TRAILS[TRAIL]));lset('lt-trail',TRAIL)}sfx('dial');tellPick()}
+function cycle(k){if(G||role==='client'&&k!=='trail')return;if(k==='map'){if(DEMO){sfx('error');return say(MAPS.slice(1).map(m=>m.name).join(' and ')+' are in the full game. It is free.')}pickMap((MAPI+1)%MAPS.length);lset('lt-map',MAPI)}else if(k==='rule'){RULE=(RULE+1)%RULES.length;lset('lt-rule',RULE)}else{do TRAIL=(TRAIL+1)%TRAILS.length;while(!has(TRAILS[TRAIL]));lset('lt-trail',TRAIL)}sfx('dial');tellPick()}
 for(const k of['map','rule','trail'])$(k).onclick=()=>cycle(k);
 // ---------- friends on one screen: every controller, and each half of the keyboard, is a player of its own ----------
 const KEY2={KeyA:['wasd','l'],KeyD:['wasd','r'],KeyW:['wasd','jump'],Space:['wasd','jump'],KeyS:['wasd','down'],KeyF:['wasd','hook'],KeyG:['wasd','boost'],KeyE:['wasd','item'],KeyQ:['wasd','sp'],
@@ -33,7 +33,7 @@ const KEY2={KeyA:['wasd','l'],KeyD:['wasd','r'],KeyW:['wasd','jump'],Space:['was
  MENU2={l:'l',r:'r',jump:'u',down:'d',hook:'ok',boost:'ok',item:'back',sp:'back'},PADW=[];
 function party(){left=allIn()?left||3:0;$('lock').hidden=true;$('start').hidden=roster.length<2;$('roomNote').textContent=left?'Doors closing...':roster.length<2?'Press any key or button to join. A, W, S, D is one player, the arrow keys are another, and so is every controller.':'Lock in with F, K or A on a controller. Leave with E, I or B. The race starts when everyone is in.'}
 function partyDo(dev,a){if(G||$('room').hidden)return;let q=roster.find(r=>r.dev===dev);
- if(!q){if(roster.length>3)return sfx('error');const n=[1,2,3,4].find(n=>!roster.some(r=>r.id==='p'+n));q={id:'p'+n,name:'P'+n,ch:(pick+n*3-3)%NCH,ok:false,tr:TRAIL,dev};roster=[...roster,q].sort((a,b)=>a.id<b.id?-1:1);sfx('join')}
+ if(!q){if(roster.length>3)return sfx('error');const n=[1,2,3,4].find(n=>!roster.some(r=>r.id==='p'+n));q={id:'p'+n,name:'P'+n,ch:(pick+n*3-3)%PICKS,ok:false,tr:TRAIL,dev};roster=[...roster,q].sort((a,b)=>a.id<b.id?-1:1);sfx('join')}
  else if(a==='back'){if(q.ok){q.ok=false;sfx('unlock')}else{roster=roster.filter(r=>r!==q);sfx('leave')}}
  else if(a==='ok'){if(!q.ok){q.ok=true;sfx('lock');sfx('tag'+q.ch,undefined,1,.2)}}
  else if(!q.ok&&MENU2){q.ch=next(q.ch,a==='l'?-1:a==='r'?1:0,a==='u'?-1:a==='d'?1:0);sfx('move')}

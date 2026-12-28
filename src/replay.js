@@ -2,7 +2,7 @@
 // The last second and a bit is kept as light copies of the race. The replay runs those copies through the same drawing as the race itself.
 const KEEP=1.15,REC=[];
 function record(){if(lone()||G.phase!=='run'||G.time<0){REC.length=0;return}const ids=o=>({...o,by:o.by?.id,q:o.q?.id,p:o.p?.slice()}),own=o=>({...o});
- if(!(REC.at(-1)?.time>G.time-1/31)){REC.push({time:G.time,cx:G.cx,cy:G.cy,stop:G.stop&&{...G.stop},ps:G.ps.map(({A,tr,wn,last,...p})=>({...p,hk:p.hk&&{...p.hk}})),atk:G.atk.map(ids),fly:G.fly.map(ids),pulse:G.pulse.map(ids),rings:G.rings.map(own),merch:G.merch.map(own),fires:G.fires.map(own),zones:G.zones.map(own)});while(REC[0].time<G.time-KEEP)REC.shift()}
+ if(!(REC.at(-1)?.time>G.time-1/31)){REC.push({n:G.n,box:G.box.slice(),part:G.part.slice(),time:G.time,cx:G.cx,cy:G.cy,stop:G.stop&&{...G.stop},ps:G.ps.map(({A,tr,wn,last,...p})=>({...p,hk:p.hk&&{...p.hk}})),atk:G.atk.map(ids),fly:G.fly.map(ids),pulse:G.pulse.map(ids),rings:G.rings.map(own),merch:G.merch.map(own),fires:G.fires.map(own),zones:G.zones.map(own)});keepShot(REC.at(-1));while(REC[0].time<G.time-KEEP)REC.shift()}
  // half a second after something lands, that is the clip to show if it turns out to be the end
  for(const p of G.ps)if((p.id===me||p.inp)&&p.last&&!p.last.clip&&G.time>p.last.t+.45)p.last.clip=REC.slice()}
 const JOKE={wall:['That wall never saw you coming. You never saw it either.','You stopped to enjoy the artwork.','No parking on the platform.'],tank:['A full tank of boost, and nowhere to be.','You were saving that boost for a special day.'],item:['That power-up was still in the wrapper.'],high:['Lovely view up there. The race was downstairs.'],low:['Wrong floor. The race was upstairs.'],
@@ -15,9 +15,12 @@ function replay(p){if(!(p.id===me&&KO!==2||p.inp)||lone())return;const L=p.last&
 // real seconds into the replay -> the moment of the race. Slow, and it holds its breath as the hit lands
 const SLOW=.6,HANG=.22,moment=(c,u)=>{const a=(c.hit-c.clip[0].time)/SLOW;return u<a?c.clip[0].time+u*SLOW:u<a+HANG&&!c.lost?c.hit:c.hit+(u-a-(c.lost?0:HANG))*SLOW};
 const span=c=>(c.clip.at(-1).time-c.clip[0].time)/SLOW+(c.lost?.2:HANG);
-function scene2(c,x,y,w,h,dt,t){const T=Math.min(moment(c,Math.max(0,calm?(c.hit-c.clip[0].time)/SLOW:c.t)),c.clip.at(-1).time),i=num(c.clip.findIndex(s=>s.time>T)-1,0,c.clip.length-2),a=c.clip[i<0?c.clip.length-2:i],b=c.clip[c.clip.indexOf(a)+1],k=sat((T-a.time)/(b.time-a.time||1)),F=c.F||={quiet:1,fx:[],pops:[],cuts:[],phase:'run',shake:0,sm:0,msgT:0,ps:a.ps.map(()=>({}))};
- const step=Math.max(0,T-(c.was??T));c.was=T;F.ps.forEach((p,j)=>{Object.assign(p,a.ps[j]);const q=b.ps[j];if(Math.hypot(q.x-p.x,q.y-p.y)<150){p.x=mix(p.x,q.x,k);p.y=mix(p.y,q.y,k)}});
- const at=id=>F.ps.find(p=>p.id===id),link=(o,l)=>({...o,by:at(o.by),q:at(o.q),t:o.t+l*(T-a.time)}),me2=at(c.id);if(!me2)return;Object.assign(F,{time:T,box:G.box,part:G.part,stop:a.stop,atk:a.atk.map(o=>link(o,1)),fly:a.fly.map(o=>link(o,-1/SPD)),pulse:a.pulse.map(o=>link(o,1/SPD)),rings:a.rings,merch:a.merch,fires:a.fires,zones:a.zones});
+// puts the race back the way it was at T, between two kept moments
+const blank=a=>({quiet:1,fx:[],pops:[],cuts:[],phase:'run',shake:0,sm:0,msgT:0,ps:a.ps.map(()=>({}))});
+function relive(F,a,b,k,T){F.ps.length=Math.min(F.ps.length,a.ps.length);a.ps.forEach((s,j)=>{const p=F.ps[j]||(F.ps[j]={});Object.assign(p,s);const q=b.ps.find(q=>q.id===s.id);if(q&&Math.hypot(q.x-p.x,q.y-p.y)<150){p.x=mix(p.x,q.x,k);p.y=mix(p.y,q.y,k)}});
+ const at=id=>F.ps.find(p=>p.id===id),link=(o,l)=>({...o,by:at(o.by),q:at(o.q),t:o.t+l*(T-a.time)});Object.assign(F,{time:T,box:a.box,part:a.part,stop:a.stop,atk:a.atk.map(o=>link(o,1)).filter(o=>o.by&&o.t<o.m.c+o.m.d),fly:a.fly.map(o=>link(o,-1/SPD)).filter(o=>o.by&&o.q),pulse:a.pulse.map(o=>link(o,1/SPD)).filter(o=>o.by),rings:a.rings,merch:a.merch,fires:a.fires,zones:a.zones})}
+function scene2(c,x,y,w,h,dt,t){const T=Math.min(moment(c,Math.max(0,calm?(c.hit-c.clip[0].time)/SLOW:c.t)),c.clip.at(-1).time),i=num(c.clip.findIndex(s=>s.time>T)-1,0,c.clip.length-2),a=c.clip[i<0?c.clip.length-2:i],b=c.clip[c.clip.indexOf(a)+1],k=sat((T-a.time)/(b.time-a.time||1)),F=c.F||=blank(a);
+ const step=Math.max(0,T-(c.was??T));c.was=T;relive(F,a,b,k,T);const me2=F.ps.find(p=>p.id===c.id);if(!me2)return;
  if(!c.lost&&!c.done&&T>=c.hit){c.done=1;F.fx.push({x:me2.x,y:me2.y-40,vx:0,vy:0,gr:0,r:210,t:0,d:.7,kind:'wave',col:'#ff4b3e'})}
  // stay on the racer, and lean in as it lands
  const X=me2.x+(c.lost?120*(me2.vx<0?-1:1):0),Y=me2.y-125;c.X=c.X===undefined?X:mix(c.X,X,Math.min(1,dt*9));c.Y=c.Y===undefined?Y:mix(c.Y,Y,Math.min(1,dt*9));const W=mix(880,660,c.lost?0:ease(sat(1-Math.abs(T-c.hit)/.3))),H=W*h/w,z=w/W,L=c.X-W/2,U=num(c.Y-H/2,0,MH-H),keep=[G,VW,VH,HD];

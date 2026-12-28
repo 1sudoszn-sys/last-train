@@ -1,0 +1,84 @@
+// ---------- accounts and leaderboards: plain requests to Google's Firebase, no library ----------
+// Both of these are meant to be public. server/firestore.rules decides who may write what.
+const FB={key:'',id:''},API={auth:'https://identitytoolkit.googleapis.com/v1/accounts:',tok:'https://securetoken.googleapis.com/v1/token',db:'https://firestore.googleapis.com/v1/'};
+const accounts=()=>!DEMO&&!!FB.key&&!window.claude&&!/claude/.test(location.hostname);
+// ME: your public player, as the server last had it. AUTH: the pass that proves it is you. SKEW: the server's clock minus this one
+let ME=null,AUTH=null,SKEW=0;const kept=(k,d)=>{try{return JSON.parse(lget(k,''))||d}catch{return d}},LAPMIN=[15000,15000,19000],lapKey=i=>'lt-best2'+(i||'');
+const SORRY={EMAIL_EXISTS:'That email already has an account. Log in instead.',INVALID_LOGIN_CREDENTIALS:"That email and password don't match.",EMAIL_NOT_FOUND:"That email and password don't match.",INVALID_PASSWORD:"That email and password don't match.",INVALID_EMAIL:'Check the email address.',MISSING_EMAIL:'Type your email first.',WEAK_PASSWORD:'Use at least 8 characters.',PASSWORD_DOES_NOT_MEET_REQUIREMENTS:'Use a longer password, with letters and numbers.',TOO_MANY_ATTEMPTS_TRY_LATER:'Too many tries. Wait a few minutes.',USER_DISABLED:'This account is switched off.',CREDENTIAL_TOO_OLD_LOGIN_AGAIN:'Log out and back in first, then delete it.',NAME_TAKEN:'Someone already has that name. Try another.',NAME_BAD:"That name isn't allowed. Try another.",LOGIN:'Log in again, please.',RESOURCE_EXHAUSTED:'Too many people looked today. Try again tomorrow.',NOBODY:'No player has that name.',SELF:"That's you."};
+const sorry=e=>SORRY[e.message]||"Couldn't reach the server. Check your internet connection and try again.";
+async function fb(url,body,t,method='POST'){const r=await fetch(url,{method,headers:{...body?{'content-type':'application/json'}:{},...t?{authorization:'Bearer '+t}:{}},body:body&&JSON.stringify(body),signal:AbortSignal.timeout?.(12000)}),j=await r.json().catch(()=>null);
+ if(!r.ok){const e=(Array.isArray(j)?j[0]:j)?.error;throw Error(/^[A-Z_]{5,}/.exec(e?.message)?.[0]||e?.status||'HTTP'+r.status)}return j}
+const base2=()=>'projects/'+FB.id+'/databases/(default)/documents',docs=(q,body,t,m)=>fb(API.db+base2()+q+(q.includes('?')?'&':'?')+'key='+FB.key,body,t,m);
+const fval=v=>typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{integerValue:String(v)},vals=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,fval(v)]));
+const plain=d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields||{}){const[t,v]=Object.entries(d.fields[k])[0];o[k]=t==='integerValue'?+v:v}return o};
+const stamp=k=>({fieldPath:k,setToServerValue:'REQUEST_TIME'}),plus=(k,n)=>({fieldPath:k,increment:fval(n)}),at2=p=>base2()+'/'+p;
+function keepAuth(id,r,t,secs){AUTH={id,r,t,till:Date.now()+secs*1e3};lset('lt-auth',JSON.stringify({id,r}))}
+// a pass lasts an hour, then the longer one that is kept on this computer gets a new one
+async function pass(){if(!AUTH)throw Error('LOGIN');if(AUTH.t&&AUTH.till>Date.now()+6e4)return AUTH.t;
+ const r=await fetch(API.tok+'?key='+FB.key,{method:'POST',headers:{'content-type':'application/x-www-form-urlencoded'},body:new URLSearchParams({grant_type:'refresh_token',refresh_token:AUTH.r}),signal:AbortSignal.timeout?.(12000)}),j=await r.json().catch(()=>null);
+ if(r.status===400){logOut();throw Error('LOGIN')}if(!r.ok||!j)throw Error('HTTP');keepAuth(j.user_id,j.refresh_token,j.id_token,+j.expires_in);return AUTH.t}
+async function players(ids){if(!ids.length)return[];const l=await docs(':batchGet',{documents:ids.map(i=>at2('players/'+i))});if(l[0]?.readTime)SKEW=Date.parse(l[0].readTime)-Date.now();return l.filter(d=>d.found).map(d=>plain(d.found))}
+const idOf=n=>docs('/names/'+n.toLowerCase(),null,null,'GET').then(d=>d.fields.uid.stringValue,e=>{if(e.message==='NOT_FOUND')return'';throw e});
+const goodName=n=>/^[A-Za-z0-9_]{3,14}$/.test(n);
+// ---------- your player ----------
+// What the account holds replaces what this computer had. extra: style points earned here that never got sent
+function adopt(p,extra=0){ME={...p,owe:p.owe|0};STYLE=p.style+extra;lset('lt-style',STYLE);for(let i=0;i<3;i++)lset(lapKey(i),p['l'+i]?p['l'+i]/1000:'');if(p.ride)lset('lt-ride','2');TRAIL=has(TRAILS[p.trail|0]||{at:1/0})?p.trail|0:0;lset('lt-trail',TRAIL);keepMe();who()}
+const keepMe=()=>lset('lt-me',JSON.stringify(ME));
+async function makePlayer(name){if(!goodName(name))throw Error('NAME_BAD');const id=AUTH.id,f={name,ch:pick,style:Math.min(STYLE,30000),wins:0,trail:TRAIL,ride:lget('lt-ride','')==='2'};for(let i=0;i<3;i++){const b=Math.round(+lget(lapKey(i),0)*1000);if(b>=LAPMIN[i])f['l'+i]=b}
+ const fresh={currentDocument:{exists:false}};try{await docs(':commit',{writes:[{update:{name:at2('players/'+id),fields:vals(f)},updateTransforms:[stamp('at')],...fresh},{update:{name:at2('names/'+name.toLowerCase()),fields:vals({uid:id})},...fresh}]},await pass())}
+ catch(e){throw/EXISTS|PRECONDITION/.test(e.message)?Error('NAME_TAKEN'):e.message==='PERMISSION_DENIED'?Error('NAME_BAD'):e}
+ adopt((await players([id]))[0]||{id,...f},Math.max(0,STYLE-f.style))}
+async function signUp(email,password,name){if(!goodName(name))throw Error('NAME_BAD');if(await idOf(name))throw Error('NAME_TAKEN');const j=await fb(API.auth+'signUp?key='+FB.key,{email,password,returnSecureToken:true});keepAuth(j.localId,j.refreshToken,j.idToken,+j.expiresIn);await makePlayer(name)}
+// false: the login is right, but it still needs a player name
+async function logIn(email,password){const j=await fb(API.auth+'signInWithPassword?key='+FB.key,{email,password,returnSecureToken:true});keepAuth(j.localId,j.refreshToken,j.idToken,+j.expiresIn);const[p]=await players([j.localId]);if(p)adopt(p);return!!p}
+function logOut(){AUTH=ME=null;clearTimeout(saving);for(const k of['lt-auth','lt-me'])lset(k,'');STYLE=TRAIL=0;lset('lt-style',0);lset('lt-trail',0);for(let i=0;i<3;i++)lset(lapKey(i),'');if(lget('lt-ride','')==='2')lset('lt-ride','1');who()}
+async function deleteMe(){const t=await pass(),{id,name}=ME,l=await friendIds();await fb(API.auth+'delete?key='+FB.key,{idToken:t});await docs(':commit',{writes:[...l.map(f=>({delete:at2('players/'+id+'/friends/'+f)})),{delete:at2('names/'+name.toLowerCase())},{delete:at2('players/'+id)}]},t).catch(()=>{});logOut()}
+// Everything worth keeping is sent a moment after it happens, all together. Whatever the server turns down waits for the next time
+let saving=0,sending=false;const save=(ms=1500)=>{if(ME&&accounts()){keepMe();clearTimeout(saving);saving=setTimeout(push,ms)}};
+async function push(){if(!ME)return;if(sending)return save();const p=ME,secs=(Date.now()+SKEW-Date.parse(p.at||0))/1e3-1,f={},t=[],add=num(STYLE-p.style,0,Math.min(6000,Math.floor(30*secs))),ride=lget('lt-ride','')==='2';
+ if(pick!==p.ch)f.ch=pick;if(TRAIL!==(p.trail|0))f.trail=TRAIL;if(ride&&!p.ride)f.ride=true;for(let i=0;i<3;i++){const b=Math.round(+lget(lapKey(i),0)*1000);if(b>=LAPMIN[i]&&!(p['l'+i]<=b))f['l'+i]=b}
+ if(add)t.push(plus('style',add));if(p.owe)t.push(plus('wins',1),stamp('won'));if(!t.length&&!Object.keys(f).length)return;sending=true;
+ try{const r=await docs(':commit',{writes:[{update:{name:at2('players/'+p.id),fields:vals(f)},updateMask:{fieldPaths:Object.keys(f)},updateTransforms:[...t,stamp('at')],currentDocument:{exists:true}}]},await pass());Object.assign(p,f,{style:p.style+add,at:r.commitTime});if(p.owe){p.wins++;p.owe--}if(p===ME){keepMe();TOPS={}}}
+ catch(e){if(e.message==='PERMISSION_DENIED'&&ME===p)await fresh().catch(()=>{})}finally{sending=false}if(ME===p&&(p.owe||STYLE-p.style>50))save(45000)}
+// the same account may have played somewhere else since
+async function fresh(){const p=ME,laps=[0,1,2].map(i=>+lget(lapKey(i),0)),tr=TRAIL,[q]=await players([AUTH.id]);if(p!==ME||!q)return;adopt({...q,owe:p.owe},Math.max(0,STYLE-p.style));
+ laps.forEach((b,i)=>{if(b&&!(q['l'+i]<=Math.round(b*1000)))lset(lapKey(i),b)});if(has(TRAILS[tr])){TRAIL=tr;lset('lt-trail',tr)}}
+// ---------- the login window ----------
+let acctMode='in',after=null;
+function who(){const on=accounts();$('acct').hidden=$('boards').hidden=!on;$('acct').textContent=ME?ME.name:'Log in';if(on){$('name').disabled=!!ME;$('name').value=ME?ME.name:lget('lt-name','')}if(!$('room').hidden)options()}
+function acctView(m,t=''){acctMode=m;const f=(k,on)=>{$(k).closest('label').hidden=!on;$(k).disabled=!on};f('mail',m==='in'||m==='up');f('pw',m==='in'||m==='up');f('pname',m==='up'||m==='name');f('age',m==='up');$('acctForm').hidden=m==='me';$('acctMe').hidden=m!=='me';
+ $('acctH').textContent={in:'Log in',up:'Make an account',name:'Pick a player name',me:ME?.name}[m];$('acctGo').textContent={in:'Log in',up:'Make an account',name:'Save'}[m]||'';$('acctSwap').textContent=m==='up'?'I have an account':'Make an account';$('acctSwap').hidden=m==='name';$('acctForgot').hidden=m!=='in';$('acctFine').hidden=m!=='up';$('pw').autocomplete=m==='up'?'new-password':'current-password';$('acctMsg').textContent=t;$('acctDel').textContent='Delete account';
+ if(m==='me')$('acctStats').textContent=[ME.style.toLocaleString('en')+' style points',ME.wins+(ME.wins===1?' online win':' online wins'),...MAPS.map((a,i)=>ME['l'+i]?a.name+' '+(ME['l'+i]/1000).toFixed(2)+' s':'')].filter(Boolean).join('. ')+'.'}
+function openAcct(why='',then=null){after=then;$('acctWhy').textContent=why;$('acctWhy').hidden=!why;acctView(ME?'me':AUTH?'name':'in');if(!$('dAcct').open)$('dAcct').showModal()}
+// online play needs an account. Once you are in, it carries on with what you pressed
+const gate=f=>()=>{wake();accounts()&&!ME?openAcct('Log in or make an account to play online. It saves your progress, too.',f):f()};
+$('acct').onclick=()=>openAcct();$('acctSwap').onclick=()=>acctView(acctMode==='up'?'in':'up');
+$('acctForm').onsubmit=async e=>{e.preventDefault();const go=$('acctGo');if(go.disabled)return;go.disabled=true;$('acctMsg').textContent='One moment...';const m=acctMode;let t='',next2='';
+ try{if(m==='in'){if(!await logIn($('mail').value.trim(),$('pw').value))next2='name'}else if(m==='up')await signUp($('mail').value.trim(),$('pw').value,$('pname').value.trim());else await makePlayer($('pname').value.trim())}
+ catch(x){t=sorry(x);if(m==='up'&&AUTH&&!ME)next2='name'}
+ go.disabled=false;if(ME){$('pw').value='';sfx('best');$('dAcct').close();const f=after;after=null;f?f():say('Welcome, '+ME.name+'.')}else{if(t)sfx('error');acctView(next2||m,t)}};
+$('acctForgot').onclick=async()=>{const email=$('mail').value.trim();try{if(!email)throw Error('MISSING_EMAIL');await fb(API.auth+'sendOobCode?key='+FB.key,{requestType:'PASSWORD_RESET',email});$('acctMsg').textContent='If that email has an account, a reset link is on its way. Check your spam folder too.'}catch(x){$('acctMsg').textContent=/NOT_FOUND/.test(x.message)?'If that email has an account, a reset link is on its way. Check your spam folder too.':sorry(x)}};
+$('acctOut').onclick=async()=>{clearTimeout(saving);await push();logOut();$('dAcct').close();say('You logged out. Your progress is safe in your account.')};
+$('acctDel').onclick=async()=>{const b=$('acctDel');if(!/again/.test(b.textContent))return b.textContent='Press again to delete it for good';b.disabled=true;try{await deleteMe();$('dAcct').close();say('Your account and scores are deleted.')}catch(x){$('acctStats').textContent=sorry(x)}b.disabled=false};
+// ---------- leaderboards ----------
+const BOARDS=[...MAPS.map((m,i)=>[m.name+', best lap','l'+i]),['Online wins','wins'],['Style points','style']],TOPN=25;let TOPS={},bWho='all',bTurn=0;
+const isLap=k=>k[0]==='l',shown=(k,v)=>isLap(k)?(v/1000).toFixed(2)+' s':v.toLocaleString('en');
+// one look at a board costs up to 25 reads, and a day has 50,000 for free, so look again after a minute at the soonest
+async function top25(k){const c=TOPS[k];if(c&&Date.now()-c.at<6e4)return c.l;const l=(await docs(':runQuery',{structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:k},direction:isLap(k)?'ASCENDING':'DESCENDING'}],limit:TOPN}})).filter(r=>r.document).map(r=>plain(r.document)).filter(p=>p[k]>0);TOPS[k]={at:Date.now(),l};return l}
+async function rankOf(k){const r=await docs(':runAggregationQuery',{structuredAggregationQuery:{structuredQuery:{from:[{collectionId:'players'}],where:{fieldFilter:{field:{fieldPath:k},op:isLap(k)?'LESS_THAN':'GREATER_THAN',value:fval(ME[k])}}},aggregations:[{alias:'n',count:{}}]}});return+r[0].result.aggregateFields.n.integerValue+1}
+const friendIds=async()=>((await docs('/players/'+ME.id+'/friends?pageSize=100',null,await pass(),'GET')).documents||[]).map(d=>plain(d).id);
+async function befriend(n){if(!goodName(n))throw Error('NOBODY');const id=await idOf(n);if(!id)throw Error('NOBODY');if(id===ME.id)throw Error('SELF');await docs(':commit',{writes:[{update:{name:at2('players/'+ME.id+'/friends/'+id),fields:{}},updateTransforms:[stamp('at')]}]},await pass())}
+const unfriend=async id=>docs(':commit',{writes:[{delete:at2('players/'+ME.id+'/friends/'+id)}]},await pass());
+async function board(t=''){const n=++bTurn,k=$('bKind').value,fr=bWho==='friends',say2=s=>{if(n===bTurn)$('bMsg').textContent=s};for(const b of $('bWho').children)b.setAttribute('aria-checked',b.dataset.who===bWho);$('fAdd').hidden=!fr||!ME;$('bList').replaceChildren();if(fr&&!ME)return say2('Log in to see how your friends are doing.');say2(t||'Loading...');
+ try{let l;if(fr){l=(await players([ME.id,...await friendIds()])).sort((a,b)=>isLap(k)?(a[k]||1/0)-(b[k]||1/0):(b[k]|0)-(a[k]|0))}else l=await top25(k);
+  let my=0;if(!fr&&ME?.[k]>0&&!l.some(p=>p.id===ME.id))my=await rankOf(k);if(n!==bTurn)return;
+  say2(t||(l.length?fr&&l.length<2?'Add a friend by their player name to race them for the top.':'':'Nobody is on this board yet. Be the first.'));const row=(p,i)=>{const li=document.createElement('li'),c=document.createElement('canvas'),s=(q,x)=>{const e=document.createElement(q);e.textContent=x;return e};c.width=c.height=88;c.getContext('2d').drawImage(headIcon(num(p.ch,0,NCH-1)|0),0,0,88,88);li.classList.toggle('me',p.id===ME?.id);li.append(s('b',p[k]>0?i:'-'),c,s('span',String(p.name).slice(0,14)),s('em',p[k]>0?shown(k,p[k]):'No score yet'));
+   if(fr&&p.id!==ME.id){const x=s('button','Remove');x.className='go dim';x.setAttribute('aria-label','Remove '+p.name);x.onclick=async()=>{try{await unfriend(p.id);board()}catch(e){say2(sorry(e))}};li.append(x)}return li};
+  // the same score is the same place
+  let r=0;l.forEach((p,i)=>{if(!i||p[k]!==l[i-1][k])r=i+1;$('bList').append(row(p,r))});if(my)$('bList').append(row(ME,my))}
+ catch(e){say2(sorry(e))}}
+$('bKind').append(...BOARDS.map(([n,k])=>new Option(n,k)));$('bKind').onchange=()=>board();for(const b of $('bWho').children)b.onclick=()=>{bWho=b.dataset.who;board()};
+$('boards').onclick=()=>{$('bKind').value='l'+MAPI;$('dBoard').showModal();if(ME&&!ME.owe)clearTimeout(saving),push().then(()=>board());else board()};
+$('fAdd').onsubmit=async e=>{e.preventDefault();const n=$('fName').value.trim();try{await befriend(n);$('fName').value='';sfx('best');board(n+' is on your list.')}catch(x){sfx('error');$('bMsg').textContent=sorry(x)}};
+// back again: show what we knew, then ask the server
+function welcome(){if(!accounts())return who();AUTH=kept('lt-auth',null);const p=kept('lt-me',null);if(!AUTH?.r)AUTH=null;if(AUTH&&p?.id===AUTH.id){ME=p;fresh().then(()=>save(),()=>{})}who()}

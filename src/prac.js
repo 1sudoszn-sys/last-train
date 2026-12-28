@@ -3,7 +3,7 @@
 const PLACES=[...CITY.places],
  RATE=[.5,.75,1,1.25,1.5],PACE=[.8,.92,1.02,1.12],GIFTS=Object.keys(ITEMS),NAMES=CH.map(k=>k.n),
  PR0={at:0,spd:2,mo:0,boost:0,sp:0,item:0,safe:0,train:0,mode:1,n:0,who:0,lvl:1,dodge:0,fight:0,gift:0},
- SIDES=[[['ch','Racer',NAMES],['at','Start from',PLACES],['spd','Game speed',RATE.map(r=>r*100+'%')],['mo','Your speed',['Builds up','Always max']],['boost','Boost',['Runs out','Never runs out']],['sp','Special move',['Recharges','Always ready']],['item','Power-up',['From mixtapes',...GIFTS.map(k=>ITEMS[k])]],['safe','When you get hit',['You fall','Nothing happens']],['train','Trains',['On','Off']]],
+ SIDES=[[['ch','Racer',NAMES.slice(0,PICKS)],['at','Start from',PLACES],['spd','Game speed',RATE.map(r=>r*100+'%')],['mo','Your speed',['Builds up','Always max']],['boost','Boost',['Runs out','Never runs out']],['sp','Special move',['Recharges','Always ready']],['item','Power-up',['From mixtapes',...GIFTS.map(k=>ITEMS[k])]],['safe','When you get hit',['You fall','Nothing happens']],['train','Trains',['On','Off']]],
   [['n','How many',['1','2','3']],['who','Racer',['Mixed',...NAMES]],['lvl','Their speed',['Slow','Medium','Fast','Very fast']],['dodge','Dodge attacks',['Never','Sometimes','Always']],['fight','Attack',['Never','With specials','With power-ups','With both']],['gift','Their power-up',['Random',...GIFTS.map(k=>ITEMS[k])]]]],
  MODES=['Nobody','Stand still','Hop and slide','Race you'],LEN={...Object.fromEntries(SIDES.flat().map(([k,,l])=>[k,l.length])),mode:4};
 // KO: a real race against the computer, with the frame, the rounds and rivals who fight anyone. It keeps its own settings.
