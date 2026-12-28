@@ -130,7 +130,7 @@ function bolt(f,t){const q=f.q,k=1-sat(f.t/f.d),u=.06-f.t,x=u>0?f.X??=q.x:q.x,y=
 // smoke bursts out from the ground, keeps rolling, and thins as it lifts off
 function smoke(z,t){const u=5-z.t,e=1-sat(z.t/1.1),A=(z.by===me?.5:mix(.93,.08,sat(G.fog*1.3)))*(1-e*e);for(let i=0;i<14;i++){const v=u-i*.022;if(v<=0)continue;const a=i*2.4+t*.05*(i%2?1:-1),b=over(v/.55),r=(i?190:0)*(i%3?1:.6)*b*(1+e*.2),x=z.x+Math.cos(a)*r*1.35+Math.sin(t*.9+i)*14,y=mix(z.y-10,z.y-110+Math.sin(a)*r*.62+Math.cos(t*.7+i)*10,sat(v*4))-e*90,R=(104+i%4*16)*Math.max(0,b)*(1+Math.sin(t*1.3+i*1.7)*.05)*(1+e*.25);g.globalAlpha=A;g.fillStyle=i%2?'#9aa1ac':'#858d99';g.beginPath();g.arc(x,y,R,0,7);g.fill();g.globalAlpha=A*.6;g.fillStyle='#b9c0c9';g.beginPath();g.arc(x-R*.22,y-R*.26,R*.55,0,7);g.fill()}g.globalAlpha=1}
 // how close to the edge a racer is: 1 means out
-const edge=(p,z)=>Math.max(Math.abs(p.x-G.cx)/(VW/2*z+40),Math.abs(p.y-30-G.cy)/(VH/2*z+100));
+const far=(p,z)=>[Math.abs(p.x-G.cx)/(VW/2*z+40),Math.abs(p.y-30-G.cy)/(VH/2*z+100)],edge=(p,z)=>Math.max(...far(p,z));
 function danger(m,T,t,dt){const z=zoneAt(T),on=!lone()&&m&&!m.out&&T>0&&G.phase==='run'?sat((edge(m,z)-.6)/.36):0;G.dg=(G.dg||0)+(on-(G.dg||0))*Math.min(1,dt*10);if(G.dg<.03)return;
  if(on&&(G.dgB=(G.dgB||0)-dt)<0){G.dgB=.55-.42*on;sfx('danger',undefined,.4+.6*on)}
  const X=(m.x-G.cx)/(VW/2*z+40),Y=(m.y-30-G.cy)/(VH/2*z+100),side=Math.abs(X)>Math.abs(Y),s=Math.sign(side?X:Y),w=VW/2*z,h=VH/2*z,x0=VW/2-w,y0=VH/2-h,k=G.dg*(calm?1:.72+.28*Math.sin(t*(9+on*14))),D=side?w*.55:h*.6;

@@ -10,7 +10,7 @@ Race cartoon underground rappers through a slimy subway and a train yard at nigh
 
 <a href="https://1sudoszn-sys.github.io/last-train/videos/#mic-drop"><img src="videos/mic-drop.jpg" width="32%" alt="Watch Mic Drop"></a> <a href="https://1sudoszn-sys.github.io/last-train/videos/#hold-the-door"><img src="videos/hold-the-door.jpg" width="32%" alt="Watch Hold the Door"></a> <a href="https://1sudoszn-sys.github.io/last-train/videos/#stop-time"><img src="videos/stop-time.jpg" width="32%" alt="Watch Stop Time"></a>
 
-- Stay in the frame while it closes in. Fall off the edge and you're out, last one left takes the round, and three rounds win the match
+- Stay in the frame. It follows whoever is ahead, up or down, and closes in as the round goes on. Fall behind it and you're out, last one left takes the round, and three rounds win the match
 - Two tracks: Last Stop, a subway with trains to dodge, and Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
 - Play 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
 - House rules: 808s only, always max speed, or no power-ups

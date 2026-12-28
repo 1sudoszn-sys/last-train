@@ -285,19 +285,25 @@ const fire=e=>{applyEv(e);send({m:'ev',e})};
 // ---------- rounds ----------
 const banner=(s,t=2)=>{if(G){G.msg=s;G.msgT=t;G.msgAt=G.time}};
 function racer(d,i){return{id:d.id,name:d.name,ch:d.ch,i,score:0,pt:d.tr|0,dev:d.dev,inp:d.dev?ctl():null,local:d.id===me||solo(),bot:solo()&&d.id!==me&&!d.dev,dummy:solo()&&d.id!==me&&!d.dev&&PR.mode<3}}
-function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0,ct:null,pad:-1})}
+function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0,ct:null,pad:-1,off:0})}
 function resetRound(n){G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.map(()=>0);G.part=[];G.fly=[];G.merch=[];G.atk=[];G.cuts=[];G.stop=null;G.dg=0;G.maxed=0;WIND.length=0;G.zones=[];G.fires=[];G.fog=0;G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
  const o=startPos();G.p0=solo()&&PR.at?o.at:0;G.easy=0;G.trail=[];G.tt=0;
  G.ps.forEach((p,i)=>{const k=(i+n)%G.ps.length*70;spawn(p,o.x+o.f*k,o.y,o.at+k);p.face=o.f});for(const p of G.ps)if(p.dummy)place(p);
- G.cx=num(o.x+o.f*200,VW/2,MW-VW/2);G.cy=num(o.y-200,VH/2,MH-VH/2);Object.assign(inp,ctl());for(const p of G.ps)if(p.inp)Object.assign(p.inp,ctl())}
+ G.cx=num(o.x+o.f*200,VW/2,MW-VW/2);G.cy=num(o.y-200,VH/2,MH-VH/2);G.ld=G.cam=null;Object.assign(inp,ctl());for(const p of G.ps)if(p.inp)Object.assign(p.inp,ctl())}
 function begin(l){HR=lone()?0:RULE;ready=false;left=0;for(const q of roster)q.ok=false;if(solo())l=[...l,...crew()];$('pm').hidden=!solo();$('pm').querySelector('kbd').textContent=KO===2?'Esc':'P';sfx('doors');G={ps:l.map(racer),best:+lget(bk(),0),net:0,pts:0,part:[],over:false};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
 // The frame closes in all through a round. Leave it and you are out. Practice is the only place without it.
 const SHUT=20,lone=()=>solo()&&!KO;
 function zoneAt(t){return lone()||t<SHUT?1:Math.max(.3,1-(t-SHUT)/90)}
 const alive=()=>G.ps.filter(p=>!p.out);let VW=2560,VH=1440;
-// It looks where the leader is going, and holds both the high and the low road for as long as the frame has room for them.
-function camera(dt){const a=alive().filter(p=>!p.bot||KO),z=zoneAt(G.time);if(!a.length)return;const L=a.reduce((m,p)=>p.prog>m.prog?p:m),ax=a.reduce((s,p)=>s+p.x,0)/a.length,ys=a.filter(p=>L.prog-p.prog<1500).map(p=>p.y),lo=Math.min(...ys),hi=Math.max(...ys),r=VH*.36*z,w=(L.dash>0?L.face*740:L.vx||0)+(L.onT?TV:0);
- const tx=num(L.x+(ax-L.x)*.3+num(w*.24*VW/1280,-VW*.13,VW*.13)*z,VW/2*z,MW-VW/2*z),ty=num(num((lo+hi)/2-Math.max(40,150-(hi-lo)*.3),L.y-150-r,L.y+r),VH/2*z,MH-VH/2*z),k=1-Math.exp(-6*dt);G.cx+=(tx-G.cx)*k;G.cy+=(ty-G.cy)*k}
+// It belongs to whoever is ahead, however high or low they are. It only leans, a little, to keep somebody close behind them on the other road in it.
+// Who is ahead changes once they are clearly past, so two racers side by side don't throw it about. Small hops don't move it either.
+function camera(dt){const a=alive().filter(p=>!p.bot||KO),z=zoneAt(G.time),h=VH/2*z,w=VW/2*z;if(!a.length)return;let L=a.reduce((m,p)=>p.prog>m.prog?p:m);if(a.includes(G.ld)&&L.prog-G.ld.prog<80)L=G.ld;
+ const C=G.cam||(G.cam={y:L.y,l:0,vx:0,vy:0}),same=L===G.ld;if(!same){G.ld=L;C.y=L.y}
+ const ys=a.filter(p=>Math.abs(p.x-L.x)<w).map(p=>p.y),lean=num(Math.max(...ys)-L.y+60-h,0,320*z)-num(L.y-Math.min(...ys)+40-h,0,320*z),v=(L.dash>0?L.face*740:L.vx||0)+(L.onT?TV:0);
+ C.l+=(lean-C.l)*Math.min(1,dt*5);if(L.ground||L.rope)C.y+=(L.y-C.y)*Math.min(1,dt*8);C.y=num(C.y,L.y-110*z,L.y+110*z);
+ const tx=num(L.x+num(v*.1,-100,100)*z,w-400,MW-w+400),ty=num(C.y-60+C.l,h,MH-h+300),ff=(t,o)=>same&&Math.abs(t-o)<60?(t-o)/dt:0;
+ // a spring that keeps up with a steady runner without trailing behind, and pans over smoothly when the lead changes
+ C.vx+=(64*(tx-G.cx)+16*(ff(tx,C.tx)-C.vx))*dt;C.vy+=(64*(ty-G.cy)+16*(ff(ty,C.ty)-C.vy))*dt;C.tx=tx;C.ty=ty;G.cx+=C.vx*dt;G.cy+=C.vy*dt}
 function tick(dt){if(!G||G.over)return;for(const p of G.ps){p.ox=p.x;p.oy=p.y}G.ox=G.cx;G.oy=G.cy;readInput();const b=G.time;G.time+=dt;G.msgT-=dt;
  if(G.time<0){if(b===-3||Math.floor(b)!==Math.floor(G.time))sfx('count');inp.jump=inp.cast=inp.use=inp.dash=inp.sp=0;for(const p of G.ps)if(p.inp){p.inp.jump=p.inp.cast=p.inp.use=p.inp.dash=p.inp.sp=0;charge(p,p.inp,dt,true)}else if(p.id===me)charge(p,inp,dt,true);camera(dt);return}
  if(b<0)sfx('go');if(b<SHUT&&G.time>=SHUT&&!lone())banner('The frame is closing in',1.6);
@@ -321,7 +327,8 @@ function tick(dt){if(!G||G.over)return;for(const p of G.ps){p.ox=p.x;p.oy=p.y}G.
 function referee(dt){
  if(G.phase==='won'){if((G.wait-=dt)<0){const w=G.ps.find(p=>p.score>=3);if(w){const s=w.name+' won the match '+G.ps.map(p=>p.score).sort((a,b)=>b-a).join(' to ');send({m:'end',s});finish(s)}else{send({m:'round',n:G.n+1});resetRound(G.n+1)}}return}
  const z=zoneAt(G.time),a=alive();
- if(a.length>1){let worst=null,wd=0;for(const p of a){const d=edge(p,z);if(d>1&&d>wd){wd=d;worst=p}}if(worst)fire({k:'out',id:worst.id})}
+ if(a.length>1){let worst=null,wd=0;for(const p of a){const[x,y]=far(p,z),d=Math.max(x,y);p.off=y>1?p.off+dt:0;if((x>1||p.off>1.5)&&d>wd){wd=d;worst=p}} // left behind is out at once, too high or too low has a moment to get back
+ if(worst)fire({k:'out',id:worst.id})}
  const l=alive();if(l.length<2){const w=l[0];if(w)w.score++;const sc=G.ps.map(p=>[p.id,p.score]);send({m:'rend',w:w?.id,sc});roundWon(w)}}
 function roundWon(w){G.phase='won';G.wait=3;if(w)style(w,w.score>=3?300:150);bank();if(w)for(let i=0;i<5;i++)burst(w.x,w.y-80,10,LINE[i],560);if(w){banner(w.id===me?'You win the round!':w.name+' wins the round',3);sfx(w.id===me||w.inp?'win':'lose')}}
 function finish(s){sfx(!G.ps.some(p=>p.score>=3)?'leave':KO===2&&solo()||mine()?.score>=3?'champ':'beaten');bank();s+=earned();G.over=true;G=null;roomView();say(s)}

@@ -68,7 +68,7 @@ function paintSky(){skyK=K;const z=Math.min(K,.6),W=VW+1100,H=VH+560;SKY=sheet(W
    c.fillStyle=lit;for(let X=x+20;X<x+w-30;X+=38)for(let Y=base-h+26;Y<base-20;Y+=48)if(rnd(1)<.3){c.globalAlpha=rnd(1,.45);c.fillRect(X,Y,17,24)}c.globalAlpha=1;x+=w+rnd(14)}};
  row(c,W,1620,260,640,'#3a2362','#ffc46b',130);row(c,W,1700,170,420,'#291a4d','#ffd98a',170);
  TOWN=sheet(2560*z,900*z);c=TOWN.getContext('2d');c.scale(z,z);row(c,2560,620,120,400,'#191338','#ffb45c',260)}
-function sky(L,U){if(!SKY||skyK!==K)paintSky();const x=L/(MW-VW)*1100,v=U/(MH-VH),z=SKY.width/(VW+1100);g.drawImage(SKY,x*z,v*540*z,VW*z,VH*z,L,U,VW,VH);
+function sky(L,U){if(!SKY||skyK!==K)paintSky();const x=num(L/(MW-VW),0,1)*1100,v=num(U/(MH-VH),0,1),z=SKY.width/(VW+1100);g.drawImage(SKY,x*z,v*540*z,VW*z,VH*z,L,U,VW,VH);
  const y=U+1020+(1-v)*900;if(y<U+VH)for(let X=L-(L*.32)%2560;X<L+VW;X+=2560)g.drawImage(TOWN,X,y-560,2561,900)}
 const lit=(c,x,y,w,h)=>{rect(c,x,y,w,h,'#ffe39a',5,4);c.fillStyle='#ffffff70';c.beginPath();c.moveTo(x+w*.2,y+h);c.lineTo(x+w*.5,y);c.lineTo(x+w*.72,y);c.lineTo(x+w*.42,y+h);c.fill()};
 // everything behind the racers: legs of the high line, floodlights, fences, and the insides of trains and buildings

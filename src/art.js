@@ -102,6 +102,7 @@ function tile(i,j){const key=i+','+j;let c=TILES.get(key);if(c){TILES.delete(key
  const x=c.getContext('2d',{alpha:!!MAP.sky});if(MAP.sky){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h)}x.setTransform(z,0,0,z,-(i*TW-2)*z,-(j*TH-2)*z);scene(x,i*TW-2,j*TH-2,TW+4,TH+4);TILES.set(key,c);return c}
 function ground(L,U){if(tileK!==K){tileK=K;TILES.clear()}if(MAP.sky)sky(L,U);const a=Math.floor(L/TW),b=Math.floor((L+VW)/TW),m=Math.floor(U/TH),n=Math.floor((U+VH)/TH);
  for(let j=m;j<=n;j++)for(let i=a;i<=b;i++){const c=tile(i,j);g.drawImage(c,i*TW-2,j*TH-2,c.width/K,c.height/K)}
+ if(U+VH>MH){g.fillStyle=MAP.sky?'#241a45':'#2c3746';g.fillRect(L,MH-3,VW,U+VH-MH+3)} // the ground goes on below the track
  for(let j=m-1;j<=n+1;j++)for(let i=a-1;i<=b+1;i++)if(i>=0&&j>=0&&i*TW<MW&&j*TH<MH&&!TILES.has(i+','+j)){tile(i,j);return}}
 // ---------- effects ----------
 function burst(x,y,n,col,sp=300,kind='dot'){if(!G)return;if(calm)n=Math.ceil(n/4);for(let i=0;i<n&&G.fx.length<160;i++){const a=Math.random()*TAU,v=sp*(.3+Math.random()*.7);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,r:5+Math.random()*8,t:0,d:.35+Math.random()*.4,col,kind,gr:900})}}
