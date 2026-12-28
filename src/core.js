@@ -18,7 +18,7 @@ $('songs').onchange=e=>{const f=[...e.target.files];if(!f.length)return;list=f;$
 // Most of it splits in two: a high way over decks and beams, and a low way with trains, tunnels and slime.
 const R=(x,y,w,h,k)=>({x,y,w,h,k});
 const S=[],ONE=[],SL=[],STRIP=[],BOX=[],GOO=[],PATH=[],SEG=[],SPOTS=[],PART=[],CART=[];let LOOP=0,MW=0,MH=0,TR,RAIL,START,MAP,MAPI=0;
-const CITY={song:1,name:'Last Stop',places:['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],w:16000,h:3600,start:[1000,3300],train:{a:2600,b:6600,top:3312,bed:3420,len:2000},rail:[10400,12400,1660],
+const CITY={beat:1,name:'Last Stop',places:['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],w:16000,h:3600,start:[1000,3300],train:{a:2600,b:6600,top:3312,bed:3420,len:2000},rail:[10400,12400,1660],
  solid:[[0,0,16000,140],[0,0,200,3600],[15700,0,300,3600],
   [760,1560,9640,380],[10400,1660,2000,280],[12400,1560,2500,380],
   [0,3300,2600,300],[2600,3420,4000,180],[6600,3300,8100,300],[14600,2960,1400,640],[15440,1700,40,1080],

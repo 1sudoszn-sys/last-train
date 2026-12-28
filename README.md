@@ -80,7 +80,7 @@ npm test                # plays the game in a real browser
 
 ## Credits
 
-Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. "left right" plays on Last Stop and "perubaby" in the menus. Night Yard and Jungle Line play beats made for the game.
+Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. "left right" plays on Jungle Line and "perubaby" in the menus. Last Stop and Night Yard play beats made for the game.
 
 Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
 

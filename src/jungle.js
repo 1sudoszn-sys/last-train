@@ -1,7 +1,7 @@
 // ---------- the jungle ----------
 // Low road: a river of crocs, a mushroom grove, a ruined temple, a mud swamp under an old bridge, and a train that never made it. High road: boughs and beams.
 // Then up the great tree, and home along its branches with vines over the gaps. Vines grab whoever jumps at them.
-const JUNGLE={name:'Jungle Line',sky:2,beat:3,places:['Start line','Croc river','Mushroom grove','Temple doors','Old bridge','Lost train','Top of the tree','Vine valley','Tree village','The falls'],w:20000,h:4200,start:[1000,3900],train:null,rail:null,climb:18900,up:2160,low:3900,
+const JUNGLE={name:'Jungle Line',sky:2,song:1,beat:3,places:['Start line','Croc river','Mushroom grove','Temple doors','Old bridge','Lost train','Top of the tree','Vine valley','Tree village','The falls'],w:20000,h:4200,start:[1000,3900],train:null,rail:null,climb:18900,up:2160,low:3900,
  solid:[[0,-300,20000,200,'sky'],[0,0,200,4200,'trunk'],[19700,0,300,4200,'trunk'],
   [0,3900,2600,300],[2600,4030,3700,170],[6300,3900,6500,300],[12800,4030,2900,170],[15700,3900,4300,300],
   [7500,3528,420,336,'low'],[8250,3820,50,80,'gate'],
