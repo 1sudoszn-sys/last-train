@@ -351,10 +351,10 @@ if(DEMO||window.claude||/claude/.test(location.hostname)){for(const e of documen
 welcome();
 // Fixed steps on a timer, so a host in a background tab keeps the match alive.
 let last=performance.now(),acc=0;
-function advance(n){if(n<=last)return;const d=Math.min(1.2,(n-last)/1000);last=n;countdown(d);if(G?.sm>0)G.sm-=d;if(held()){acc=0;return}acc+=d*rate();while(acc>=1/60){acc-=1/60;tick(1/60)}}
+function advance(n){if(n<=last)return;const d=Math.min(1.2,(n-last)/1000);last=n;countdown(d);if(G?.sm>0)G.sm-=d;if(held()){acc=0;return}if(G&&!G.over&&!WATCH)clock(d);acc+=d*rate();while(acc>=1/60){acc-=1/60;tick(1/60)}}
 setInterval(()=>advance(performance.now()),8);
 pickMap(lget('lt-map',0));
-Promise.all([document.fonts.load('40px Tag'),document.fonts.load('600 20px Body')]).catch(()=>{}).then(()=>{build();menu();requestAnimationFrame(render);
+Promise.all([document.fonts.load('40px Tag'),document.fonts.load('600 20px Body'),document.fonts.load('8px Pix')]).catch(()=>{}).then(()=>{build();menu();requestAnimationFrame(render);
  // draw the big in-race words now, so the first hit or countdown never stutters
  for(const n of['3','2','1'])piece(n,190,'#35c8ee').keep=1;piece('Go!',190,'#ffd42e').keep=1;piece('Train coming',56,'#fff','#ffe3df',0,'#ff5a4f').keep=1;
  for(const[w,z,c]of[['808!',140,'#ff4f93'],['Yoink!',62,'#ffd42e'],['Dodged!',62,'#3fd07c'],['Out!',130,'#ff4b3e'],['Dissed!',62,'#ffd42e'],['Tripped!',62,'#ff8a3c'],['Tackled!',62,'#ff8a3c'],['Moshed!',62,'#ff8a3c'],['Blocked!',62,'#ffd42e'],['Blasted!',62,'#ffd42e'],['Gotcha!',62,'#ffd42e'],['Obliterated!',62,'#ffd42e'],['Max speed!',76,'#ffd42e'],...Object.values(ITEMS).map(w=>[w,54,'#ffd42e']),['Perfect!',84,'#ffd42e'],['Clash!',84,'#ffd42e'],['Stopped!',62,'#3fd07c'],['Slowed!',62,'#ff8a3c'],['Spun out!',62,'#ff8a3c'],...['Payback!','Speaker bounce','Mushroom bounce','Vine swing','Vine x2','Vine x3','Slope launch','Drop swing','Slingshot',...SPECIAL.map(s=>s[0]),'Recoil boost','Blocked!','Flash step','Sky walk','Wall run','Double swing','Triple swing',...SPECIAL.map(s=>s[0])].map(w=>[w,54,'#25c9e8'])])piece(w,z,c,undefined,0,'#f3f1ec').keep=1});

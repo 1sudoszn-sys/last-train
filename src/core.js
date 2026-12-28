@@ -303,7 +303,7 @@ function resetRound(n){REC.length=0;G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.
  const o=startPos();G.p0=solo()&&PR.at?o.at:0;G.easy=0;G.trail=[];G.tt=0;
  G.ps.forEach((p,i)=>{const k=(i+n)%G.ps.length*70;spawn(p,o.x+o.f*k,o.y,o.at+k);p.face=o.f});for(const p of G.ps)if(p.dummy)place(p);
  G.cx=num(o.x+o.f*200,VW/2,MW-VW/2);G.cy=num(o.y-200,VH/2,MH-VH/2);G.ld=G.cam=null;Object.assign(inp,ctl());for(const p of G.ps)if(p.inp)Object.assign(p.inp,ctl())}
-function begin(l){if(WATCH)shutTape(null);HR=lone()?0:RULE;ready=false;left=0;for(const q of roster)q.ok=false;if(solo())l=[...l,...crew()];$('pm').hidden=!solo();$('pm').querySelector('kbd').textContent=KO===2?'Esc':'P';sfx('doors');G={ps:l.map(racer),best:+lget(bk(),0),net:0,pts:0,part:[],over:false};if(!lone())REEL={map:MAPI,me,ko:KO||1,shots:[]};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
+function begin(l){if(WATCH)shutTape(null);HR=lone()?0:RULE;ready=false;left=0;for(const q of roster)q.ok=false;if(solo())l=[...l,...crew()];$('pm').hidden=!solo();$('pm').querySelector('kbd').textContent=KO===2?'Esc':'P';sfx('doors');G={ps:l.map(racer),best:+lget(bk(),0),net:0,pts:0,run:0,part:[],over:false};if(!lone())REEL={map:MAPI,me,ko:KO||1,shots:[]};resetRound(0);document.activeElement?.blur();say();show(null);fit()}
 // The frame closes in all through a round. Leave it and you are out. Practice is the only place without it.
 const SHUT=20,lone=()=>solo()&&!KO&&!RIDE?.cam;
 function zoneAt(t){if(RIDE)return RIDE.z||1;return lone()?1:shrink(t)}
@@ -364,7 +364,7 @@ function netState(){if(role==='solo')return;const m=G.ps.find(p=>p.id===me);if(r
 let libP=null;
 function loadPeer(){return libP||=new Promise((ok,no)=>{const s=document.createElement('script');s.src='peerjs.min.js';s.onload=ok;s.onerror=()=>{libP=null;s.remove();no(Error("Couldn't load the online part. Check your internet connection."))};document.head.append(s)})}
 function closeNet(){const p=peer;peer=null;up=null;pub=false;conns.clear();role='solo';me='h';roster=[];ready=false;left=0;if(p)p.destroy();RULE=num(+lget('lt-rule',0),0,RULES.length-1)|0;pickMap(lget('lt-map',0))}
-function goHome(t){if(RIDE)return endRide();sfx(t?'error':'back');if(WATCH)shutTape(null);closeNet();G=null;busy(false);show('home');say(t)}
+function goHome(t){if(RIDE)return endRide();if(G&&!WATCH)bank();sfx(t?'error':'back');if(WATCH)shutTape(null);closeNet();G=null;busy(false);show('home');say(t)}
 const self=id=>({id,name:cleanName($('name').value),ch:pick,ok:false,tr:TRAIL});
 const busy=b=>{for(const k of['versus','solo','match','host','join'])$(k).disabled=b};
 async function hostRoom(code=Array.from(crypto.getRandomValues(new Uint8Array(5)),n=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[n%32]).join('')){busy(true);say('Creating room...');try{await loadPeer()}catch(e){busy(false);return say(e.message)}

@@ -13,13 +13,15 @@ const inc=(k,n)=>({fieldPath:k,increment:{integerValue:String(n)}}),wait=s=>new 
  T('Nobody else can take it, whatever the capitals',!(await make(b,'CONDUCTOR_1')).ok);
  T('A name has to match its own entry',!(await make(b,'Someone','','other')).ok);
  T('No spaces, symbols or slurs in names',!(await make(b,'<b>hi</b>')).ok&&!(await make(b,'xxHitler')).ok);
- T('No starting with wins, or a mountain of style points',!(await make(b,'Bee_2',{wins:4})).ok&&!(await make(b,'Bee_2',{style:900000})).ok);
+ T('No starting with wins, or a mountain of style points',!(await make(b,'Bee_2',{wins:4})).ok&&!(await make(b,'Bee_2',{style:900000})).ok&&!(await make(b,'Bee_2',{run:50})).ok);
  T('No impossible laps',!(await make(b,'Bee_2',{l0:900})).ok&&!(await make(b,'Bee_2',{l2:18000})).ok);
  T('A second player joins',(await make(b,'Bee_2')).ok);
  T('Without an account you can read the board',(await post(D+':runQuery',{structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:'l0'}}],limit:25}})).j[0].document.fields.name.stringValue==='Conductor_1');
  T('but not write to it',!(await put(a,{ch:5},[],{})).ok);T('Nobody can change your scores',!(await put(a,{ch:5},[],b)).ok);
  await wait(4);
- T('Style points go up as fast as you can earn them',(await put(a,{ch:5},[inc('style',60)])).ok);T('but not faster',!(await put(a,{ch:5},[inc('style',5000)])).ok);T('and never down',!(await put(a,{style:0})).ok);
+ T('A best race is never more than all your points',(await put(a,{run:700})).ok&&!(await put(a,{run:90000})).ok&&!(await put(a,{run:2000})).ok);T('and never goes down',!(await put(a,{run:10})).ok);
+ await wait(3);T('Time played goes up for the racer you play',(await put(a,{ch:4},[inc('time.c4',2)])).ok);T('but not for another one',!(await put(a,{ch:4},[inc('time.c6',1)])).ok);T('nor faster than the clock',!(await put(a,{ch:4},[inc('time.c4',900)])).ok);T('nor for a made-up racer',!(await put(a,{ch:4},[inc('time.zz',1)])).ok);
+ await wait(3);T('Style points go up as fast as you can earn them',(await put(a,{ch:5},[inc('style',60)])).ok);T('but not faster',!(await put(a,{ch:5},[inc('style',5000)])).ok);T('and never down',!(await put(a,{style:0})).ok);
  T('A win counts',(await put(a,{ch:5},[inc('wins',1),now('won')])).ok);T('A second win right after it does not',!(await put(a,{ch:5},[inc('wins',1),now('won')])).ok);T('nor two at once, nor one without its time',!(await put(b,{ch:5},[inc('wins',2),now('won')])).ok&&!(await put(b,{ch:5},[inc('wins',1)])).ok);
  T('A better lap goes in',(await put(a,{l0:29500,trail:2,ride:true})).ok);T('Your name stays',!(await put(a,{name:'Other_9'})).ok);T('Nothing extra can be stored',!(await put(a,{note:'x'})).ok);
  const friend=(u,f,as=u)=>commit([{update:{name:R+'players/'+u.id+'/friends/'+f,fields:{}},updateTransforms:[now('at')]}],as.t),list=(u,as)=>fetch(D+'/players/'+u.id+'/friends',{headers:as?{authorization:'Bearer '+as.t}:{}}).then(r=>r.ok);

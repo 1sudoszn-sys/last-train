@@ -10,7 +10,7 @@ async function fb(url,body,t,method='POST'){const r=await fetch(url,{method,head
  if(!r.ok){const e=(Array.isArray(j)?j[0]:j)?.error;throw Error(/^[A-Z_]{5,}/.exec(e?.message)?.[0]||e?.status||'HTTP'+r.status)}return j}
 const base2=()=>'projects/'+FB.id+'/databases/(default)/documents',docs=(q,body,t,m)=>fb(API.db+base2()+q+(q.includes('?')?'&':'?')+'key='+FB.key,body,t,m);
 const fval=v=>typeof v==='string'?{stringValue:v}:typeof v==='boolean'?{booleanValue:v}:{integerValue:String(v)},vals=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,fval(v)]));
-const plain=d=>{const o={id:d.name.split('/').pop()};for(const k in d.fields||{}){const[t,v]=Object.entries(d.fields[k])[0];o[k]=t==='integerValue'?+v:v}return o};
+const plain=(d,o={id:d.name.split('/').pop()})=>{for(const k in d.fields||{}){const[t,v]=Object.entries(d.fields[k])[0];o[k]=t==='integerValue'?+v:t==='mapValue'?plain(v,{}):v}return o};
 const stamp=k=>({fieldPath:k,setToServerValue:'REQUEST_TIME'}),plus=(k,n)=>({fieldPath:k,increment:fval(n)}),at2=p=>base2()+'/'+p;
 function keepAuth(id,r,t,secs){AUTH={id,r,t,till:Date.now()+secs*1e3};lset('lt-auth',JSON.stringify({id,r}))}
 // a pass lasts an hour, then the longer one that is kept on this computer gets a new one
@@ -22,33 +22,35 @@ const idOf=n=>docs('/names/'+n.toLowerCase(),null,null,'GET').then(d=>d.fields.u
 const goodName=n=>/^[A-Za-z0-9_]{3,14}$/.test(n);
 // ---------- your player ----------
 // What the account holds replaces what this computer had. extra: style points earned here that never got sent
-function adopt(p,extra=0){ME={...p,owe:p.owe|0};STYLE=p.style+extra;lset('lt-style',STYLE);for(let i=0;i<3;i++)lset(lapKey(i),p['l'+i]?p['l'+i]/1000:'');if(p.ride)lset('lt-ride','2');TRAIL=has(TRAILS[p.trail|0]||{at:1/0})?p.trail|0:0;lset('lt-trail',TRAIL);keepMe();who()}
+function adopt(p,extra=0){ME={...p,owe:p.owe|0};STYLE=p.style+extra;lset('lt-style',STYLE);lset('lt-run',HIGH=p.run|0);for(let i=0;i<3;i++)lset(lapKey(i),p['l'+i]?p['l'+i]/1000:'');if(p.ride)lset('lt-ride','2');TRAIL=has(TRAILS[p.trail|0]||{at:1/0})?p.trail|0:0;lset('lt-trail',TRAIL);keepMe();who()}
 const keepMe=()=>lset('lt-me',JSON.stringify(ME));
-async function makePlayer(name){if(!goodName(name))throw Error('NAME_BAD');const id=AUTH.id,f={name,ch:pick,style:Math.min(STYLE,30000),wins:0,trail:TRAIL,ride:lget('lt-ride','')==='2'};for(let i=0;i<3;i++){const b=Math.round(+lget(lapKey(i),0)*1000);if(b>=LAPMIN[i])f['l'+i]=b}
+async function makePlayer(name){if(!goodName(name))throw Error('NAME_BAD');const id=AUTH.id,f={name,ch:pick,style:Math.min(STYLE,30000),run:Math.min(HIGH,STYLE,30000),wins:0,trail:TRAIL,ride:lget('lt-ride','')==='2'};for(let i=0;i<3;i++){const b=Math.round(+lget(lapKey(i),0)*1000);if(b>=LAPMIN[i])f['l'+i]=b}
  const fresh={currentDocument:{exists:false}};try{await docs(':commit',{writes:[{update:{name:at2('players/'+id),fields:vals(f)},updateTransforms:[stamp('at')],...fresh},{update:{name:at2('names/'+name.toLowerCase()),fields:vals({uid:id})},...fresh}]},await pass())}
  catch(e){throw/EXISTS|PRECONDITION/.test(e.message)?Error('NAME_TAKEN'):e.message==='PERMISSION_DENIED'?Error('NAME_BAD'):e}
  adopt((await players([id]))[0]||{id,...f},Math.max(0,STYLE-f.style))}
 async function signUp(email,password,name){if(!goodName(name))throw Error('NAME_BAD');if(await idOf(name))throw Error('NAME_TAKEN');const j=await fb(API.auth+'signUp?key='+FB.key,{email,password,returnSecureToken:true});keepAuth(j.localId,j.refreshToken,j.idToken,+j.expiresIn);await makePlayer(name)}
 // false: the login is right, but it still needs a player name
 async function logIn(email,password){const j=await fb(API.auth+'signInWithPassword?key='+FB.key,{email,password,returnSecureToken:true});keepAuth(j.localId,j.refreshToken,j.idToken,+j.expiresIn);const[p]=await players([j.localId]);if(p)adopt(p);return!!p}
-function logOut(){AUTH=ME=null;clearTimeout(saving);for(const k of['lt-auth','lt-me'])lset(k,'');STYLE=TRAIL=0;lset('lt-style',0);lset('lt-trail',0);for(let i=0;i<3;i++)lset(lapKey(i),'');if(lget('lt-ride','')==='2')lset('lt-ride','1');who()}
+function logOut(){AUTH=ME=null;clearTimeout(saving);for(const k of['lt-auth','lt-me','lt-secs'])lset(k,'');SECS={};STYLE=TRAIL=HIGH=0;lset('lt-style',0);lset('lt-run',0);lset('lt-trail',0);for(let i=0;i<3;i++)lset(lapKey(i),'');if(lget('lt-ride','')==='2')lset('lt-ride','1');who()}
 async function deleteMe(){const t=await pass(),{id,name}=ME,l=await friendIds();await fb(API.auth+'delete?key='+FB.key,{idToken:t});await docs(':commit',{writes:[...l.map(f=>({delete:at2('players/'+id+'/friends/'+f)})),{delete:at2('names/'+name.toLowerCase())},{delete:at2('players/'+id)}]},t).catch(()=>{});logOut()}
 // Everything worth keeping is sent a moment after it happens, all together. Whatever the server turns down waits for the next time
 let saving=0,sending=false;const save=(ms=1500)=>{if(ME&&accounts()){keepMe();clearTimeout(saving);saving=setTimeout(push,ms)}};
-async function push(){if(!ME)return;if(sending)return save();const p=ME,secs=(Date.now()+SKEW-Date.parse(p.at||0))/1e3-1,f={},t=[],add=num(STYLE-p.style,0,Math.min(6000,Math.floor(30*secs))),ride=lget('lt-ride','')==='2';
- if(pick!==p.ch)f.ch=pick;if(TRAIL!==(p.trail|0))f.trail=TRAIL;if(ride&&!p.ride)f.ride=true;for(let i=0;i<3;i++){const b=Math.round(+lget(lapKey(i),0)*1000);if(b>=LAPMIN[i]&&!(p['l'+i]<=b))f['l'+i]=b}
+async function push(){if(!ME)return;if(sending)return save();const p=ME,secs=Math.max(0,(Date.now()+SKEW-Date.parse(p.at||0))/1e3-1),f={},t=[],add=num(STYLE-p.style,0,Math.min(6000,Math.floor(30*secs))),ride=lget('lt-ride','')==='2';
+ // the time played goes up for one racer at a time, and never faster than the clock
+ const[ck,cs]=Object.entries(SECS).sort((a,b)=>b[1]-a[1])[0]||['',0],played=num(Math.floor(cs),0,Math.floor(secs)),ch=played?+ck.slice(1):pick,run=Math.min(HIGH,p.style+add);if(played)t.push(plus('time.'+ck,played));if(run>(p.run|0))f.run=run;
+ if(ch!==p.ch)f.ch=ch;if(TRAIL!==(p.trail|0))f.trail=TRAIL;if(ride&&!p.ride)f.ride=true;for(let i=0;i<3;i++){const b=Math.round(+lget(lapKey(i),0)*1000);if(b>=LAPMIN[i]&&!(p['l'+i]<=b))f['l'+i]=b}
  if(add)t.push(plus('style',add));if(p.owe)t.push(plus('wins',1),stamp('won'));if(!t.length&&!Object.keys(f).length)return;sending=true;
- try{const r=await docs(':commit',{writes:[{update:{name:at2('players/'+p.id),fields:vals(f)},updateMask:{fieldPaths:Object.keys(f)},updateTransforms:[...t,stamp('at')],currentDocument:{exists:true}}]},await pass());Object.assign(p,f,{style:p.style+add,at:r.commitTime});if(p.owe){p.wins++;p.owe--}if(p===ME){keepMe();TOPS={}}}
+ try{const r=await docs(':commit',{writes:[{update:{name:at2('players/'+p.id),fields:vals(f)},updateMask:{fieldPaths:Object.keys(f)},updateTransforms:[...t,stamp('at')],currentDocument:{exists:true}}]},await pass());Object.assign(p,f,{style:p.style+add,at:r.commitTime});if(played){p.time={...p.time,[ck]:(p.time?.[ck]|0)+played};SECS[ck]-=played;lset('lt-secs',JSON.stringify(SECS))}if(p.owe){p.wins++;p.owe--}if(p===ME){keepMe();TOPS={}}}
  catch(e){if(e.message==='PERMISSION_DENIED'&&ME===p)await fresh().catch(()=>{})}finally{sending=false}if(ME===p&&(p.owe||STYLE-p.style>50))save(45000)}
 // the same account may have played somewhere else since
-async function fresh(){const p=ME,laps=[0,1,2].map(i=>+lget(lapKey(i),0)),tr=TRAIL,[q]=await players([AUTH.id]);if(p!==ME||!q)return;adopt({...q,owe:p.owe},Math.max(0,STYLE-p.style));
+async function fresh(){const p=ME,laps=[0,1,2].map(i=>+lget(lapKey(i),0)),tr=TRAIL,run=HIGH,[q]=await players([AUTH.id]);if(p!==ME||!q)return;adopt({...q,owe:p.owe},Math.max(0,STYLE-p.style));if(run>HIGH)lset('lt-run',HIGH=run);
  laps.forEach((b,i)=>{if(b&&!(q['l'+i]<=Math.round(b*1000)))lset(lapKey(i),b)});if(has(TRAILS[tr])){TRAIL=tr;lset('lt-trail',tr)}}
 // ---------- the login window ----------
 let acctMode='in',after=null;
 function who(){const on=accounts();$('acct').hidden=$('boards').hidden=!on;$('acct').textContent=ME?ME.name:'Log in';if(on){$('name').disabled=!!ME;$('name').value=ME?ME.name:lget('lt-name','')}if(!$('room').hidden)options()}
 function acctView(m,t=''){acctMode=m;const f=(k,on)=>{$(k).closest('label').hidden=!on;$(k).disabled=!on};f('mail',m==='in'||m==='up');f('pw',m==='in'||m==='up');f('pname',m==='up'||m==='name');f('age',m==='up');$('acctForm').hidden=m==='me';$('acctMe').hidden=m!=='me';
  $('acctH').textContent={in:'Log in',up:'Make an account',name:'Pick a player name',me:ME?.name}[m];$('acctGo').textContent={in:'Log in',up:'Make an account',name:'Save'}[m]||'';$('acctSwap').textContent=m==='up'?'I have an account':'Make an account';$('acctSwap').hidden=m==='name';$('acctForgot').hidden=m!=='in';$('acctFine').hidden=m!=='up';$('pw').autocomplete=m==='up'?'new-password':'current-password';$('acctMsg').textContent=t;$('acctDel').textContent='Delete account';
- if(m==='me')$('acctStats').textContent=[ME.style.toLocaleString('en')+' style points',ME.wins+(ME.wins===1?' online win':' online wins'),...MAPS.map((a,i)=>ME['l'+i]?a.name+' '+(ME['l'+i]/1000).toFixed(2)+' s':'')].filter(Boolean).join('. ')+'.'}
+ if(m==='me')$('acctStats').textContent=[ME.style.toLocaleString('en')+' style points',...ME.run?['Best race '+ME.run.toLocaleString('en')+' points']:[],ME.wins+(ME.wins===1?' online win':' online wins'),...MAPS.map((a,i)=>ME['l'+i]?a.name+' '+(ME['l'+i]/1000).toFixed(2)+' s':'')].filter(Boolean).join('. ')+'.'}
 function openAcct(why='',then=null){after=then;$('acctWhy').textContent=why;$('acctWhy').hidden=!why;acctView(ME?'me':AUTH?'name':'in');if(!$('dAcct').open)$('dAcct').showModal()}
 // online play needs an account. Once you are in, it carries on with what you pressed
 const gate=f=>()=>{wake();accounts()&&!ME?openAcct('Log in or make an account to play online. It saves your progress, too.',f):f()};
@@ -61,7 +63,7 @@ $('acctForgot').onclick=async()=>{const email=$('mail').value.trim();try{if(!ema
 $('acctOut').onclick=async()=>{clearTimeout(saving);await push();logOut();$('dAcct').close();say('You logged out. Your progress is safe in your account.')};
 $('acctDel').onclick=async()=>{const b=$('acctDel');if(!/again/.test(b.textContent))return b.textContent='Press again to delete it for good';b.disabled=true;try{await deleteMe();$('dAcct').close();say('Your account and scores are deleted.')}catch(x){$('acctStats').textContent=sorry(x)}b.disabled=false};
 // ---------- leaderboards ----------
-const BOARDS=[...MAPS.map((m,i)=>[m.name+', best lap','l'+i]),['Online wins','wins'],['Style points','style']],TOPN=25;let TOPS={},bWho='all',bTurn=0;
+const BOARDS=[...MAPS.map((m,i)=>[m.name,'l'+i]),['Online wins','wins'],['Style','run']],TOPN=25;let TOPS={},bWho='all',bKind='l0',bTurn=0;
 const isLap=k=>k[0]==='l',shown=(k,v)=>isLap(k)?(v/1000).toFixed(2)+' s':v.toLocaleString('en');
 // one look at a board costs up to 25 reads, and a day has 50,000 for free, so look again after a minute at the soonest
 async function top25(k){const c=TOPS[k];if(c&&Date.now()-c.at<6e4)return c.l;const l=(await docs(':runQuery',{structuredQuery:{from:[{collectionId:'players'}],orderBy:[{field:{fieldPath:k},direction:isLap(k)?'ASCENDING':'DESCENDING'}],limit:TOPN}})).filter(r=>r.document).map(r=>plain(r.document)).filter(p=>p[k]>0);TOPS[k]={at:Date.now(),l};return l}
@@ -69,16 +71,29 @@ async function rankOf(k){const r=await docs(':runAggregationQuery',{structuredAg
 const friendIds=async()=>((await docs('/players/'+ME.id+'/friends?pageSize=100',null,await pass(),'GET')).documents||[]).map(d=>plain(d).id);
 async function befriend(n){if(!goodName(n))throw Error('NOBODY');const id=await idOf(n);if(!id)throw Error('NOBODY');if(id===ME.id)throw Error('SELF');await docs(':commit',{writes:[{update:{name:at2('players/'+ME.id+'/friends/'+id),fields:{}},updateTransforms:[stamp('at')]}]},await pass())}
 const unfriend=async id=>docs(':commit',{writes:[{delete:at2('players/'+ME.id+'/friends/'+id)}]},await pass());
-async function board(t=''){const n=++bTurn,k=$('bKind').value,fr=bWho==='friends',say2=s=>{if(n===bTurn)$('bMsg').textContent=s};for(const b of $('bWho').children)b.setAttribute('aria-checked',b.dataset.who===bWho);$('fAdd').hidden=!fr||!ME;$('bList').replaceChildren();if(fr&&!ME)return say2('Log in to see how your friends are doing.');say2(t||'Loading...');
- try{let l;if(fr){l=(await players([ME.id,...await friendIds()])).sort((a,b)=>isLap(k)?(a[k]||1/0)-(b[k]||1/0):(b[k]|0)-(a[k]|0))}else l=await top25(k);
-  let my=0;if(!fr&&ME?.[k]>0&&!l.some(p=>p.id===ME.id))my=await rankOf(k);if(n!==bTurn)return;
-  say2(t||(l.length?fr&&l.length<2?'Add a friend by their player name to race them for the top.':'':'Nobody is on this board yet. Be the first.'));const row=(p,i)=>{const li=document.createElement('li'),c=document.createElement('canvas'),s=(q,x)=>{const e=document.createElement(q);e.textContent=x;return e};c.width=c.height=88;c.getContext('2d').drawImage(headIcon(num(p.ch,0,NCH-1)|0),0,0,88,88);li.classList.toggle('me',p.id===ME?.id);li.append(s('b',p[k]>0?i:'-'),c,s('span',String(p.name).slice(0,14)),s('em',p[k]>0?shown(k,p[k]):'No score yet'));
-   if(fr&&p.id!==ME.id){const x=s('button','Remove');x.className='go dim';x.setAttribute('aria-label','Remove '+p.name);x.onclick=async()=>{try{await unfriend(p.id);board()}catch(e){say2(sorry(e))}};li.append(x)}return li};
+// who somebody plays as the most, and for how many seconds
+const mainOf=p=>{const[k,v]=Object.entries(p.time||{}).sort((a,b)=>b[1]-a[1])[0]||[];return[num(k?+k.slice(1):p.ch,0,NCH-1)|0,v|0]},hours=s=>!s?'':s<3600?Math.max(1,Math.floor(s/60))+'M':(s/3600).toFixed(s<36e3?1:0)+'H';
+// the screen tears for a moment with the old board still on it, then the new one types itself in
+const tear=()=>new Promise(r=>{const c=$('crt');c.classList.remove('gl');void c.offsetWidth;c.classList.add('gl');sfx('glitch');setTimeout(r,calm?0:150)});
+async function board(t='',flip=false){const n=++bTurn,k=bKind,fr=bWho==='friends',el=(q,x,c)=>{const e=document.createElement(q);if(x!==undefined)e.textContent=x;if(c)e.className=c;return e};
+ const get=(async()=>{if(fr&&!ME)return[[],0];let l,my=0;if(fr)l=(await players([ME.id,...await friendIds()])).sort((a,b)=>isLap(k)?(a[k]||1/0)-(b[k]||1/0):(b[k]|0)-(a[k]|0));else{l=await top25(k);if(ME?.[k]>0&&!l.some(p=>p.id===ME.id))my=await rankOf(k)}return[l,my]})();get.catch(()=>{});
+ if(flip)await tear();if(n!==bTurn)return;const say2=s=>{$('bMsg').textContent=s};
+ for(const[w,v]of[['bWho',bWho],['bTabs',k]])for(const b of $(w).children)if(b.dataset.v){const on=b.dataset.v===v;b.setAttribute('aria-checked',on);b.tabIndex=on?0:-1}
+ $('bH').textContent=BOARDS.find(b=>b[1]===k)[0]+' ranking';$('bHead').children[1].textContent=isLap(k)?'Time':k==='wins'?'Wins':'Points';$('crt').classList.toggle('nowins',k==='wins');$('crt').classList.toggle('mates',fr);$('fAdd').hidden=!fr||!ME;$('bList').replaceChildren();
+ if(fr&&!ME)return say2('Log in to see how your friends are doing.');say2(t||'Loading...');
+ try{const[l,my]=await get;if(n!==bTurn)return;
+  say2(t||(l.length?fr&&l.length<2?'Add a friend by their player name to race them for the top.':k==='run'?'Most points in one race.':'':'Nobody is on this board yet. Be the first.'));
+  let r=0,at=0;const row=(p,i)=>{const li=el('li'),[ch,s]=mainOf(p),face=el('canvas'),who2=el('span','','rc'),cut=String(p.name).slice(0,14);face.width=face.height=88;face.getContext('2d').drawImage(headIcon(ch),0,0,88,88);who2.append(face,el('span',CH[ch].n),el('i',hours(s)));li.style.setProperty('--i',at++);li.classList.toggle('me',p.id===ME?.id);li.classList.toggle('no1',i===1&&p[k]>0);
+   li.append(el('b',p[k]>0?i:'-'),el('em',p[k]>0?isLap(k)?(p[k]/1000).toFixed(2):p[k]:'---'),el('span',cut,'nm'),who2,el('u',p.wins|0));
+   if(fr&&p.id!==ME.id){const x=el('button','x');x.setAttribute('aria-label','Remove '+p.name);x.onclick=async()=>{try{await unfriend(p.id);board()}catch(e){say2(sorry(e))}};li.append(x)}$('bList').append(li)};
   // the same score is the same place
-  let r=0;l.forEach((p,i)=>{if(!i||p[k]!==l[i-1][k])r=i+1;$('bList').append(row(p,r))});if(my)$('bList').append(row(ME,my))}
- catch(e){say2(sorry(e))}}
-$('bKind').append(...BOARDS.map(([n,k])=>new Option(n,k)));$('bKind').onchange=()=>board();for(const b of $('bWho').children)b.onclick=()=>{bWho=b.dataset.who;board()};
-$('boards').onclick=()=>{$('bKind').value='l'+MAPI;$('dBoard').showModal();if(ME&&!ME.owe)clearTimeout(saving),push().then(()=>board());else board()};
+  l.forEach((p,i)=>{if(!i||p[k]!==l[i-1][k])r=i+1;row(p,r)});if(my)row(ME,my)}
+ catch(e){if(n===bTurn)say2(sorry(e))}}
+const showBoard=(k,w=bWho)=>{if(k===bKind&&w===bWho)return;bKind=k;bWho=w;board('',true)};
+$('bTabs').append(...BOARDS.map(([n,k])=>{const b=document.createElement('button');b.textContent=n;b.dataset.v=k;b.setAttribute('role','radio');b.onclick=()=>showBoard(k);return b}));for(const b of $('bWho').children)if(b.dataset.v)b.onclick=()=>showBoard(bKind,b.dataset.v);
+// left and right turn through the boards, or between World and Friends when you are up there
+$('dBoard').addEventListener('keydown',e=>{const d=e.code==='ArrowRight'?1:e.code==='ArrowLeft'?-1:0;if(!d||e.target.id==='fName')return;e.preventDefault();const up=$('bWho').contains(document.activeElement);if(up)showBoard(bKind,bWho==='all'?'friends':'all');else{const i=BOARDS.findIndex(b=>b[1]===bKind);showBoard(BOARDS[(i+d+BOARDS.length)%BOARDS.length][1])}$(up?'bWho':'bTabs').querySelector('[data-v="'+(up?bWho:bKind)+'"]').focus()});
+$('boards').onclick=()=>{bKind='l'+MAPI;$('dBoard').showModal();if(ME&&!ME.owe)clearTimeout(saving),push().then(()=>board('',true));else board('',true)};
 $('fAdd').onsubmit=async e=>{e.preventDefault();const n=$('fName').value.trim();try{await befriend(n);$('fName').value='';sfx('best');board(n+' is on your list.')}catch(x){sfx('error');$('bMsg').textContent=sorry(x)}};
 // back again: show what we knew, then ask the server
 function welcome(){if(!accounts())return who();AUTH=kept('lt-auth',null);const p=kept('lt-me',null);if(!AUTH?.r)AUTH=null;if(AUTH&&p?.id===AUTH.id){ME=p;fresh().then(()=>save(),()=>{})}who()}

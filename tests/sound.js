@@ -40,7 +40,7 @@ const r=await p.evaluate(()=>{PR={...PR0,mode:0};window.requestAnimationFrame=()
  lset('lt-map',1);$('solo').click();launch();G.time=1;for(const[k,y]of[['door',3300],['turn',2800],['pad',3300]]){const d=PART.find(d=>d.k===k);put(d.x-90,y,{vx:MAXV,mo:1});K({r:1},30)}put(11800,1560);go(300);goHome();
  // the jungle: grass, wood and water underfoot, a vine, and everything that lives there
  lset('lt-map',2);$('solo').click();launch();G.time=1;put(7000,3900);K({r:1},40);put(17000,2160);K({l:1},40);put(17000,2060,{ground:false,vy:900});go(20);put(5300,4030);K({r:1},60);put(2560,3700,{ground:false,vx:900,vy:-500});K({r:1},60);for(let i=0;i<120;i++){quiet=0;around(.1)}goHome();lset('lt-map',0);
- o.never=Object.keys(SFX).filter(k=>!H[k]&&!/^tag/.test(k));o.n=Object.keys(SFX).length+Object.keys(LOOPS).length;for(let i=0;i<60;i++)mixer(1/60);o.left=Object.keys(ON);return o});
+ tear();o.never=Object.keys(SFX).filter(k=>!H[k]&&!/^tag/.test(k));o.n=Object.keys(SFX).length+Object.keys(LOOPS).length;for(let i=0;i<60;i++)mixer(1/60);o.left=Object.keys(ON);return o});
 ok('Every sound is set off by the game',!r.never.length,r.never);ok('Lasting sounds stop after the race',r.left.join()==='room',r.left);console.log(r.n,'sounds');
 const v=await p.evaluate(()=>{$('volFx').value='.3';$('volFx').oninput();return[lget('lt-vfx'),+BUS.fx.gain.value.toFixed(2)]});ok('Volume is kept',v[0]==='0.3'&&v[1]===.3,v);
 await b.close();console.log(bad?bad+' problems':'all good')})().catch(e=>{console.log('CRASH',e.message);process.exit(1)})

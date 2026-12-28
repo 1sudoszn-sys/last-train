@@ -106,6 +106,6 @@ To remove a player with a bad name, delete them under Firestore > players, their
 
 Music: "left right" instrumental, prod. perc40 (thr33), "perubaby" instrumental, prod. percanthem (dylan and boolymon), "CTS-V" instrumental (OsamaSon), "Pissy Coffee" instrumental (Che), and "stay the night" instrumental (perc40, feat. ohsxnta and 1oneam). They belong to their makers. "CTS-V" plays on Last Stop, "left right" on Jungle Line, "Pissy Coffee" on Night Yard, "stay the night" in First Ride and "perubaby" in the menus.
 
-Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
+Fonts: Sedgwick Ave Display, Barlow Condensed and Press Start 2P (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
 
 Fan-made and free. Not affiliated with any artist or show.

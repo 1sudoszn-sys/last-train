@@ -5,8 +5,11 @@ const TRAILS=[{n:'Speed streak',at:0},{n:'Fresh paint',at:600,k:'drip'},{n:'Thre
 // one trail is a present for finishing First Ride, and no number of points buys it
 const has=r=>r.gift?lget('lt-ride','')==='2':r.at<=STYLE;
 let STYLE=num(+lget('lt-style',0),0,1e9)|0,TRAIL=num(+lget('lt-trail',0),0,TRAILS.length-1)|0;if(!has(TRAILS[TRAIL]))TRAIL=0;
-const bank=()=>{lset('lt-style',STYLE);save()},earned=()=>G.pts?'. You earned '+G.pts+' style points.':'';
-function style(p,n){if(!G||!p||p.bot||p.id!==me&&!p.inp||lone()&&easy())return;const was=STYLE;STYLE+=n;G.pts+=n;G.stN=G.time-(G.stT??-9)<1.2?G.stN+n:n;G.stT=G.time;
+// HIGH: the most points you ever made in one race. SECS: seconds played with each racer that no server has yet
+const TOPRUN=20000;let HIGH=num(+lget('lt-run',0),0,TOPRUN)|0,SECS={};try{SECS=JSON.parse(lget('lt-secs',''))||{}}catch{}
+const clock=d=>{const k='c'+(mine()?.ch??pick);SECS[k]=(SECS[k]||0)+d};
+const bank=()=>{lset('lt-style',STYLE);lset('lt-run',HIGH);lset('lt-secs',JSON.stringify(SECS));save()},earned=()=>G.pts?'. You earned '+G.pts+' style points.':'';
+function style(p,n){if(!G||!p||p.bot||p.id!==me&&!p.inp||lone()&&easy())return;const was=STYLE;STYLE+=n;G.pts+=n;if(p.id===me&&!lone()&&!RIDE&&(G.run+=n)>HIGH)HIGH=Math.min(G.run,TOPRUN);G.stN=G.time-(G.stT??-9)<1.2?G.stN+n:n;G.stT=G.time;
  const r=TRAILS.find(r=>r.at>was&&r.at<=STYLE);if(r){bank();sfx('best');banner('New trail: '+r.n,2.4)}}
 // q: where the racer has been, newest first, as [x, y, time]. w: half the width.
 function paint(c,q,i,col,t,w=25){const n=q.length,T=TRAILS[i],W=j=>w*Math.min(1,j/2.5+.35)*(1-(j/n)**2.2),nx=[];if(n<4)return;

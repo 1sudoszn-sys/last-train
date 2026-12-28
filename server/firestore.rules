@@ -8,26 +8,37 @@ service cloud.firestore {
     // a lap in thousandths of a second: never faster than the track allows
     function lap(d, k, lo) { return !(k in d) || whole(d[k], lo, 3600000); }
     function player(d) {
-      return d.keys().hasOnly(['name', 'ch', 'style', 'wins', 'won', 'l0', 'l1', 'l2', 'trail', 'ride', 'at'])
+      return d.keys().hasOnly(['name', 'ch', 'style', 'wins', 'won', 'l0', 'l1', 'l2', 'trail', 'ride', 'at', 'run', 'time'])
         && d.keys().hasAll(['name', 'ch', 'style', 'wins', 'at'])
         && d.name is string && d.name.matches('^[A-Za-z0-9_]{3,14}$')
         && !d.name.lower().matches('.*(n[i1]gg|f[a4]gg|k[i1]ke|r[a4]p[e3]|h[i1]tler|n[a4]z[i1]|ch[i1]nk|tr[a4]nny).*')
         && whole(d.ch, 0, 22) && whole(d.style, 0, 1000000000) && whole(d.wins, 0, 1000000)
         && whole(d.get('trail', 0), 0, 9) && d.get('ride', false) is bool
         && lap(d, 'l0', 15000) && lap(d, 'l1', 15000) && lap(d, 'l2', 19000)
+        // run: the best single race, so never more than all points together. time: seconds played with each racer
+        && whole(d.get('run', 0), 0, 20000) && d.get('run', 0) <= d.style
+        && d.get('time', {}) is map && d.get('time', {}).keys().hasOnly(['c0', 'c1', 'c2', 'c3', 'c4', 'c5', 'c6', 'c7', 'c8', 'c9', 'c10', 'c11', 'c12', 'c13', 'c14', 'c15', 'c16', 'c17', 'c18', 'c19', 'c20', 'c21', 'c22'])
         && d.at == request.time;
+    }
+    // time goes up for one racer at a time, no faster than the clock
+    function played(now, was, k) {
+      return now.get('time', {}) == was.get('time', {})
+        || now.time.diff(was.get('time', {})).affectedKeys().hasOnly([k]) && now.time[k] is int && now.time[k] >= was.get('time', {}).get(k, 0)
+          && now.time[k] - was.get('time', {}).get(k, 0) <= (now.at.toMillis() - was.at.toMillis()) / 1000;
     }
     match /players/{uid} {
       allow read: if true;
       // a new player holds their own name, and brings along what they had before they signed up
       allow create: if mine(uid) && player(request.resource.data)
-        && request.resource.data.wins == 0 && !('won' in request.resource.data) && request.resource.data.style <= 30000
+        && request.resource.data.wins == 0 && !('won' in request.resource.data) && !('time' in request.resource.data) && request.resource.data.style <= 30000
         && getAfter(/databases/$(db)/documents/names/$(request.resource.data.name.lower())).data.uid == uid;
       allow update: if mine(uid) && player(request.resource.data)
         && request.resource.data.name == resource.data.name
         && request.resource.data.style >= resource.data.style
         && request.resource.data.style - resource.data.style <= 6000
         && request.resource.data.style - resource.data.style <= 30 * (request.time.toMillis() - resource.data.at.toMillis()) / 1000
+        && request.resource.data.get('run', 0) >= resource.data.get('run', 0)
+        && played(request.resource.data, resource.data, 'c' + string(request.resource.data.ch))
         // one win at a time, and a match to three crowns takes at least 40 seconds
         && (request.resource.data.wins == resource.data.wins && request.resource.data.get('won', null) == resource.data.get('won', null)
           || request.resource.data.wins == resource.data.wins + 1 && request.resource.data.won == request.time
