@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Last Train videos</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Three short Last Train skits, made with real gameplay. Play free in your browser.">
+<meta property="og:title" content="Last Train videos">
+<meta property="og:description" content="Three short skits, made with real gameplay. Play free in your browser.">
+<meta property="og:image" content="https://1sudoszn-sys.github.io/last-train/videos/mic-drop.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+@font-face{font-family:Body;src:url(../src/fonts/barlow-condensed-latin-600-normal.woff2);font-display:swap}
+:root{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:#1d1036;color:#fff;font:600 20px/1.4 Body,system-ui,sans-serif}
+header,main{max-width:1100px;margin:auto;padding:24px max(16px,3vw)}
+h1{margin:0 0 20px}h1 img{display:block;width:min(340px,75vw);height:auto}
+p{margin:0 0 10px;font-size:24px}
+nav{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+nav a{display:grid;place-items:center;min-height:52px;padding:0 16px;color:#15101a;border-radius:10px;text-decoration:none;font-size:23px}
+a:focus-visible,video:focus-visible{outline:3px solid #fff;outline-offset:3px}
+section{margin-bottom:44px}
+h2{font-size:36px;line-height:1.05;margin:0 0 12px}
+video{display:block;width:100%;aspect-ratio:16/9;background:#15101a;border-radius:10px}
+</style></head><body>
+<header>
+<h1><img src="logo.png" width="700" height="210" alt="Last Train"></h1>
+<p>Play free in your browser</p>
+<nav>
+<a style="background:#ffd42e" href="https://sudoszn.itch.io/last-train">Play on itch.io</a>
+<a style="background:#46e0ff" href="../">Play right here</a>
+<a style="background:#ff8abb" href="https://www.spawn.co/@richoffyarts/last-train">Play on Spawn</a>
+</nav>
+</header>
+<main>
+<section id="mic-drop"><h2>Mic Drop</h2><video controls playsinline preload="none" poster="mic-drop.jpg" src="mic-drop.mp4" aria-label="Mic Drop, 14 seconds"></video></section>
+<section id="hold-the-door"><h2>Hold the Door</h2><video controls playsinline preload="none" poster="hold-the-door.jpg" src="hold-the-door.mp4" aria-label="Hold the Door, 15 seconds"></video></section>
+<section id="stop-time"><h2>Stop Time</h2><video controls playsinline preload="none" poster="stop-time.jpg" src="stop-time.mp4" aria-label="Stop Time, 13 seconds"></video></section>
+</main>
+<script>{const v=[...document.querySelectorAll('video')];for(const a of v)a.onplay=()=>v.forEach(b=>b!==a&&b.pause())}</script>
+</body></html>
