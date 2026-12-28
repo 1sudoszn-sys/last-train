@@ -1,6 +1,6 @@
 // ---------- First Ride: the closed station at night. Eight short lessons sprayed on the walls. Nobody can fail it ----------
 const FL=1560,TUN=9700,END=56000,LAST=END-14000,HOME=LAST+9000;
-const STATION={name:'Closed Station',sky:0,night:1,beat:1,climb:1e9,places:['Start line'],w:END,h:FL+300,start:[900,FL],train:null,rail:null,
+const STATION={name:'Closed Station',sky:0,night:1,song:4,beat:1,climb:1e9,places:['Start line'],w:END,h:FL+300,start:[900,FL],train:null,rail:null,
  solid:[[0,0,END,140],[0,0,200,FL+300],[END-300,0,300,FL+300],[0,FL,7350,300],[8750,FL,END-8750,300],
   [1950,FL-56,220,56,'bench'],[2480,FL-56,220,56,'bench'],[3300,FL-280,340,280,'kiosk'],[4850,140,620,FL-176,'low'],
   [LAST+1500,FL-56,220,56,'bench'],[LAST+2700,140,380,FL-176,'low'],[LAST+4300,FL-56,220,56,'bench'],[LAST+5600,140,380,FL-176,'low']],
@@ -22,7 +22,7 @@ let RIDE=null,DEV='kb';
 addEventListener('keydown',()=>DEV='kb');
 const spray=(x,y,s,key,sub)=>{RIDE.walls.push({x,y,s,key,sub,k:0,n:RIDE.walls.length});if(RIDE.walls.length>16)RIDE.walls.shift()};
 function firstRide(then){lset('lt-ride',lget('lt-ride','')||'1');wake();closeNet();rules(0);PR={...PR0,mode:0};roster=[self('h')];useMap(STATION);TILES.clear();build();
- RIDE={i:0,t:0,slow:1,falls:0,then,walls:[],fade:1,calmT:0};for(const w of WALLS)spray(...w);launch();G.time=1;G.ps[0].spc=9;$('quit').textContent='Skip';$('pm').hidden=true}
+ RIDE={i:0,t:0,slow:1,falls:0,then,walls:[],fade:1,calmT:0};for(const w of WALLS)spray(...w);launch();G.time=1;{const a=TRACKS[STATION.song].a;if(a)a.currentTime=0}G.ps[0].spc=9;$('quit').textContent='Skip';$('pm').hidden=true}
 function endRide(){const{then,done}=RIDE;RIDE=null;$('quit').textContent='Quit';for(const b of document.querySelectorAll('.tb'))b.classList.remove('hint');MAPI=-1;closeNet();G=null;const t=done?'Spray paint trail unlocked. It is on, and you can change it under Trail.':'';if(then===undefined){show('home');say(t)}else{rules(then);roster=then===2?[]:[self('h')];roomView();say(t)}}
 // the lights blink out and you are somewhere else
 const hop=(x,keep)=>{if(!RIDE.to)RIDE.to={x,keep}};

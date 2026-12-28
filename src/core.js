@@ -53,9 +53,10 @@ function useMap(m){const put=(a,b)=>{a.length=0;a.push(...b)},P=(m.parts||[]).ma
  put(S,[...m.solid.map(s=>R(...s)),...m.grip.map(([x,y,w])=>R(x,y,w,24,'grip')),...of('door','turn')]);put(ONE,[...m.one.map(([x,y,w,k])=>R(x,y,w,0,k)),...of('grate')]);put(SL,m.slope);put(STRIP,m.strip.map(s=>R(...s)));put(GOO,m.goo||[]);put(BOX,m.box);put(PATH,m.path);put(SPOTS,m.spots);
  SEG.length=0;LOOP=0;for(let i=0;i<PATH.length-1;i++){const[a,b]=PATH[i],[c,d]=PATH[i+1],l=Math.hypot(c-a,d-b);SEG.push({a,b,ux:(c-a)/l,uy:(d-b)/l,l,at:LOOP});LOOP+=l}}
 useMap(CITY);
-function track(p){const m=((p.prog%LOOP)+LOOP)%LOOP;let best=1e9,dl=0;
- for(const s of SEG){const t=num((p.x-s.a)*s.ux+(p.y-60-s.b)*s.uy,0,s.l),d=Math.hypot(s.a+s.ux*t-p.x,s.b+s.uy*t-p.y+60);let e=s.at+t-m;e-=Math.round(e/LOOP)*LOOP;if(Math.abs(e)<900&&d<best){best=d;dl=e}}
- if(best<1e9)p.prog+=dl}
+function track(p){const m=((p.prog%LOOP)+LOOP)%LOOP;let best=1e9,dl=0,near=1e9,back=0,px=0,py=0;
+ for(const s of SEG){const t=num((p.x-s.a)*s.ux+(p.y-60-s.b)*s.uy,0,s.l),d=Math.hypot(s.a+s.ux*t-p.x,s.b+s.uy*t-p.y+60);let e=s.at+t-m;e-=Math.round(e/LOOP)*LOOP;if(Math.abs(e)<900){if(d<best){best=d;dl=e;px=s.a+s.ux*t;py=s.b+s.uy*t}}else if(d<near){near=d;back=e>4000?e-LOOP:e}}
+ // fell from the high road to the low one: you are as far round as where you landed, and a fall never skips part of the lap
+ if(p.ground&&p.y-60-py>1000&&Math.abs(p.x-px)<99&&near<best/2)p.prog+=back;else if(best<1e9)p.prog+=dl}
 const hitS=(l,t,r,b)=>S.find(s=>!s.off&&r>s.x&&l<s.x+s.w&&b>s.y&&t<s.y+s.h);
 const slopeY=(s,x)=>s[1]+(s[3]-s[1])*(x-s[0])/(s[2]-s[0]);
 const TV=760,TPER=13;

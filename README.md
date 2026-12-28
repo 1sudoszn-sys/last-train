@@ -79,7 +79,7 @@ npm test                # plays the game in a real browser
 | `src/prac.js` | Practice menu, races against the computer and the rivals |
 | `src/sound.js` | Every sound, the music player and the backup beats |
 | `src/art.js` | Level, effects and screens |
-| `music/` | The four songs |
+| `music/` | The five songs |
 | `peerjs.min.js` | The online play library, so rooms do not depend on another site |
 | `media/` | Cover and screenshots for the store page |
 | `tests/` | The checks |
@@ -88,7 +88,7 @@ npm test                # plays the game in a real browser
 
 ## Credits
 
-Music: "left right" instrumental, prod. perc40 (thr33), "perubaby" instrumental, prod. percanthem (dylan and boolymon), "CTS-V" instrumental (OsamaSon), and "Pissy Coffee" instrumental (Che). They belong to their makers. "CTS-V" plays on Last Stop, "left right" on Jungle Line, "Pissy Coffee" on Night Yard and "perubaby" in the menus.
+Music: "left right" instrumental, prod. perc40 (thr33), "perubaby" instrumental, prod. percanthem (dylan and boolymon), "CTS-V" instrumental (OsamaSon), "Pissy Coffee" instrumental (Che), and "stay the night" instrumental (perc40, feat. ohsxnta and 1oneam). They belong to their makers. "CTS-V" plays on Last Stop, "left right" on Jungle Line, "Pissy Coffee" on Night Yard, "stay the night" in First Ride and "perubaby" in the menus.
 
 Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
 

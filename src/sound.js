@@ -335,7 +335,8 @@ const SONGS=[{bpm:136,key:33,roots:[0,8,3,10],lead:'c...7...a.7.3...c...f...e.c.
 // the real tracks. They live in music/ next to the page. If they can't load, the beats above play instead.
 // g: level, end: where the song is done, drops: quiet moments that slam back in, timed to land on Go
 const TRACKS=[{f:'menu',g:.3,end:97.25,drops:[3.07,60.79]},{f:'race',g:1.05,end:124.6,drops:[3.1,89.26,103.48]},
- {f:'laststop',g:.49,end:132.66,drops:[12.66]},{f:'yard',g:.4,end:86.16,drops:[24.62,64.62,76.93]}]; // end sits a whole number of bars after the first drop (76 and 78 beats a minute), so they loop without a seam
+ {f:'laststop',g:.49,end:132.66,drops:[12.66]},{f:'yard',g:.4,end:86.16,drops:[24.62,64.62,76.93]},
+ {f:'ride',g:.76,end:126.17,drops:[3.1]}]; // end sits a whole number of bars after the first drop (76 and 78 beats a minute), so they loop without a seam
 function load(k){const a=k.a=new Audio('music/'+k.f+'.mp3');k.v=0;a.preload='auto';a.onerror=()=>k.bad=true;
  // a page opened straight from a folder may not pass music through the mixer, so there it plays on its own
  if(location.protocol!=='file:'){k.n=ac.createGain();k.n.gain.value=0;ac.createMediaElementSource(a).connect(k.n).connect(BUS.duck)}else a.volume=0;
