@@ -23,11 +23,12 @@ const crew=()=>Array.from({length:PR.mode?PR.n+1:0},(_,i)=>{const ch=PR.who?PR.w
 function recruit(){const m=G.ps[0];if(KO){G.ps=[m,...crew().map((d,i)=>racer(d,i+1))];return again()}G.fly=[];G.atk=[];G.zones=[];G.fires=[];G.ps=[m,...crew().map((d,i)=>{const p=racer(d,i+1);spawn(p,m.x,m.ground?m.y:floorAt(m.x,m.y),m.prog);p.face=m.face;p.inv=.8;return p})];for(const p of G.ps)if(p.dummy)place(p)}
 function again(){sfx('again');for(const p of G.ps)p.score=0;resetRound(0);G.time=-1}
 // Drives a racer round the loop with the same buttons a person has. Even-numbered rivals keep to the floor, odd ones hook along the beams.
-function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.hi??p.i%2,way=SEG.findLast(s=>s.at<=((p.prog%LOOP)+LOOP)%LOOP).ux,top=way<-.2||way<.5&&y<1700,shaft=x>14900&&y>1540,o={},dir=top?-1:1;
- if(y<3000&&(x<760&&!p.ground||x<700)){o.l=x>520;o.r=x<440;return o}
+function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.hi??p.i%2,way=SEG.findLast(s=>s.at<=((p.prog%LOOP)+LOOP)%LOOP).ux,H=MAP.up||1560,top=way<-.2||way<.5&&y<H+140,shaft=x>(MAP.climb||14900)&&y>H-20,o={},dir=top?-1:1;
+ if(y<(MAP.low||3300)-300&&(x<760&&!p.ground||x<700)){o.l=x>520;o.r=x<440;return o}
  // the climb: planks on alternating sides
  if(climb(p,o))return o;
- if(shaft&&!PART.length){const up=ONE.filter(s=>!s.k&&s.x>14900&&s.y<(p.ground?y-20:y+40)).sort((a,b)=>b.y-a.y)[0],tx=up?up.x+up.w/2:14700;o.r=tx>x+24;o.l=tx<x-24;o.j=p.ground?n%10===0:p.vy>-60&&p.air>0&&n%8===0;return o}
+ if(shaft&&!PART.length){if(p.ground||!d.t||y>d.t.y+170)d.t=ONE.filter(s=>!s.k&&s.x>14900&&s.y<y-20).sort((a,b)=>b.y-a.y)[0]; // aim for the next plank up until you are on it
+  const tx=d.t?d.t.x+d.t.w/2:14700;o.r=tx>x+24;o.l=tx<x-24;o.j=n%4===0&&(p.ground||p.vy>-60&&p.air>0&&(!d.t||y>d.t.y-10));return o}
  o.r=dir>0;o.l=!o.r;o.b=p.meter>.25&&!p.rope;
  const f=x+dir*(60+Math.abs(p.vx)*.14),low=S.some(s=>s.k==='low'&&(dir>0?f>s.x-30&&x<s.x+s.w+20:f<s.x+s.w+30&&x>s.x-20)&&y>s.y&&y<s.y+s.h+90),
   wall=S.some(s=>!s.off&&s.k!=='grip'&&s.k!=='low'&&(dir>0?s.x>x&&s.x<f+40:s.x+s.w<x&&s.x+s.w>f-40)&&s.y<y-4&&s.y+s.h>y-50);
@@ -36,6 +37,9 @@ function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.h
  if(PART.some(q=>q.k==='door'&&since(q.i)>.25&&since(q.i)<SHUTS-.4&&(q.x-x)*dir>0&&(q.x-x)*dir<620&&y>q.y-40&&y<q.y+q.h+10)&&(p.ground||p.vy>-260&&p.air>0))o.j=1;
  if(TR&&y>TR.top+20&&(train(G.time)||trainSoon(G.time))&&p.ground&&!low)o.j=1;
  if(RAIL&&top&&(p.ground?x>RAIL[0]-100&&x<RAIL[1]+130:x>RAIL[0]-60&&x<RAIL[1]+60&&p.vy>100&&p.air>0))o.j=1;
+ // a vine across a gap: jump for it, and let go near the top of the swing
+ if(p.rope?.v){o.j=(x-p.rope.x)*dir>p.rope.l*.62&&n%4===0;return o}
+ if(p.ground&&y>H-60&&!(y<(MAP.low||3300)-90&&!top)&&PART.some(q=>q.k==='vine'&&q.q===dir&&q.y<y&&q.y>y-900&&(q.x-x)*dir>260&&(q.x-x)*dir<660))o.j=1;
  if(hi&&!low){const up=S.some(s=>s.k==='grip'&&s.y<y-100&&s.y>y-660&&(s.x+s.w/2-x)*dir>0&&(s.x+s.w/2-x)*dir<700);if(p.ground&&up&&n%30===0)o.j=1;if(!p.ground&&!p.rope&&p.vy>-300&&up)d.h=1;
   if(p.rope){o.h=1;if((x-p.rope.x)*dir>p.rope.l*.45||p.rope.t>1.2){o.h=d.h=0;o.j=1}}else if(d.h){o.h=1;if(p.ground||p.hk?.back)o.h=d.h=0}}
  return o}

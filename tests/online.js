@@ -12,7 +12,7 @@ if(mode==='match'){
  const cur=()=>all(()=>[...document.querySelectorAll('.cur')].map(e=>e.dataset.id===me?0:e.style.transform).filter(Boolean).length+':'+roster.map(r=>r.ch+(r.ok?'!':'')).join()),led=()=>all(()=>$('led').textContent);
  await cl[0].keyboard.press('ArrowRight');await cl[1].keyboard.press('ArrowUp');await h.waitForTimeout(300);let c=await cur();ok('Everyone sees every cursor move live',c.every(s=>s==='2:0,5,3'),c.join(' | '));await h.screenshot({path:'o_lobby.png'});
  await cl[0].evaluate(()=>{STYLE=1e5;cycle('trail')});await h.evaluate(()=>{cycle('map');cycle('rule')});await h.waitForTimeout(300);c=await all(()=>[MAPI,MAP.name,RULE,roster.map(r=>r.tr).join('')].join());ok('The host picks track and rules for everyone, trails are your own',c.every(s=>s==='1,Night Yard,1,010'),c.join(' | '));await cl[0].evaluate(()=>{cycle('map');cycle('rule')});ok('A guest cannot change them',await cl[0].evaluate(()=>MAPI===1&&RULE===1));
- await h.evaluate(()=>{cycle('map');for(let i=0;i<3;i++)cycle('rule')});await h.waitForTimeout(200);
+ await h.evaluate(()=>{while(MAPI)cycle('map');for(let i=0;i<3;i++)cycle('rule')});await h.waitForTimeout(200);
  await cl[0].evaluate(()=>{choose(0);lockIn(true)});await cl[1].evaluate(()=>lockIn(true));await h.waitForTimeout(300);let l=await led();ok('No countdown until everyone is in',l.every(s=>s==='2/3 READY'),l.join(' | '));
  await cl[0].evaluate(()=>choose(5));ok('A locked racer cannot change',await cl[0].evaluate(()=>pick===0));
  await h.evaluate(()=>lockIn(true));await h.waitForTimeout(600);l=await led();ok('All locked starts a countdown on every screen',l.every(s=>/^00:04:/.test(s)),l.join(' | '));await h.screenshot({path:'o_count.png'});

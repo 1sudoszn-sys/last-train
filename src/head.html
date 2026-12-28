@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Last Train</title>
-<meta name="claude:search" content="Last Train is a 2D side-scrolling running game set in a slimy cartoon subway and a train yard at night. Pick one of 23 cartoon rappers on an arcade-style select screen, then run, slide, wall jump, boost and swing on a grapple hook around a big looping track with trains, shutting doors and bounce speakers. Each racer has one special move, and pickups give anime and game attacks such as beams, a stretching arm and time stop. Practice alone here with lap times, or open the practice menu to race computer rivals and change the rules, or play 2 to 4 friends on one screen with controllers; similar to SpeedRunners or Fun Run.">
+<meta name="claude:search" content="Last Train is a 2D side-scrolling running game set in a slimy cartoon subway, a train yard at night and a jungle. Pick one of 23 cartoon rappers on an arcade-style select screen, then run, slide, wall jump, boost and swing on a grapple hook around a big looping track with trains, shutting doors, bounce speakers and vines. Each racer has one special move, and pickups give anime and game attacks such as beams, a stretching arm and time stop. Practice alone here with lap times, or open the practice menu to race computer rivals and change the rules, or play 2 to 4 friends on one screen with controllers; similar to SpeedRunners or Fun Run.">
 <style>
 :root{color-scheme:dark;--ink:#15101a;--dark:#1d2430;--steel:#2b3442;--edge:#55647b;--slime:#9bf25a;--teal:#35c8ee;--yell:#ffd42e;--pink:#ff4f93}
 *{box-sizing:border-box;min-width:0}
@@ -169,6 +169,11 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Speakers</td><td>Step on one and it throws you into the air. Fast fall onto one to go higher.</td></tr>
    <tr><td>Old grates</td><td>They drop a moment after someone lands on them, and come back later. Be the one in front.</td></tr>
    <tr><td>Carts and the crane</td><td>Stand on them for a free ride past the slime.</td></tr>
+   <tr><th colspan="2">On the Jungle Line</th></tr>
+   <tr><td>Vines</td><td>Jump near one and you grab it. It throws you across and lets go by itself at the top. Jump to let go early, or fast fall to go under it.</td></tr>
+   <tr><td>Vine to vine</td><td>Grab the next vine before you land. Every swing makes you faster.</td></tr>
+   <tr><td>Branches</td><td>Yellow rope on a branch means your hook holds there.</td></tr>
+   <tr><td>Crocs and mushrooms</td><td>Crocs carry you over the river, which slows you down. Mushrooms throw you up.</td></tr>
    <tr><th colspan="2">Style points</th></tr>
    <tr><td>Earn them</td><td>Tricks, dodges, hits and wins. Tricks in a row are worth more each time. Practice with help switched on pays nothing.</td></tr>
    <tr><td>Paint trails</td><td>Reaching a total unlocks a new paint trail for good. It shows behind you at max speed.</td></tr>
@@ -184,7 +189,7 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
  <dialog id="dMusic"><div class="bar"><h2>Sound</h2><button class="go" data-shut>Close</button></div>
    <div class="vols"><label>Sounds<input type="range" id="volFx" min="0" max="1" step="0.05" value="0.8"></label><label>Music<input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label></div>
    <div class="row" style="justify-content:start"><button class="go" id="muteAll">Mute everything</button><button class="go main" id="pickSongs">Play my own songs</button><button class="go" id="nextSong" hidden>Next song</button><button class="go" id="ownBeat" hidden>Back to the game's music</button></div>
-   <input type="file" id="songs" accept="audio/*" multiple hidden><p id="track">Races shuffle "left right" (instrumental prod. perc40), "perubaby" (instrumental prod. percanthem) and three beats made for the game. Your own songs play from your device, and only you hear them.</p></dialog>
+   <input type="file" id="songs" accept="audio/*" multiple hidden><p id="track">Every map has its own song. Last Stop plays "left right" (instrumental prod. perc40), the menus play "perubaby" (instrumental prod. percanthem), and Night Yard and Jungle Line play beats made for the game. Your own songs play from your device, and only you hear them.</p></dialog>
 </main>
 <div id="race" hidden>
  <canvas id="view"></canvas>

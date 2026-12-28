@@ -18,7 +18,7 @@ $('songs').onchange=e=>{const f=[...e.target.files];if(!f.length)return;list=f;$
 // Most of it splits in two: a high way over decks and beams, and a low way with trains, tunnels and slime.
 const R=(x,y,w,h,k)=>({x,y,w,h,k});
 const S=[],ONE=[],SL=[],STRIP=[],BOX=[],GOO=[],PATH=[],SEG=[],SPOTS=[],PART=[],CART=[];let LOOP=0,MW=0,MH=0,TR,RAIL,START,MAP,MAPI=0;
-const CITY={name:'Last Stop',places:['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],w:16000,h:3600,start:[1000,3300],train:{a:2600,b:6600,top:3312,bed:3420,len:2000},rail:[10400,12400,1660],
+const CITY={song:1,name:'Last Stop',places:['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],w:16000,h:3600,start:[1000,3300],train:{a:2600,b:6600,top:3312,bed:3420,len:2000},rail:[10400,12400,1660],
  solid:[[0,0,16000,140],[0,0,200,3600],[15700,0,300,3600],
   [760,1560,9640,380],[10400,1660,2000,280],[12400,1560,2500,380],
   [0,3300,2600,300],[2600,3420,4000,180],[6600,3300,8100,300],[14600,2960,1400,640],[15440,1700,40,1080],
@@ -49,7 +49,7 @@ const CITY={name:'Last Stop',places:['Start line','Train tracks','Over the track
  // sprayed arrows show the way round: x, y, turn
  arrows:[...[1450,7000,9500,12200,13700].map(x=>[x,3120,0]),...[2620,2150].map(y=>[15580,y,-1.57]),...[14300,9500,7600,4500,1350].map(x=>[x,1400,Math.PI]),...[1250,1900,2500].map(y=>[480,y,1.57])],
  spots:[[2300,3300],[5130,3260],[7600,3300],[12100,3300],[14900,2960],[13300,1560],[9450,1560],[5050,1560],[1800,1560]]}; // spots stay over 1300 apart, or the target comes back a whole lap ahead
-function useMap(m){const put=(a,b)=>{a.length=0;a.push(...b)},P=(m.parts||[]).map(([k,x,y,w,h,q],i)=>({k,i,x,y,w,h,q,s:k==='pad'?0:R(x,y,w,k==='grate'?0:h,k)})),of=(...k)=>P.filter(d=>k.includes(d.k)).map(d=>d.s);MAP={signs:[],murals:[],arrows:[],...m};put(PART,P);put(CART,m.cart||[]);MW=m.w;MH=m.h;TR=m.train;RAIL=m.rail;START=m.start;
+function useMap(m){const put=(a,b)=>{a.length=0;a.push(...b)},P=(m.parts||[]).map(([k,x,y,w,h,q],i)=>({k,i,x,y,w,h,q,s:/pad|vine/.test(k)?0:R(x,y,w,k==='grate'?0:h,k)})),of=(...k)=>P.filter(d=>k.includes(d.k)).map(d=>d.s);MAP={signs:[],murals:[],arrows:[],...m};put(PART,P);put(CART,m.cart||[]);MW=m.w;MH=m.h;TR=m.train;RAIL=m.rail;START=m.start;
  put(S,[...m.solid.map(s=>R(...s)),...m.grip.map(([x,y,w])=>R(x,y,w,24,'grip')),...of('door','turn')]);put(ONE,[...m.one.map(([x,y,w,k])=>R(x,y,w,0,k)),...of('grate')]);put(SL,m.slope);put(STRIP,m.strip.map(s=>R(...s)));put(GOO,m.goo||[]);put(BOX,m.box);put(PATH,m.path);put(SPOTS,m.spots);
  SEG.length=0;LOOP=0;for(let i=0;i<PATH.length-1;i++){const[a,b]=PATH[i],[c,d]=PATH[i+1],l=Math.hypot(c-a,d-b);SEG.push({a,b,ux:(c-a)/l,uy:(d-b)/l,l,at:LOOP});LOOP+=l}}
 useMap(CITY);
@@ -106,7 +106,7 @@ function reel(p,dt){const h=p.hk;if(!h)return;if(h.back){h.d-=HIN*dt;if(h.d<=0)p
  if(h.at){if(h.d>=l){if(!p.local){h.d=l;h.back=true;return}p.hk=null;p.rope={x,y,l,t:0};p.cd=.1;p.air=1;p.ground=false;
    if(p.turn>0&&p.vx*p.face<0){p.vx=p.face*(Math.abs(p.vx)*1.15+140);trick(p,'Switchback')}else if(p.sw)trick(p,p.sw<3?[,'Double swing','Triple swing'][p.sw]:'Swing x'+(p.sw+1))}}
  else if(h.d>=l||hitS(x,y,x+.1,y+.1)){h.back=true;p.cd=.1;if(h.d<l)burst(x,y,5,'#fff',190);}}
-const loose=(p,x,y)=>{p.hk={at:{x,y},d:Math.hypot(x-p.x,y-p.y+42),f:p.face,back:true}};
+const loose=(p,x,y)=>{if(!vineAt(x,y))p.hk={at:{x,y},d:Math.hypot(x-p.x,y-p.y+42),f:p.face,back:true}};
 function drop(p,kick){if(!p.rope)return;loose(p,p.rope.x,p.rope.y);p.rope=null;if(kick){p.sw++;p.vx*=1.06;p.vy=Math.min(p.vy-160,p.vy)}}
 // ---------- one special move per racer ----------
 const SPECIAL=[['Mosh Pit',14,'Spin with spikes out. Anyone you touch goes flying.'],['Jump Out',10,'One huge leap. It trips everyone close to you.'],['Portal Dash',11,'Step through a portal and come out far ahead.'],['Runway Ghost',14,'Turn invisible. Nothing can target or hit you.'],
@@ -180,11 +180,11 @@ function step(p,c,dt){
  if(c.dash){c.dash=0;if(can&&!p.dash&&!p.chg&&!p.mute&&p.meter>=.3){const d=mv||p.face;p.meter-=.3;p.rope=null;p.dash=.14;p.dd=p.face=d;p.dv=Math.max(p.vx*d,740);trick(p,'Flash step')}}
  if(c.sp){c.sp=0;if(can&&!p.spc&&!p.mute)special(p);else if(p.id===me)sfx('nope')}
  // slime and static drag you down; a glide keeps you quick
- const drag=(p.ground&&!p.onT&&GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3))||(!safe(p)&&G.zones.some(z=>!z.smoke&&z.by!==p.id&&Math.hypot(z.x-p.x,z.y-40-p.y)<270));if(drag&&Math.abs(p.vx)>300)p.vx=toward(p.vx,Math.sign(p.vx)*300,3600*dt);
+ const drag=(p.ground&&!p.onT&&GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3))||(!safe(p)&&G.zones.some(z=>!z.smoke&&z.by!==p.id&&Math.hypot(z.x-p.x,z.y-40-p.y)<270));if(wet(p)&&Math.abs(p.vx)>560)p.vx=toward(p.vx,Math.sign(p.vx)*560,3000*dt);if(drag&&Math.abs(p.vx)>300)p.vx=toward(p.vx,Math.sign(p.vx)*300,3600*dt);
  if(p.cloud){if(p.ground&&p.cloud<2.2)p.cloud=0;else if(!p.rope){p.vx=toward(p.vx,(mv||p.face)*Math.max(820,RUN+(MAXV-RUN)*p.mo),2400*dt)}}
  const v=Math.abs(p.vx),same=mv&&Math.sign(p.vx)===mv;
  if(p.star||p.kart||HR===2)p.mo=1;else if(v>RUN*.75&&(same||p.rope||p.slide||p.dash)&&!drag&&!p.stun)p.mo=Math.min(1,p.mo+dt/3.4*(p.boosting?2:1)*(1+num((alive().reduce((a,q)=>q.dummy?a:Math.max(a,q.prog),p.prog)-p.prog)/500,0,2)));else if(!p.stun&&!p.inv&&!(p.pad>=0))p.mo=Math.max(0,p.mo-.9*dt);
- const base=RUN+(MAXV-RUN)*p.mo,fast=p.star||p.kart?MAXV+150:Math.min(MAXV,base+240),top=drag?300:p.boosting||p.star||p.kart?(p.onT?420:fast):p.onT?250:base;
+ const base=RUN+(MAXV-RUN)*p.mo,fast=p.star||p.kart?MAXV+150:Math.min(MAXV,base+240),top=drag?300:wet(p)?560:p.boosting||p.star||p.kart?(p.onT?420:fast):p.onT?250:base;
  if(p.rope){}
  else if(p.slide&&p.under)p.vx=p.face*Math.max(v,MAXV+150);
  else if(p.slide){p.vx=!p.boosting?toward(p.vx,0,130*dt):v<fast?toward(p.vx,mv*fast,900*dt):p.vx;if(Math.abs(p.vx)<170&&(mv||!free()))p.vx=(mv||p.face)*170}
@@ -204,9 +204,9 @@ function step(p,c,dt){
  if(c.cast){c.cast=0;if(can&&!p.rope&&!p.cd&&!p.slide&&(!p.hk||p.hk.back))cast(p)}
  if(!can&&p.hk)p.hk.back=true;reel(p,dt);
  // letting go right after hooking snaps you down, which feeds the next swing or ramp
- if(p.rope&&(!c.hook||!can)){const snap=can&&p.rope.t<.2;drop(p,can&&!snap);if(snap){p.vy=Math.max(0,p.vy)+450;p.cd=.05;trick(p,'Drop swing')}}
+ if(p.rope&&(!can||!c.hook&&!p.rope.v||p.rope.v&&p.rope.t>1.7)){const snap=can&&p.rope.t<.2;drop(p,can&&!snap);if(snap){p.vy=Math.max(0,p.vy)+450;p.cd=.05;trick(p,'Drop swing')}}
  p.vx=num(p.vx,-HARD,HARD);p.vy=Math.min(p.drop?2300:p.dive||p.rope?1400:1050,p.vy+(p.drop?9000:p.dive?4400:p.wr?900:p.cloud?500:GRAV)*dt);if(p.cloud&&!p.dive&&p.vy>90)p.vy=90;if(p.wall&&mv===p.wall&&!p.dive&&p.vy>300)p.vy=300;
- if(p.rope){const r=p.rope;r.t+=dt;r.l=Math.max(130,r.l-170*dt);if(p.y-42>r.y+60)p.vx+=p.face*(p.boosting?1450:800)*dt}
+ if(p.rope){const r=p.rope;r.t+=dt;if(!r.v)r.l=Math.max(130,r.l-170*dt);if(p.y-42>r.y+60)p.vx+=p.face*(p.boosting?1450:800)*dt}
  if(p.dash){p.vx=p.dd*Math.max(1500,Math.abs(p.dv)+450);p.vy=0}else if(p.dv){p.vx=p.dd*p.dv;p.dv=0}
  // fast racers move in two half steps, so they never skip past a slope or a thin wall
  const tr0=p.onT,air0=!p.ground,vy0=p.vy,n=Math.ceil(Math.abs(p.vx)/620)||1;p.hitV=0;if(p.ct&&p.ground)moveX(p,cartX(p.ct,t)-cartX(p.ct,t-1/60));for(let i=0;i<n;i++){moveX(p,(p.vx+(p.onT?TV:0))*dt/n);moveY(p,p.vy*dt/n,t)}
@@ -285,7 +285,7 @@ const fire=e=>{applyEv(e);send({m:'ev',e})};
 // ---------- rounds ----------
 const banner=(s,t=2)=>{if(G){G.msg=s;G.msgT=t;G.msgAt=G.time}};
 function racer(d,i){return{id:d.id,name:d.name,ch:d.ch,i,score:0,pt:d.tr|0,dev:d.dev,inp:d.dev?ctl():null,local:d.id===me||solo(),bot:solo()&&d.id!==me&&!d.dev,dummy:solo()&&d.id!==me&&!d.dev&&PR.mode<3}}
-function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0,ct:null,pad:-1,off:0})}
+function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0,ct:null,pad:-1,off:0,vn:-1,vt:0})}
 function resetRound(n){G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.map(()=>0);G.part=[];G.fly=[];G.merch=[];G.atk=[];G.cuts=[];G.stop=null;G.dg=0;G.maxed=0;WIND.length=0;G.zones=[];G.fires=[];G.fog=0;G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
  const o=startPos();G.p0=solo()&&PR.at?o.at:0;G.easy=0;G.trail=[];G.tt=0;
  G.ps.forEach((p,i)=>{const k=(i+n)%G.ps.length*70;spawn(p,o.x+o.f*k,o.y,o.at+k);p.face=o.f});for(const p of G.ps)if(p.dummy)place(p);

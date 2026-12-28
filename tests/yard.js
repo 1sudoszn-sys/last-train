@@ -1,4 +1,4 @@
-// Doors, turnstiles, speakers, grates and carts, then house rules, style points and friends on one screen. node yard.js
+// Doors, turnstiles, speakers, grates and carts, the jungle's vines, crocs and river, then house rules, style points and friends on one screen. node yard.js
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x??''))},E=f=>p.evaluate(f);
 p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});
 await p.addInitScript(()=>{const mk=i=>({index:i,axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))});window.PADS=[mk(0),mk(1),null,null];navigator.getGamepads=()=>PADS});
@@ -16,15 +16,23 @@ const o=await E(()=>{const o={};lset('lt-map',1);$('solo').click();launch();cons
  const g=PART.find(d=>d.k==='grate'&&d.x===11648);put(m,{x:11800,y:1560});go(12);o.hold=m.y===1560;go(50);o.fell=m.y>1700;put(m,{x:13000,y:1560});go(210);put(m,{x:11800,y:1560});go(8);o.back=m.y===1560;
  // a cart carries whoever stands on it
  const c=CART[0];put(m,{x:cartX(c,G.time)+160,y:3300});go(2);const x0=m.x-cartX(c,G.time);let slip=0;go(200,()=>{slip=Math.max(slip,Math.abs(m.x-cartX(c,G.time)-x0))});o.cart=[Math.round(slip),m.y];
- // every start place on both tracks is solid ground
- o.places=[0,1].map(i=>{G=null;goHome();lset('lt-map',i);$('solo').click();launch();return PLACES.map((_,i)=>{PR.at=i;again();go(90);return G.ps[0].ground&&!G.ps[0].stun}).every(Boolean)&&PLACES.length===10});PR.at=0;
+ // the jungle: a vine takes whoever jumps near it and throws them across, going up. A slide-dive goes under it, and it cannot take you twice in a row
+ G=null;goHome();lset('lt-map',2);$('solo').click();launch();{const m=G.ps[0],v=PART.find(d=>d.k==='vine'&&d.y>2000),hop=()=>{put(m,{x:v.x-640,y:3900,vx:900});m.vn=-1;R()};G.ps.length=1;G.time=1;PR.train=1;
+  hop();let t=0,lx=0,up=0,far=0;m.y=3700;m.ground=false;m.vy=-500;go(150,()=>{if(m.rope?.v){t++;lx=m.x}else if(t&&!far){far=m.x;up=m.vy}});off();o.vine=[t,Math.round(far-v.x),Math.round(up)];
+  hop();m.y=3700;m.ground=false;m.vy=300;kb.ArrowDown=1;let took=0;go(60,()=>took+=!!m.rope);off();o.under=took;
+  hop();m.y=3700;m.ground=false;m.vy=-500;go(20);Object.assign(inp,{jump:.17});go(4);took=!!m.rope;go(40,()=>took=took||!!m.rope);off();o.leap=took;
+  const c=CART[1];put(m,{x:cartX(c,G.time)+160,y:3915});go(2);const x0=m.x-cartX(c,G.time);let slip=0;go(200,()=>{slip=Math.max(slip,Math.abs(m.x-cartX(c,G.time)-x0))});o.croc=[Math.round(slip),m.y];
+  put(m,{x:5300,y:4030,vx:900});R();go(20);o.wade=Math.round(m.vx);off()}
+ // every start place on every map is solid ground
+ o.places=[0,1,2].map(i=>{G=null;goHome();lset('lt-map',i);$('solo').click();launch();return PLACES.map((_,i)=>{PR.at=i;again();go(90);return G.ps[0].ground&&!G.ps[0].stun}).every(Boolean)&&PLACES.length===10});PR.at=0;
  // style: tricks in a race pay, and the points and trails stay
  G=null;goHome();STYLE=590;lset('lt-style',590);$('versus').click();launch();G.time=1;style(G.ps[0],10);o.style=[STYLE,+lget('lt-style',0),G.pts];style(G.ps[1],500);o.bot=STYLE;G=null;goHome();$('versus').click();cycle('trail');o.trail=TRAIL;cycle('trail');o.locked=TRAIL;
  // house rules
  o.rules=[0,1,2,3].map(r=>{lset('lt-rule',r);goHome();$('versus').click();launch();G.time=1;const got=new Set;let mo=1;for(const p of G.ps)p.mo=0;for(let k=0;k<40;k++){const m=G.ps[0];m.item=null;G.box.fill(0);const b=BOX[k%BOX.length];Object.assign(m,{x:b[0],y:b[1]+30,vx:0,vy:0,stun:0,out:false});step(m,ctl(),1/60);if(m.item)got.add(m.item);mo=Math.min(mo,m.mo)}G=null;return[got.size,[...got][0]==='bass',mo===1]});lset('lt-rule',0);goHome();return o});
 ok('A door lets the first racer through and shuts behind them',o.first&&o.next&&o.caught&&o.again,[o.first,o.next,o.caught,o.again]);ok('A turnstile only opens at max speed',o.slow&&o.slow2&&o.fast,[o.slow,o.slow2,o.fast]);
 ok('A speaker throws you up to the beams',o.pad>600&&o.pad<800,o.pad);ok('The two big speakers reach the high road from anywhere on them',o.lift.every(y=>y===1560),o.lift);ok('A grate holds, drops and comes back',o.hold&&o.fell&&o.back,[o.hold,o.fell,o.back]);ok('A cart carries you',o.cart[0]<2&&o.cart[1]===3300,o.cart);
-ok('Both tracks have ten good start places',o.places.every(Boolean),o.places);ok('Style points are kept, and rivals earn you none',o.style.join()==='600,600,10'&&o.bot===600,[o.style,o.bot]);ok('Only unlocked trails can be picked',o.trail===1&&o.locked===0,[o.trail,o.locked]);
+ok('A vine swings you across and lets go on the way up',o.vine[0]>20&&o.vine[0]<110&&o.vine[1]>120&&o.vine[2]<-150,o.vine);ok('Diving goes under a vine, jumping lets go of it early',!o.under&&!o.leap,[o.under,o.leap]);ok('A croc carries you, the river slows you',o.croc[0]<8&&o.croc[1]===3915&&o.wade<=560&&o.wade>300,[o.croc,o.wade]);
+ok('Every map has ten good start places',o.places.every(Boolean),o.places);ok('Style points are kept, and rivals earn you none',o.style.join()==='600,600,10'&&o.bot===600,[o.style,o.bot]);ok('Only unlocked trails can be picked',o.trail===1&&o.locked===0,[o.trail,o.locked]);
 ok('House rules change what tapes give and how fast you go',o.rules[0][0]>5&&o.rules[1][0]===1&&o.rules[1][1]&&o.rules[2][2]&&o.rules[3][0]===0,o.rules);
 // four on one screen: two halves of the keyboard and two controllers
 const press=async(i,n)=>{await p.evaluate(([i,n])=>{PADS[i].buttons[n].pressed=true},[i,n]);await p.waitForTimeout(70);await p.evaluate(([i,n])=>{PADS[i].buttons[n].pressed=false},[i,n]);await p.waitForTimeout(70)},K=k=>p.keyboard.press(k),who=()=>E(()=>roster.map(r=>r.dev+(r.ok?'!':'')).join());

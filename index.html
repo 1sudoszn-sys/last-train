@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Last Train</title>
-<meta name="claude:search" content="Last Train is a 2D side-scrolling running game set in a slimy cartoon subway and a train yard at night. Pick one of 23 cartoon rappers on an arcade-style select screen, then run, slide, wall jump, boost and swing on a grapple hook around a big looping track with trains, shutting doors and bounce speakers. Each racer has one special move, and pickups give anime and game attacks such as beams, a stretching arm and time stop. Practice alone here with lap times, or open the practice menu to race computer rivals and change the rules, or play 2 to 4 friends on one screen with controllers; similar to SpeedRunners or Fun Run.">
+<meta name="claude:search" content="Last Train is a 2D side-scrolling running game set in a slimy cartoon subway, a train yard at night and a jungle. Pick one of 23 cartoon rappers on an arcade-style select screen, then run, slide, wall jump, boost and swing on a grapple hook around a big looping track with trains, shutting doors, bounce speakers and vines. Each racer has one special move, and pickups give anime and game attacks such as beams, a stretching arm and time stop. Practice alone here with lap times, or open the practice menu to race computer rivals and change the rules, or play 2 to 4 friends on one screen with controllers; similar to SpeedRunners or Fun Run.">
 <style>
 :root{color-scheme:dark;--ink:#15101a;--dark:#1d2430;--steel:#2b3442;--edge:#55647b;--slime:#9bf25a;--teal:#35c8ee;--yell:#ffd42e;--pink:#ff4f93}
 *{box-sizing:border-box;min-width:0}
@@ -171,6 +171,11 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Speakers</td><td>Step on one and it throws you into the air. Fast fall onto one to go higher.</td></tr>
    <tr><td>Old grates</td><td>They drop a moment after someone lands on them, and come back later. Be the one in front.</td></tr>
    <tr><td>Carts and the crane</td><td>Stand on them for a free ride past the slime.</td></tr>
+   <tr><th colspan="2">On the Jungle Line</th></tr>
+   <tr><td>Vines</td><td>Jump near one and you grab it. It throws you across and lets go by itself at the top. Jump to let go early, or fast fall to go under it.</td></tr>
+   <tr><td>Vine to vine</td><td>Grab the next vine before you land. Every swing makes you faster.</td></tr>
+   <tr><td>Branches</td><td>Yellow rope on a branch means your hook holds there.</td></tr>
+   <tr><td>Crocs and mushrooms</td><td>Crocs carry you over the river, which slows you down. Mushrooms throw you up.</td></tr>
    <tr><th colspan="2">Style points</th></tr>
    <tr><td>Earn them</td><td>Tricks, dodges, hits and wins. Tricks in a row are worth more each time. Practice with help switched on pays nothing.</td></tr>
    <tr><td>Paint trails</td><td>Reaching a total unlocks a new paint trail for good. It shows behind you at max speed.</td></tr>
@@ -186,7 +191,7 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
  <dialog id="dMusic"><div class="bar"><h2>Sound</h2><button class="go" data-shut>Close</button></div>
    <div class="vols"><label>Sounds<input type="range" id="volFx" min="0" max="1" step="0.05" value="0.8"></label><label>Music<input type="range" id="vol" min="0" max="1" step="0.05" value="0.6"></label></div>
    <div class="row" style="justify-content:start"><button class="go" id="muteAll">Mute everything</button><button class="go main" id="pickSongs">Play my own songs</button><button class="go" id="nextSong" hidden>Next song</button><button class="go" id="ownBeat" hidden>Back to the game's music</button></div>
-   <input type="file" id="songs" accept="audio/*" multiple hidden><p id="track">Races shuffle "left right" (instrumental prod. perc40), "perubaby" (instrumental prod. percanthem) and three beats made for the game. Your own songs play from your device, and only you hear them.</p></dialog>
+   <input type="file" id="songs" accept="audio/*" multiple hidden><p id="track">Every map has its own song. Last Stop plays "left right" (instrumental prod. perc40), the menus play "perubaby" (instrumental prod. percanthem), and Night Yard and Jungle Line play beats made for the game. Your own songs play from your device, and only you hear them.</p></dialog>
 </main>
 <div id="race" hidden>
  <canvas id="view"></canvas>
@@ -637,7 +642,7 @@ $('songs').onchange=e=>{const f=[...e.target.files];if(!f.length)return;list=f;$
 // Most of it splits in two: a high way over decks and beams, and a low way with trains, tunnels and slime.
 const R=(x,y,w,h,k)=>({x,y,w,h,k});
 const S=[],ONE=[],SL=[],STRIP=[],BOX=[],GOO=[],PATH=[],SEG=[],SPOTS=[],PART=[],CART=[];let LOOP=0,MW=0,MH=0,TR,RAIL,START,MAP,MAPI=0;
-const CITY={name:'Last Stop',places:['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],w:16000,h:3600,start:[1000,3300],train:{a:2600,b:6600,top:3312,bed:3420,len:2000},rail:[10400,12400,1660],
+const CITY={song:1,name:'Last Stop',places:['Start line','Train tracks','Over the tracks','Low ceilings','Parked train','Foot of the climb','Top floor','Upper ramps','Slime patch','The big drop'],w:16000,h:3600,start:[1000,3300],train:{a:2600,b:6600,top:3312,bed:3420,len:2000},rail:[10400,12400,1660],
  solid:[[0,0,16000,140],[0,0,200,3600],[15700,0,300,3600],
   [760,1560,9640,380],[10400,1660,2000,280],[12400,1560,2500,380],
   [0,3300,2600,300],[2600,3420,4000,180],[6600,3300,8100,300],[14600,2960,1400,640],[15440,1700,40,1080],
@@ -668,7 +673,7 @@ const CITY={name:'Last Stop',places:['Start line','Train tracks','Over the track
  // sprayed arrows show the way round: x, y, turn
  arrows:[...[1450,7000,9500,12200,13700].map(x=>[x,3120,0]),...[2620,2150].map(y=>[15580,y,-1.57]),...[14300,9500,7600,4500,1350].map(x=>[x,1400,Math.PI]),...[1250,1900,2500].map(y=>[480,y,1.57])],
  spots:[[2300,3300],[5130,3260],[7600,3300],[12100,3300],[14900,2960],[13300,1560],[9450,1560],[5050,1560],[1800,1560]]}; // spots stay over 1300 apart, or the target comes back a whole lap ahead
-function useMap(m){const put=(a,b)=>{a.length=0;a.push(...b)},P=(m.parts||[]).map(([k,x,y,w,h,q],i)=>({k,i,x,y,w,h,q,s:k==='pad'?0:R(x,y,w,k==='grate'?0:h,k)})),of=(...k)=>P.filter(d=>k.includes(d.k)).map(d=>d.s);MAP={signs:[],murals:[],arrows:[],...m};put(PART,P);put(CART,m.cart||[]);MW=m.w;MH=m.h;TR=m.train;RAIL=m.rail;START=m.start;
+function useMap(m){const put=(a,b)=>{a.length=0;a.push(...b)},P=(m.parts||[]).map(([k,x,y,w,h,q],i)=>({k,i,x,y,w,h,q,s:/pad|vine/.test(k)?0:R(x,y,w,k==='grate'?0:h,k)})),of=(...k)=>P.filter(d=>k.includes(d.k)).map(d=>d.s);MAP={signs:[],murals:[],arrows:[],...m};put(PART,P);put(CART,m.cart||[]);MW=m.w;MH=m.h;TR=m.train;RAIL=m.rail;START=m.start;
  put(S,[...m.solid.map(s=>R(...s)),...m.grip.map(([x,y,w])=>R(x,y,w,24,'grip')),...of('door','turn')]);put(ONE,[...m.one.map(([x,y,w,k])=>R(x,y,w,0,k)),...of('grate')]);put(SL,m.slope);put(STRIP,m.strip.map(s=>R(...s)));put(GOO,m.goo||[]);put(BOX,m.box);put(PATH,m.path);put(SPOTS,m.spots);
  SEG.length=0;LOOP=0;for(let i=0;i<PATH.length-1;i++){const[a,b]=PATH[i],[c,d]=PATH[i+1],l=Math.hypot(c-a,d-b);SEG.push({a,b,ux:(c-a)/l,uy:(d-b)/l,l,at:LOOP});LOOP+=l}}
 useMap(CITY);
@@ -725,7 +730,7 @@ function reel(p,dt){const h=p.hk;if(!h)return;if(h.back){h.d-=HIN*dt;if(h.d<=0)p
  if(h.at){if(h.d>=l){if(!p.local){h.d=l;h.back=true;return}p.hk=null;p.rope={x,y,l,t:0};p.cd=.1;p.air=1;p.ground=false;
    if(p.turn>0&&p.vx*p.face<0){p.vx=p.face*(Math.abs(p.vx)*1.15+140);trick(p,'Switchback')}else if(p.sw)trick(p,p.sw<3?[,'Double swing','Triple swing'][p.sw]:'Swing x'+(p.sw+1))}}
  else if(h.d>=l||hitS(x,y,x+.1,y+.1)){h.back=true;p.cd=.1;if(h.d<l)burst(x,y,5,'#fff',190);}}
-const loose=(p,x,y)=>{p.hk={at:{x,y},d:Math.hypot(x-p.x,y-p.y+42),f:p.face,back:true}};
+const loose=(p,x,y)=>{if(!vineAt(x,y))p.hk={at:{x,y},d:Math.hypot(x-p.x,y-p.y+42),f:p.face,back:true}};
 function drop(p,kick){if(!p.rope)return;loose(p,p.rope.x,p.rope.y);p.rope=null;if(kick){p.sw++;p.vx*=1.06;p.vy=Math.min(p.vy-160,p.vy)}}
 // ---------- one special move per racer ----------
 const SPECIAL=[['Mosh Pit',14,'Spin with spikes out. Anyone you touch goes flying.'],['Jump Out',10,'One huge leap. It trips everyone close to you.'],['Portal Dash',11,'Step through a portal and come out far ahead.'],['Runway Ghost',14,'Turn invisible. Nothing can target or hit you.'],
@@ -799,11 +804,11 @@ function step(p,c,dt){
  if(c.dash){c.dash=0;if(can&&!p.dash&&!p.chg&&!p.mute&&p.meter>=.3){const d=mv||p.face;p.meter-=.3;p.rope=null;p.dash=.14;p.dd=p.face=d;p.dv=Math.max(p.vx*d,740);trick(p,'Flash step')}}
  if(c.sp){c.sp=0;if(can&&!p.spc&&!p.mute)special(p);else if(p.id===me)sfx('nope')}
  // slime and static drag you down; a glide keeps you quick
- const drag=(p.ground&&!p.onT&&GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3))||(!safe(p)&&G.zones.some(z=>!z.smoke&&z.by!==p.id&&Math.hypot(z.x-p.x,z.y-40-p.y)<270));if(drag&&Math.abs(p.vx)>300)p.vx=toward(p.vx,Math.sign(p.vx)*300,3600*dt);
+ const drag=(p.ground&&!p.onT&&GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3))||(!safe(p)&&G.zones.some(z=>!z.smoke&&z.by!==p.id&&Math.hypot(z.x-p.x,z.y-40-p.y)<270));if(wet(p)&&Math.abs(p.vx)>560)p.vx=toward(p.vx,Math.sign(p.vx)*560,3000*dt);if(drag&&Math.abs(p.vx)>300)p.vx=toward(p.vx,Math.sign(p.vx)*300,3600*dt);
  if(p.cloud){if(p.ground&&p.cloud<2.2)p.cloud=0;else if(!p.rope){p.vx=toward(p.vx,(mv||p.face)*Math.max(820,RUN+(MAXV-RUN)*p.mo),2400*dt)}}
  const v=Math.abs(p.vx),same=mv&&Math.sign(p.vx)===mv;
  if(p.star||p.kart||HR===2)p.mo=1;else if(v>RUN*.75&&(same||p.rope||p.slide||p.dash)&&!drag&&!p.stun)p.mo=Math.min(1,p.mo+dt/3.4*(p.boosting?2:1)*(1+num((alive().reduce((a,q)=>q.dummy?a:Math.max(a,q.prog),p.prog)-p.prog)/500,0,2)));else if(!p.stun&&!p.inv&&!(p.pad>=0))p.mo=Math.max(0,p.mo-.9*dt);
- const base=RUN+(MAXV-RUN)*p.mo,fast=p.star||p.kart?MAXV+150:Math.min(MAXV,base+240),top=drag?300:p.boosting||p.star||p.kart?(p.onT?420:fast):p.onT?250:base;
+ const base=RUN+(MAXV-RUN)*p.mo,fast=p.star||p.kart?MAXV+150:Math.min(MAXV,base+240),top=drag?300:wet(p)?560:p.boosting||p.star||p.kart?(p.onT?420:fast):p.onT?250:base;
  if(p.rope){}
  else if(p.slide&&p.under)p.vx=p.face*Math.max(v,MAXV+150);
  else if(p.slide){p.vx=!p.boosting?toward(p.vx,0,130*dt):v<fast?toward(p.vx,mv*fast,900*dt):p.vx;if(Math.abs(p.vx)<170&&(mv||!free()))p.vx=(mv||p.face)*170}
@@ -823,9 +828,9 @@ function step(p,c,dt){
  if(c.cast){c.cast=0;if(can&&!p.rope&&!p.cd&&!p.slide&&(!p.hk||p.hk.back))cast(p)}
  if(!can&&p.hk)p.hk.back=true;reel(p,dt);
  // letting go right after hooking snaps you down, which feeds the next swing or ramp
- if(p.rope&&(!c.hook||!can)){const snap=can&&p.rope.t<.2;drop(p,can&&!snap);if(snap){p.vy=Math.max(0,p.vy)+450;p.cd=.05;trick(p,'Drop swing')}}
+ if(p.rope&&(!can||!c.hook&&!p.rope.v||p.rope.v&&p.rope.t>1.7)){const snap=can&&p.rope.t<.2;drop(p,can&&!snap);if(snap){p.vy=Math.max(0,p.vy)+450;p.cd=.05;trick(p,'Drop swing')}}
  p.vx=num(p.vx,-HARD,HARD);p.vy=Math.min(p.drop?2300:p.dive||p.rope?1400:1050,p.vy+(p.drop?9000:p.dive?4400:p.wr?900:p.cloud?500:GRAV)*dt);if(p.cloud&&!p.dive&&p.vy>90)p.vy=90;if(p.wall&&mv===p.wall&&!p.dive&&p.vy>300)p.vy=300;
- if(p.rope){const r=p.rope;r.t+=dt;r.l=Math.max(130,r.l-170*dt);if(p.y-42>r.y+60)p.vx+=p.face*(p.boosting?1450:800)*dt}
+ if(p.rope){const r=p.rope;r.t+=dt;if(!r.v)r.l=Math.max(130,r.l-170*dt);if(p.y-42>r.y+60)p.vx+=p.face*(p.boosting?1450:800)*dt}
  if(p.dash){p.vx=p.dd*Math.max(1500,Math.abs(p.dv)+450);p.vy=0}else if(p.dv){p.vx=p.dd*p.dv;p.dv=0}
  // fast racers move in two half steps, so they never skip past a slope or a thin wall
  const tr0=p.onT,air0=!p.ground,vy0=p.vy,n=Math.ceil(Math.abs(p.vx)/620)||1;p.hitV=0;if(p.ct&&p.ground)moveX(p,cartX(p.ct,t)-cartX(p.ct,t-1/60));for(let i=0;i<n;i++){moveX(p,(p.vx+(p.onT?TV:0))*dt/n);moveY(p,p.vy*dt/n,t)}
@@ -904,7 +909,7 @@ const fire=e=>{applyEv(e);send({m:'ev',e})};
 // ---------- rounds ----------
 const banner=(s,t=2)=>{if(G){G.msg=s;G.msgT=t;G.msgAt=G.time}};
 function racer(d,i){return{id:d.id,name:d.name,ch:d.ch,i,score:0,pt:d.tr|0,dev:d.dev,inp:d.dev?ctl():null,local:d.id===me||solo(),bot:solo()&&d.id!==me&&!d.dev,dummy:solo()&&d.id!==me&&!d.dev&&PR.mode<3}}
-function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0,ct:null,pad:-1,off:0})}
+function spawn(p,x,y,prog){Object.assign(p,{x,y,vx:0,vy:0,h:58,face:1,ground:true,grade:0,onT:false,slide:false,stun:0,inv:0,lock:0,cd:0,coy:0,miss:0,wallT:0,wallWas:0,meter:.4,item:null,rope:null,out:false,hop:false,wall:0,boosting:false,prog,nx:x,ny:y,A:null,air:1,dive:false,drop:false,dn:0,tk:0,trk:0,ss:false,tr:null,lag:NaN,turn:0,down:0,crawl:0,side:0,sw:0,dash:0,dv:0,dd:1,ride:0,chg:0,wr:0,wv:0,hero:0,hitV:0,hk:null,spc:4,...Object.fromEntries(TIMERS.map(k=>[k,0])),slo:0,mo:0,frz:0,wear:null,cast:0,mad:0,ct:null,pad:-1,off:0,vn:-1,vt:0})}
 function resetRound(n){G.n=n;G.time=-3;if(n)sfx('doors');G.box=BOX.map(()=>0);G.part=[];G.fly=[];G.merch=[];G.atk=[];G.cuts=[];G.stop=null;G.dg=0;G.maxed=0;WIND.length=0;G.zones=[];G.fires=[];G.fog=0;G.rings=[];G.fx=[];G.pops=[];G.shake=0;G.phase='run';G.lap=0;G.lapAt=0;G.msgT=0;
  const o=startPos();G.p0=solo()&&PR.at?o.at:0;G.easy=0;G.trail=[];G.tt=0;
  G.ps.forEach((p,i)=>{const k=(i+n)%G.ps.length*70;spawn(p,o.x+o.f*k,o.y,o.at+k);p.face=o.f});for(const p of G.ps)if(p.dummy)place(p);
@@ -1225,11 +1230,12 @@ const crew=()=>Array.from({length:PR.mode?PR.n+1:0},(_,i)=>{const ch=PR.who?PR.w
 function recruit(){const m=G.ps[0];if(KO){G.ps=[m,...crew().map((d,i)=>racer(d,i+1))];return again()}G.fly=[];G.atk=[];G.zones=[];G.fires=[];G.ps=[m,...crew().map((d,i)=>{const p=racer(d,i+1);spawn(p,m.x,m.ground?m.y:floorAt(m.x,m.y),m.prog);p.face=m.face;p.inv=.8;return p})];for(const p of G.ps)if(p.dummy)place(p)}
 function again(){sfx('again');for(const p of G.ps)p.score=0;resetRound(0);G.time=-1}
 // Drives a racer round the loop with the same buttons a person has. Even-numbered rivals keep to the floor, odd ones hook along the beams.
-function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.hi??p.i%2,way=SEG.findLast(s=>s.at<=((p.prog%LOOP)+LOOP)%LOOP).ux,top=way<-.2||way<.5&&y<1700,shaft=x>14900&&y>1540,o={},dir=top?-1:1;
- if(y<3000&&(x<760&&!p.ground||x<700)){o.l=x>520;o.r=x<440;return o}
+function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.hi??p.i%2,way=SEG.findLast(s=>s.at<=((p.prog%LOOP)+LOOP)%LOOP).ux,H=MAP.up||1560,top=way<-.2||way<.5&&y<H+140,shaft=x>(MAP.climb||14900)&&y>H-20,o={},dir=top?-1:1;
+ if(y<(MAP.low||3300)-300&&(x<760&&!p.ground||x<700)){o.l=x>520;o.r=x<440;return o}
  // the climb: planks on alternating sides
  if(climb(p,o))return o;
- if(shaft&&!PART.length){const up=ONE.filter(s=>!s.k&&s.x>14900&&s.y<(p.ground?y-20:y+40)).sort((a,b)=>b.y-a.y)[0],tx=up?up.x+up.w/2:14700;o.r=tx>x+24;o.l=tx<x-24;o.j=p.ground?n%10===0:p.vy>-60&&p.air>0&&n%8===0;return o}
+ if(shaft&&!PART.length){if(p.ground||!d.t||y>d.t.y+170)d.t=ONE.filter(s=>!s.k&&s.x>14900&&s.y<y-20).sort((a,b)=>b.y-a.y)[0]; // aim for the next plank up until you are on it
+  const tx=d.t?d.t.x+d.t.w/2:14700;o.r=tx>x+24;o.l=tx<x-24;o.j=n%4===0&&(p.ground||p.vy>-60&&p.air>0&&(!d.t||y>d.t.y-10));return o}
  o.r=dir>0;o.l=!o.r;o.b=p.meter>.25&&!p.rope;
  const f=x+dir*(60+Math.abs(p.vx)*.14),low=S.some(s=>s.k==='low'&&(dir>0?f>s.x-30&&x<s.x+s.w+20:f<s.x+s.w+30&&x>s.x-20)&&y>s.y&&y<s.y+s.h+90),
   wall=S.some(s=>!s.off&&s.k!=='grip'&&s.k!=='low'&&(dir>0?s.x>x&&s.x<f+40:s.x+s.w<x&&s.x+s.w>f-40)&&s.y<y-4&&s.y+s.h>y-50);
@@ -1238,6 +1244,9 @@ function drive(p){const d=p.dr||={n:0,w:0,h:0},{x,y}=p,n=(gates(p),d.n++),hi=p.h
  if(PART.some(q=>q.k==='door'&&since(q.i)>.25&&since(q.i)<SHUTS-.4&&(q.x-x)*dir>0&&(q.x-x)*dir<620&&y>q.y-40&&y<q.y+q.h+10)&&(p.ground||p.vy>-260&&p.air>0))o.j=1;
  if(TR&&y>TR.top+20&&(train(G.time)||trainSoon(G.time))&&p.ground&&!low)o.j=1;
  if(RAIL&&top&&(p.ground?x>RAIL[0]-100&&x<RAIL[1]+130:x>RAIL[0]-60&&x<RAIL[1]+60&&p.vy>100&&p.air>0))o.j=1;
+ // a vine across a gap: jump for it, and let go near the top of the swing
+ if(p.rope?.v){o.j=(x-p.rope.x)*dir>p.rope.l*.62&&n%4===0;return o}
+ if(p.ground&&y>H-60&&!(y<(MAP.low||3300)-90&&!top)&&PART.some(q=>q.k==='vine'&&q.q===dir&&q.y<y&&q.y>y-900&&(q.x-x)*dir>260&&(q.x-x)*dir<660))o.j=1;
  if(hi&&!low){const up=S.some(s=>s.k==='grip'&&s.y<y-100&&s.y>y-660&&(s.x+s.w/2-x)*dir>0&&(s.x+s.w/2-x)*dir<700);if(p.ground&&up&&n%30===0)o.j=1;if(!p.ground&&!p.rope&&p.vy>-300&&up)d.h=1;
   if(p.rope){o.h=1;if((x-p.rope.x)*dir>p.rope.l*.45||p.rope.t>1.2){o.h=d.h=0;o.j=1}}else if(d.h){o.h=1;if(p.ground||p.hk?.back)o.h=d.h=0}}
  return o}
@@ -1423,6 +1432,9 @@ const SFX={
  step_metal(){hiss(.03,2100,.4,1500,4);bell(420,.08,.1,0,1.7,1.4);thump(150,.05,.2)},
  step_train(){thump(95,.08,.4);bell(260,.12,.12,0,1.41,1.8);hiss(.03,1300,.3)},
  step_strip(){hiss(.03,1500,.35);tone(700,980,.06,'triangle',.1)},
+ step_wood(){thump(190,.05,.45);hiss(.03,1100,.35,700,2);tone(420,300,.03,'triangle',.16)},
+ step_grass(){hiss(.06,2600,.3,1500,.8);thump(110,.05,.3)},
+ splash(){hiss(.22,900,.55,2600,1.2);hiss(.3,3800,.2,1800,.8,.05);tone(200,520,.1,'sine',.2,.03)},
  step_goo(){hiss(.09,500,.55,1500,3);tone(150,330,.07,'sine',.22)},
  step_wall(){hiss(.03,1700,.5,900,1.5);thump(170,.05,.3)},
  jump(){tone(250,560,.13,'triangle',.18);hiss(.08,900,.24,2200)},
@@ -1432,6 +1444,8 @@ const SFX={
  wallkick(){hiss(.05,1100,.5);thump(170,.1,.35);tone(320,760,.13,'triangle',.16,.015)},
  sky(){hiss(.1,2600,.4,900);tone(720,380,.09,'square',.07);thump(210,.08,.22)},
  land(){thump(120,.12,.45);hiss(.07,650,.45,300)},
+ landwood(){thump(150,.12,.5);tone(330,210,.07,'triangle',.25);hiss(.06,1200,.3,600,1.5)},
+ vine(){hiss(.16,1500,.5,3600,1);tone(210,340,.16,'sawtooth',.07);tone(330,190,.14,'triangle',.16,.12);hiss(.2,4200,.2,2200,.8,.1)},
  landmetal(){thump(130,.12,.35);bell(310,.22,.16,0,1.53,2.2);hiss(.05,1800,.3,900)},
  splat(){hiss(.18,420,.7,1500,2.5);tone(120,300,.13,'sine',.3);tone(260,130,.1,'sine',.2,.08)},
  slam(){thump(105,.34,.85);hiss(.2,480,.7,160,.7);crack(.22,1200,.7,.03)},
@@ -1543,6 +1557,12 @@ const SFX={
  squeak(){for(const w of[0,.09,.2])tone(2300,3000,.05,'sine',.12,w)},
  pipe(){bell(240+Math.random()*120,.8,.2,0,1.71,2.4);hiss(.5,3600,.12,2600,1,.1)},
  flicker(){fuzz(3,()=>{for(let i=0;i<4;i++)tone(120,120,.03+Math.random()*.04,'square',.08,i*.08+Math.random()*.04)})},
+ // ---- the jungle ----
+ bird(){const f=1500+Math.random()*1300,n=2+Math.random()*4|0;for(let i=0;i<n;i++)tone(f*(1+i%2*.2),f*(1.5-i%3*.2),.07,'sine',.13,i*.11)},
+ parrot(){for(const w of[0,.16])fuzz(2.5,()=>tone(1500,820,.12,'sawtooth',.09,w));hiss(.1,2500,.14,1500,3,.02)},
+ croak(){for(let i=0;i<5;i++)fuzz(3,()=>tone(150,115,.035,'sawtooth',.16,i*.05))},
+ howl(){for(let i=0;i<4;i++)vox(300+i*38,430+i*48,.13,.12,i%2?'o':'u',i*.19)},
+ leaves(){hiss(.5,3200,.22,5200,.7,0,.15);hiss(.4,4600,.14,2600,.8,.35,.12)},
  bubble(){tone(170+Math.random()*120,420+Math.random()*200,.09,'sine',.25);tone(300,130,.05,'sine',.1,.09)}};
 // every racer has a short tag of their own, heard when you point at them and louder when you lock in
 const TAGS=[[0,7,12],[12,10,7],[0,3,7,10],[7,0,12],[0,12,7,15],[0,5,3],[15,12,7],[3,7,3,0]];
@@ -1550,7 +1570,7 @@ CH.forEach((_,i)=>{SFX['tag'+i]=()=>{const l=TAGS[(i*3)%8],k=57+i*5%12,s=i%6,g=[
 // what the words that pop up over a hit sound like
 const HITS={'Dodged!':'dodge','Blocked!':'block','Tackled!':'h_tackle','Bonk!':'h_bonk','Pounced!':'h_pounce','Moshed!':'h_mosh','Tripped!':'h_trip','Gotcha!':'h_gotcha','Zapped!':'h_zap','Yoink!':'h_yoink','Dissed!':'h_diss','Obliterated!':'h_big','Blasted!':'h_small','Star struck!':'h_star','Bitten!':'h_bite','Hot feet!':'h_fire','Switched!':'h_swap'};
 // how much to turn each sound up or down so they sit together. Measured, not guessed. ~ marks the ones that last
-const LOUD={hover:1.7,click:1.27,move:2.02,open:1.58,shut:1.74,back:1.95,key:.69,erase:.88,slider:1.62,error:.8,copy:1.78,room:.88,join:1.72,leave:1.88,okay:1.6,lock:.78,unlock:2.02,tick:.99,doors:.35,dial:1.16,flip:.72,pause:.68,resume:2.75,again:1.74,hop:1.82,unmute:1.86,count:.52,go:.47,lap:2.14,best:2.51,bell:.94,horn:1.07,clack:.25,trainhit:.49,railzap:1.27,win:2.11,lose:3.16,champ:.48,beaten:2.82,out:.52,outme:.47,danger:1.91,alarm:.36,lead:1.46,lost:2.11,pass:.77,step_stone:.57,step_metal:.71,step_train:.38,step_strip:1.16,step_goo:.69,step_wall:.59,jump:1.36,long:1.02,pad:.99,kick:1.27,wallkick:.65,sky:.88,land:.48,landmetal:.55,splat:.86,slam:.22,hero:.24,skid:1.33,slide:.88,dive:.84,head:.81,thud:.47,shoot:1.23,hook:.69,'switch':.82,miss:1.7,clank:.82,letgo:1.64,flash:.75,ignite:.38,empty:2.99,spin:1.58,wallrun:1.57,max:.24,unmax:1.5,hurt:.48,up:2.21,trick:1.15,launch:1,refill:1.97,tape:2.11,item:2.07,respawn:.94,nope:1.7,warn:3.8,dodge:1.53,block:.55,blast:.34,crate:.84,mic:1.84,gum:1.53,diss:2.66,merch:1.01,swap:1.19,bass:.43,push:.32,star:2.45,stop:.75,unstop:2.57,c_cero:.84,r_cero:.29,c_kame:.81,r_kame:.26,c_purple:.47,r_purple:.31,c_hado:1.38,r_hado:.54,r_stars:1.2,r_snake:.48,h_tackle:.61,h_bonk:.68,h_pounce:.5,h_mosh:.58,h_trip:1.08,h_gotcha:.81,h_zap:.48,h_yoink:1.15,h_diss:.71,h_big:.36,h_small:.44,h_star:.69,h_bite:.85,h_fire:.93,h_swap:.88,sp0:.81,sp1:.27,sp2:1.17,sp3:.89,sp4:.62,sp5:.98,sp6:1.04,sp7:.85,sp8:.26,sp9:.33,sp10:.17,sp11:.6,sp12:.3,sp13:1.19,sp14:1.27,sp15:.93,sp16:.37,sp17:.62,sp18:.88,sp19:1.04,sp20:.73,sp21:1.46,sp22:.39,ready:1.19,end:1.07,fading:3.43,clear:1.15,halobreak:.43,pulse:.53,spark:2.02,drip:.62,far:.28,chime:.31,squeak:.6,pipe:.23,flicker:.3,bubble:.44,tag0:.61,tag1:1.23,tag2:.85,tag3:.67,tag4:.15,tag5:1.27,tag6:.58,tag7:1.14,tag8:.9,tag9:.66,tag10:.16,tag11:1.04,tag12:.6,tag13:1.14,tag14:.87,tag15:.7,tag16:.15,tag17:1.17,tag18:.51,tag19:1.12,tag20:.87,tag21:.65,tag22:.14,'~wind':.08,'~rush':.12,'~slide':.15,'~grind':.07,'~boost':.19,'~swing':.15,'~scrape':.12,'~spin':.28,'~kart':.32,'~cloud':.14,'~fire':.31,'~static':.15,'~smoke':.09,'~ghost':.16,'~mosh':.27,'~halo':.12,'~beam':.35,'~laser':.35,'~orb':.26,'~ball':.33,'~snake':.14,'~cable':.15,'~disc':.24,'~train':.27,'~rail':.27,'~room':.04,'~hypno':.18,'~slow':.09,'~dread':.21};
+const LOUD={hover:1.7,click:1.27,move:2.02,open:1.58,shut:1.74,back:1.95,key:.69,erase:.88,slider:1.62,error:.8,copy:1.78,room:.88,join:1.72,leave:1.88,okay:1.6,lock:.78,unlock:2.02,tick:.99,doors:.35,dial:1.16,flip:.72,pause:.68,resume:2.75,again:1.74,hop:1.82,unmute:1.86,count:.52,go:.47,lap:2.14,best:2.51,bell:.94,horn:1.07,clack:.25,trainhit:.49,railzap:1.27,win:2.11,lose:3.16,champ:.48,beaten:2.82,out:.52,outme:.47,danger:1.91,alarm:.36,lead:1.46,lost:2.11,pass:.77,step_stone:.57,step_metal:.71,step_train:.38,step_strip:1.16,step_wood:.43,step_grass:.52,splash:.72,step_goo:.69,step_wall:.59,jump:1.36,long:1.02,pad:.99,kick:1.27,wallkick:.65,sky:.88,land:.48,landwood:.45,vine:1,landmetal:.55,splat:.86,slam:.22,hero:.24,skid:1.33,slide:.88,dive:.84,head:.81,thud:.47,shoot:1.23,hook:.69,'switch':.82,miss:1.7,clank:.82,letgo:1.64,flash:.75,ignite:.38,empty:2.99,spin:1.58,wallrun:1.57,max:.24,unmax:1.5,hurt:.48,up:2.21,trick:1.15,launch:1,refill:1.97,tape:2.11,item:2.07,respawn:.94,nope:1.7,warn:3.8,dodge:1.53,block:.55,blast:.34,crate:.84,mic:1.84,gum:1.53,diss:2.66,merch:1.01,swap:1.19,bass:.43,push:.32,star:2.45,stop:.75,unstop:2.57,c_cero:.84,r_cero:.29,c_kame:.81,r_kame:.26,c_purple:.47,r_purple:.31,c_hado:1.38,r_hado:.54,r_stars:1.2,r_snake:.48,h_tackle:.61,h_bonk:.68,h_pounce:.5,h_mosh:.58,h_trip:1.08,h_gotcha:.81,h_zap:.48,h_yoink:1.15,h_diss:.71,h_big:.36,h_small:.44,h_star:.69,h_bite:.85,h_fire:.93,h_swap:.88,sp0:.81,sp1:.27,sp2:1.17,sp3:.89,sp4:.62,sp5:.98,sp6:1.04,sp7:.85,sp8:.26,sp9:.33,sp10:.17,sp11:.6,sp12:.3,sp13:1.19,sp14:1.27,sp15:.93,sp16:.37,sp17:.62,sp18:.88,sp19:1.04,sp20:.73,sp21:1.46,sp22:.39,ready:1.19,end:1.07,fading:3.43,clear:1.15,halobreak:.43,pulse:.53,spark:2.02,drip:.62,far:.28,chime:.31,squeak:.6,pipe:.23,flicker:.3,bird:.65,parrot:.49,croak:.32,howl:.51,leaves:.26,bubble:.44,tag0:.61,tag1:1.23,tag2:.85,tag3:.67,tag4:.15,tag5:1.27,tag6:.58,tag7:1.14,tag8:.9,tag9:.66,tag10:.16,tag11:1.04,tag12:.6,tag13:1.14,tag14:.87,tag15:.7,tag16:.15,tag17:1.17,tag18:.51,tag19:1.12,tag20:.87,tag21:.65,tag22:.14,'~wind':.08,'~rush':.12,'~slide':.15,'~grind':.07,'~boost':.19,'~swing':.15,'~scrape':.12,'~spin':.28,'~kart':.32,'~cloud':.14,'~fire':.31,'~static':.15,'~smoke':.09,'~ghost':.16,'~mosh':.27,'~halo':.12,'~beam':.35,'~laser':.35,'~orb':.26,'~ball':.33,'~snake':.14,'~cable':.15,'~disc':.24,'~train':.27,'~rail':.27,'~falls':.16,'~bugs':.09,'~room':.04,'~hypno':.18,'~slow':.09,'~dread':.21};
 // ---------- sounds that last: made when needed, faded and thrown away when not ----------
 let SRC=[],WANT={};const ON={};
 const osc=(o,type,f,v)=>{const s=ac.createOscillator(),g=ac.createGain();s.type=type;s.frequency.value=f;g.gain.value=v;s.connect(g).connect(o);s.start();SRC.push(s);return s},
@@ -1584,6 +1604,8 @@ const LOOPS={
  disc(o){const t=trem(o,19,.9);osc(t,'triangle',415,.3);nz(t,3700,4,1.4)},
  train(o){nz(o,130,.6,2.6,'lowpass');nz(trem(o,6.2,.5),620,.7,.6);osc(o,'sawtooth',41,.14)},
  rail(o){const t=trem(o,12,.4);osc(t,'sawtooth',100,.16);osc(t,'square',200,.06);nz(o,3600,.6,1.2,'bandpass',CRACK)},
+ falls(o){const b=nz(o,620,.5,1.2,'lowpass');nz(o,2400,.6,.35);return x=>glide(b.frequency,500+x*500)},
+ bugs(o){const t=trem(o,23,.9);nz(t,5200,9,.5);const u=trem(o,3.1,.8);nz(u,4100,12,.3);nz(o,300,.6,.35,'lowpass')},
  room(o){nz(o,150,.5,1.4,'lowpass');osc(o,'sine',60,.1);osc(o,'sine',120,.04)},
  hypno(o){for(const f of[220,226]){const s=osc(o,'sine',f,.16),k=ac.createOscillator(),g=ac.createGain();k.frequency.value=1.8;g.gain.value=300;k.connect(g).connect(s.detune);k.start();SRC.push(k)}},
  slow(o){osc(trem(o,1.6,.7),'sine',73,.5);nz(o,190,1,.5)},
@@ -1595,10 +1617,10 @@ function settle(dt){const t=ac.currentTime;for(const k in WANT){const[v,pan,x]=W
  for(const k in ON)if(!WANT[k]){const o=ON[k];if(!o.off)o.g.gain.setTargetAtTime(0,t,.05);o.v=0;if((o.off+=dt)>.45){for(const s of o.src)s.stop();o.g.disconnect();delete ON[k]}}}
 // ---------- listening to the race: compare each racer with how they were a frame ago ----------
 let SEEN={T:9e9,sp:0};
-const floorKind=p=>p.onT?'train':p.ct?'metal':GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3)?'goo':onStrip(p)?'strip':ONE.some(s=>p.x>s.x-14&&p.x<s.x+s.w+14&&Math.abs(s.y-p.y)<3)||S.some(s=>/^(car|box|roof|shed|steel|amp)$/.test(s.k)&&p.x>s.x&&p.x<s.x+s.w&&Math.abs(s.y-p.y)<3)?'metal':'stone';
+const floorKind=p=>wild()?wet(p)?'goo':jungleKind(p):p.onT?'train':p.ct?'metal':GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3)?'goo':onStrip(p)?'strip':ONE.some(s=>p.x>s.x-14&&p.x<s.x+s.w+14&&Math.abs(s.y-p.y)<3)||S.some(s=>/^(car|box|roof|shed|steel|amp)$/.test(s.k)&&p.x>s.x&&p.x<s.x+s.w&&Math.abs(s.y-p.y)<3)?'metal':'stone';
 const LASTING=['mosh','ghost','cloud','star','fire','hype','under','kart'],AILING=['mute','flip','slo','frz'];
 // take-offs, landings and tricks that the animation spots
-function heard(e,p){if(p.ghost>0&&p.id!==me)return;if(e==='land'){if(p.pad>=0)return;const k=floorKind(p);sfx(k==='goo'?'splat':k==='stone'||k==='strip'?'land':'landmetal',p,sat((p.S?.vy??600)/1200)*.7+.3)}else sfx(e,p)}
+function heard(e,p){if(p.ghost>0&&p.id!==me)return;if(e==='land'){if(p.pad>=0)return;const k=floorKind(p);sfx(k==='goo'?'splat':k==='wood'?'landwood':/stone|strip|grass/.test(k)?'land':'landmetal',p,sat((p.S?.vy??600)/1200)*.7+.3)}else sfx(p.rope&&/hook|switch/.test(e)&&vineAt(p.rope.x,p.rope.y)?'vine':e,p)}
 function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T,sp:0,box:G.box.map(()=>1),led:null,n:0};for(const p of G.ps)p.S=null}
  for(const p of G.ps){if(p.out||!p.A){p.S=null;continue}const s=p.S,own=p===m,v=Math.abs(p.vx),A=p.A,hid=p.ghost>0&&!own,n=p.S={x:p.x,vy:p.vy,vx:p.vx,v,g:p.ground,rope:!!p.rope,hk:p.hk,back:!!p.hk?.back,boost:p.boosting,slide:p.slide&&p.ground,wr:p.wr>0,stun:p.stun>0,ride:p.ride>0,item:p.item,spc:p.spc,fast:s?.fast?v>MAXV*.86:v>=MAXV*.985,st:A.st,ph:A.ph,dive:p.dive,pad:p.ground&&onStrip(p),wall:p.wall};
   for(const k of LASTING)n[k]=p[k];for(const k of AILING)n[k]=p[k]>0;if(!s||T<=0||hid){if(p.chg>0)hum('spin',.7,p,p.chg);continue}
@@ -1607,7 +1629,7 @@ function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T
   if(n.slide&&!s.slide&&v>150)sfx('slide',p);if(n.st==='skid'&&s.st!=='skid')sfx('skid',p);if(n.dive&&!s.dive&&!p.stun)sfx('dive',p);if(n.wr&&!s.wr)sfx('wallrun',p);if(n.pad&&!s.pad&&own)sfx('refill',p);
   if(s.vy<-260&&p.vy>-1&&p.vy<140&&!p.ground&&!p.rope&&!p.dash&&!p.cloud&&!n.frz)sfx('head',p);if(s.v>560&&v<60&&!p.stun&&n.wall&&!n.frz)sfx('thud',p);
   // hook
-  if(p.hk&&!n.back&&p.hk!==s.hk)sfx('shoot',p);if(n.back&&!s.back&&s.hk===p.hk&&!s.rope)sfx(p.hk.d<REACH-20?'clank':'miss',p);if(s.rope&&!n.rope&&!p.stun)sfx('letgo',p);
+  if(p.hk&&!n.back&&p.hk!==s.hk)sfx('shoot',p);if(n.back&&!s.back&&s.hk===p.hk&&!s.rope)sfx(p.hk.d<REACH-20?'clank':'miss',p);if(s.rope&&!n.rope&&!p.stun)sfx('letgo',p);if(MAP.water&&wet(p)!==!!s.wet)sfx('splash',p,own?.8:.5);n.wet=wet(p);
   // boost, spin and top speed
   if(n.boost&&!s.boost)sfx('ignite',p);if(own&&s.boost&&!n.boost&&p.meter<.02)sfx('empty',p);if(n.ride&&!s.ride&&v>300)sfx('spin',p);if(n.fast&&!s.fast&&!p.dummy)sfx('max',p,own?1:.5);if(own&&s.fast&&!n.fast&&!p.stun)sfx('unmax',p);
   // hits, effects and power-ups
@@ -1617,7 +1639,7 @@ function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T
   // someone blows past you
   if(!own&&m?.S&&!m.out&&Math.sign(p.x-m.x)!==Math.sign(s.x-(SEEN.mx??m.x))&&Math.abs(p.y-m.y)<260&&Math.abs(p.vx-m.vx)>260&&Math.abs(p.x-s.x)<200)sfx('pass',p);
   // what goes on for a while
-  const q=own?1:.8,k=v/MAXV;if(n.slide&&v>80)hum(floorKind(p)==='stone'?'slide':'grind',q*Math.min(1,k+.25),p,k);if(p.boosting)hum('boost',q,p);if(p.rope)hum('swing',q*Math.min(1,Math.hypot(p.vx,p.vy)/1100),p,k);if(n.wr)hum('scrape',q,p);else if(A.st==='wall'&&p.vy>40)hum('scrape',q*.6,p);if(p.chg>0)hum('spin',q,p,p.chg);
+  const q=own?1:.8,k=v/MAXV;if(n.slide&&v>80)hum(/stone|grass|wood/.test(floorKind(p))?'slide':'grind',q*Math.min(1,k+.25),p,k);if(p.boosting)hum('boost',q,p);if(p.rope)hum('swing',q*Math.min(1,Math.hypot(p.vx,p.vy)/1100),p,k);if(n.wr)hum('scrape',q,p);else if(A.st==='wall'&&p.vy>40)hum('scrape',q*.6,p);if(p.chg>0)hum('spin',q,p,p.chg);
   if(p.kart>0)hum('kart',q,p,k);if(p.cloud>0)hum('cloud',q,p);if(p.ghost>0)hum('ghost',q,p);if(p.mosh>0)hum('mosh',q,p);if(p.halo>0)hum('halo',q,p);if(p.under>0)hum('slide',q,p,1.2);
   if(p.star>0&&(p.sS=(p.sS||0)-dt)<0){p.sS=.085;sfx('spark',p,.7)}if(p.hype>0&&(p.sH=(p.sH||0)-dt)<0){p.sH=.29;sfx('pulse',p,.8)}
   if(own){hum('wind',sat((v-420)/800)*.8+sat((p.vy-700)/1200)*.7,null,Math.max(k,p.vy/1800));if(n.fast)hum('rush',1);if(p.flip>0)hum('hypno',1);if(p.slo>0)hum('slow',1)}}
@@ -1626,7 +1648,7 @@ function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T
  for(const f of G.fly)if(!f.hit&&!f.bolt&&!f.swap)hum(f.mic?'cable':'disc',.9,{x:mix(f.q.x,f.x,sat(f.t/f.d)),y:mix(f.q.y,f.y,sat(f.t/f.d))});
  for(const z of G.zones)hum(z.smoke?'smoke':'static',.9*sat(z.t*2),z);const o=m&&!m.out?m:{x:G.cx,y:G.cy},near=l=>l.reduce((a,b)=>Math.abs(b.x-o.x)+Math.abs(b.y-o.y)<Math.abs(a.x-o.x)+Math.abs(a.y-o.y)?b:a);if(G.fires.length)hum('fire',1,near(G.fires));
  // the place
- hum('room',.6);if(T>0){const tr=train(T);if(tr){const at={x:num(o.x,tr.a,tr.b),y:TR.top+40};hum('train',1,at);if((SEEN.ck=(SEEN.ck||0)-dt)<0){SEEN.ck=.21;sfx('clack',at,.8)}}
+ hum('room',.6);if(wild()){hum('bugs',.8);hum('falls',1,{x:num(o.x,206,740),y:num(o.y,0,3850)},.4);const w=MAP.water[0];hum('falls',.4,{x:num(o.x,w[0],w[1]),y:w[2]},.9)}if(T>0){const tr=train(T);if(tr){const at={x:num(o.x,tr.a,tr.b),y:TR.top+40};hum('train',1,at);if((SEEN.ck=(SEEN.ck||0)-dt)<0){SEEN.ck=.21;sfx('clack',at,.8)}}
   const rl=RAIL&&{x:num(o.x,RAIL[0],RAIL[1]),y:RAIL[2]};if(rl)hum('rail',.8,rl);if(tr&&!SEEN.tr)sfx('horn',{x:TR.a,y:TR.top});SEEN.tr=!!tr;
   G.box.forEach((b,i)=>{const up=b<=T;if(up&&!SEEN.box[i])sfx('respawn',{x:BOX[i][0],y:BOX[i][1]});SEEN.box[i]=up});
   if((SEEN.goo=(SEEN.goo??1)-dt)<0){SEEN.goo=.3+Math.random()*.7;for(const z of GOO){const x=num(o.x,z[0],z[0]+z[2]);if(Math.abs(x-o.x)<900&&Math.abs(z[1]-o.y)<500)sfx('bubble',{x,y:z[1]},.7)}}
@@ -1636,7 +1658,7 @@ function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T
   const l=alive().filter(p=>!p.dummy);if(m&&!m.out&&l.length>1&&T>2){const a=l.every(p=>p===m||p.prog<m.prog);if(a!==SEEN.led){SEEN.lt=(SEEN.lt||0)+dt;if(SEEN.lt>.35){if(SEEN.led!==null)sfx(a?'lead':'lost');SEEN.led=a;SEEN.lt=0}}else SEEN.lt=0}}
  SEEN.T=T}
 // a drip, a far-off train, a flickering light
-let quiet=3;const around=dt=>{if((quiet-=dt)<0){quiet=2.5+Math.random()*5;const x=(Math.random()-.5)*2200,n=any([...MAP.sky?['far','far']:['drip','drip','drip','far'],'chime','squeak','pipe','flicker']),m=mine();sfx(n,m?{x:m.x+x,y:m.y-300}:undefined,m?.8:.3)}};
+let quiet=3;const around=dt=>{if((quiet-=dt)<0){quiet=2.5+Math.random()*5;const x=(Math.random()-.5)*2200,n=any(wild()?['bird','bird','bird','parrot','croak','howl','leaves','leaves']:[...MAP.sky?['far','far']:['drip','drip','drip','far'],'chime','squeak','pipe','flicker']),m=mine();sfx(n,m?{x:m.x+x,y:m.y-300}:undefined,m?.8:.3)}};
 // ---------- the beats: original loops, played one sixteenth note at a time ----------
 // lead: semitones above the key in base 36, one per sixteenth. hat: 1 is a hit, 2 and 3 are rolls. s: which sound the lead has
 const SONGS=[{bpm:136,key:33,roots:[0,8,3,10],lead:'c...7...a.7.3...c...f...e.c.a...',bass:'x.....x...x.....',hat:'1.1.1.1.1.1.1.2.',s:0},
@@ -1651,17 +1673,16 @@ function load(k){const a=k.a=new Audio('music/'+k.f+'.mp3');k.v=0;a.preload='aut
  if(location.protocol!=='file:'){k.n=ac.createGain();k.n.gain.value=0;ac.createMediaElementSource(a).connect(k.n).connect(BUS.duck)}else a.volume=0;
  // phones only allow a track that was started by a tap
  a.play().then(()=>{if(!k.on)a.pause()},()=>{})}
-// races shuffle the two tracks (0, 1) and the three race beats (2 to 4). Nothing comes back until all have played
-function deal(){if(!MU.bag.length){MU.bag=[0,1,2,3,4].sort(()=>Math.random()-.5);if(MU.bag.at(-1)===MU.now)MU.bag.reverse()}MU.now=MU.bag.pop();if(TRACKS[MU.now]?.bad)deal()}
-function nextUp(){deal();const k=TRACKS[MU.now];if(k){k.cue=0;k.a.currentTime=k.drops[0]}}
+// Every map has a song of its own: MAP.song is its place in TRACKS. A map without one, or with a file that will not load, plays its beat (MAP.beat, a place in SONGS, 1 if it has none).
+// To give a map a song: put music/<name>.mp3 next to the page, add a line to TRACKS, and set song on the map.
 // true while a real track is doing the job
-function tune(dt,race,own){const cue=race&&G.time<-1.5&&!MU.w;if(cue||race&&MU.now<0)deal();const j=own?-1:race?MU.now:0;TRACKS.forEach((k,i)=>{const a=k.a;k.on=i===j&&!k.bad;k.v+=((k.on?1:0)-k.v)*Math.min(1,dt*(k.on?9:5));
+function tune(dt,race,own){const cue=race&&G.time<-1.5&&!MU.w,j=own?-1:race?MAP.song??-1:0;TRACKS.forEach((k,i)=>{const a=k.a;k.on=i===j&&!k.bad;k.v+=((k.on?1:0)-k.v)*Math.min(1,dt*(k.on?9:5));
   const v=k.v*k.g;if(k.n)k.n.gain.value=v;else a.volume=Math.min(1,v*$('vol').value*.62);
   if(!k.on){if(k.v<.02&&!a.paused&&a.readyState>1)a.pause();return}
   if(cue){k.cue=1;k.r=(k.r??-1)+1;k.d=k.drops[k.r%k.drops.length];k.v=1;a.currentTime=Math.max(0,k.d+G.time/SPD)}else if(race&&G.time>=0&&k.cue){k.cue=0;if(Math.abs(a.currentTime-k.d)>.09)a.currentTime=k.d}
-  if(a.currentTime>k.end)race?nextUp():a.currentTime=0;if(a.paused&&!k.wait){k.wait=1;a.play().catch(()=>{}).then(()=>k.wait=0)}});
+  if(a.currentTime>k.end)a.currentTime=race?k.drops[0]:0;if(a.paused&&!k.wait){k.wait=1;a.play().catch(()=>{}).then(()=>k.wait=0)}});
  return!!TRACKS[j]&&!TRACKS[j].bad}
-const MU={i:0,at:0,k:0,now:-1,bag:[],hot:0};
+const MU={i:0,at:0,k:0,hot:0};
 function sixteenth(s,i,race){const b=i%16,bar=i/16|0,r=s.roots[(bar>>1)%4],R=r>6?r-12:r,q=60/s.bpm/4,L=parseInt(s.lead[i%32],36),wait=race&&G?.time<0,gap=bar%16===15&&b>7,full=race?MU.hot>.5:0;
  // the low end hits the note, then slides
  if(!wait&&!gap&&s.bass[b]==='x'&&(race||bar%16>3)){const f=hz(s.key+R),last=s.bass.lastIndexOf('x')===b;fuzz(race?2.4:1.4,()=>{tone(f*3.4,f,.07,'sine',.4);tone(f,last?hz(s.key+(s.roots[((i+16)/32|0)%4]>6?s.roots[((i+16)/32|0)%4]-12:s.roots[((i+16)/32|0)%4])):f,q*(last?4:3.2),'sine',.42)})}
@@ -1672,13 +1693,11 @@ function sixteenth(s,i,race){const b=i%16,bar=i/16|0,r=s.roots[(bar>>1)%4],R=r>6
  if(L>=0&&!wait&&(full||bar%16>=(race?4:2)&&bar%8<7)){const n=s.key+24+L,f=hz(n);if(s.s===0){bell(f,.55,.085,0,3,.7);bell(f,.4,.025,q*3,3,.7)}else if(s.s===1){tone(f,f,.15,'sawtooth',.04);tone(f*1.007,f*1.007,.15,'sawtooth',.04)}else{tone(f,f,.2,'square',.04);tone(f/2,f/2,.2,'triangle',.05)}if(full)tone(f*2,f*2,.09,'square',.016,q)}
  if(i%32===0)for(const n of[0,/^(8|3|10)$/.test(r)?4:3,7])tone(hz(s.key+36+R+n),hz(s.key+36+R+n),q*31,'triangle',.028,0,.5);
  if(i%256===0&&!wait)hiss(1,6500,.2,3000,.6)}
-function beat(dt,race){const t=ac.currentTime,own=list.length&&!song.paused,real=tune(dt,race,own),want=real?-1:race?MU.now>1?MU.now-1:MU.now+1:0;if(MU.k!==want){MU.k=want;MU.i=0;MU.at=t+.05}
+function beat(dt,race){const t=ac.currentTime,own=list.length&&!song.paused,real=tune(dt,race,own),want=real?-1:race?MAP.beat??1:0;if(MU.k!==want){MU.k=want;MU.i=0;MU.at=t+.05}
  // the drop lands on Go
  if(race&&G.time>=0&&MU.w){MU.i=0;MU.at=t+.01}MU.w=race&&G.time<0;const m=race&&mine();MU.hot+=((m&&!m.out&&Math.abs(m.vx)>MAXV*.96?1:0)-MU.hot)*Math.min(1,dt*1.6);
  const v=own?0:+$('vol').value;if(Math.abs((MU.v??-1)-v)>.005){MU.v=v;BUS.mus.gain.setTargetAtTime(v,t,.15)}if(!v||real)return;if(MU.at<t-.2)MU.at=t+.03;
- const s=SONGS[MU.k],o=[OUT,T0,PV];OUT=BUS.duck;PV=1;while(MU.at<t+.14){T0=MU.at;sixteenth(s,MU.i++,race);MU.at+=60/s.bpm/4}[OUT,T0,PV]=o;
- // a beat hands over after 32 bars
- if(race&&MU.i>=512)nextUp()}
+ const s=SONGS[MU.k],o=[OUT,T0,PV];OUT=BUS.duck;PV=1;while(MU.at<t+.14){T0=MU.at;sixteenth(s,MU.i++,race);MU.at+=60/s.bpm/4}[OUT,T0,PV]=o}
 // ---------- once a frame ----------
 function mixer(dt){if(!ac||ac.state!=='running'||muted)return;WANT={};const race=!!G&&!$('race').hidden,m=race&&mine();if(race&&!held()){watch(dt);around(dt)}else if(!race)hum('room',.35);settle(dt);beat(dt,race);
  // the world goes dull when time stops, when you are slowed, muted, out or in a menu
@@ -1703,10 +1722,10 @@ const SHUTS=4,HOLDS=.35,GONE=3.6,cartX=(c,t)=>c.a+(c.b-c.a)*(.5-.5*Math.cos(t*TA
 const touching=(p,d,w=15)=>p.x+w>d.x&&p.x-w<d.x+d.w&&p.y>d.y&&p.y-p.h<d.y+d.h,inside=(p,d)=>p.x+13>d.x&&p.x-13<d.x+d.w;
 // What is solid for this racer right now. Nobody is ever caught inside a door.
 function gates(p){for(const d of PART)if(d.s){const a=since(d.i);d.s.off=d.k==='grate'?a>HOLDS&&a<GONE:!!p&&touching(p,d,13)||(d.k==='door'?a>SHUTS:!!p&&(p.ss||Math.abs(p.vx)>=MAXV*.97))}}
-function touch(p){if(p.ground)p.pad=-1;for(const d of PART){const a=since(d.i);
+function touch(p){if(p.ground)p.pad=-1;for(const d of PART){const a=since(d.i);if(d.k==='vine'){grab(p,d);continue}
  if(d.k==='door'){if(a>SHUTS&&(!KO||G.time>6)&&touching(p,d))fire({k:'part',i:d.i,by:p.id})}
  else if(d.k!=='turn'&&p.ground&&inside(p,d)&&Math.abs(p.y-d.y)<2){if(d.k==='grate'){if(a>GONE+.3)fire({k:'part',i:d.i,by:p.id})}
-  else{p.vy=-d.h*(p.drop&&!d.q?1.12:1);if(d.q)p.vx=(d.q[0]-p.x)/d.q[1];p.ground=p.onT=p.slide=p.hop=false;p.ct=null;p.h=58;p.air=1;p.coy=0;p.pad=d.i;trick(p,p.drop&&!d.q?'Big bounce':'Speaker bounce')}}}}
+  else{p.vy=-d.h*(p.drop&&!d.q?1.12:1);if(d.q)p.vx=(d.q[0]-p.x)/d.q[1];p.ground=p.onT=p.slide=p.hop=false;p.ct=null;p.h=58;p.air=1;p.coy=0;p.pad=d.i;trick(p,p.drop&&!d.q?'Big bounce':wild()?'Mushroom bounce':'Speaker bounce')}}}}
 // spinning arms and thumping speakers are worked out from where everyone is, so no message is needed
 function spinners(){gates();for(const d of PART){const a=since(d.i);if(d.k==='door'&&a>SHUTS&&a<=SHUTS+1/60)sfx('slideopen',{x:d.x,y:d.y});if(d.k!=='turn'&&d.k!=='pad')continue;
  for(const p of G.ps)if(!p.out&&(d.k==='turn'?a>.7&&touching(p,d):a>.25&&inside(p,d)&&Math.abs(p.y-d.y)<80&&p.vy<-700)){G.part[d.i]=G.time;d.f=Math.sign(p.vx)||1;const at={x:d.x+d.w/2,y:d.y,id:p.id};
@@ -1715,7 +1734,7 @@ function spinners(){gates();for(const d of PART){const a=since(d.i);if(d.k==='do
 function climb(p,o){const d=PART[p.pad];if(!d?.q||p.ground)return false;o.r=p.x<d.q[0]-30;o.l=p.x>d.q[0]+30;return true}
 // ---------- the train yard at night ----------
 // Low road: parked trains, the cart pit and the shed. High road: an elevated line with old grates, the signal office and a crane.
-const YARD={name:'Night Yard',sky:1,places:['Start line','Sleeping train','Cart pit','Shed speaker','Shed roof','Speaker tower','Old bridge','Signal office','Under the crane','Way down'],w:16000,h:3600,start:[1000,3300],train:null,rail:null,
+const YARD={beat:2,name:'Night Yard',sky:1,places:['Start line','Sleeping train','Cart pit','Shed speaker','Shed roof','Speaker tower','Old bridge','Signal office','Under the crane','Way down'],w:16000,h:3600,start:[1000,3300],train:null,rail:null,
  solid:[[0,-300,16000,200,'sky'],[0,0,200,3600,'brick'],[15700,0,300,3600,'brick'],
   [0,3300,5300,300],[5300,3480,2200,120],[7500,3300,8500,300],
   [2760,3130,520,170,'box'],[3820,3060,740,44,'roof'],[12300,3060,740,44,'roof'],[13500,3140,520,160,'box'],
@@ -1766,7 +1785,7 @@ function paintSky(){skyK=K;const z=Math.min(K,.6),W=VW+1100,H=VH+560;SKY=sheet(W
    c.fillStyle=lit;for(let X=x+20;X<x+w-30;X+=38)for(let Y=base-h+26;Y<base-20;Y+=48)if(rnd(1)<.3){c.globalAlpha=rnd(1,.45);c.fillRect(X,Y,17,24)}c.globalAlpha=1;x+=w+rnd(14)}};
  row(c,W,1620,260,640,'#3a2362','#ffc46b',130);row(c,W,1700,170,420,'#291a4d','#ffd98a',170);
  TOWN=sheet(2560*z,900*z);c=TOWN.getContext('2d');c.scale(z,z);row(c,2560,620,120,400,'#191338','#ffb45c',260)}
-function sky(L,U){if(!SKY||skyK!==K)paintSky();const x=num(L/(MW-VW),0,1)*1100,v=num(U/(MH-VH),0,1),z=SKY.width/(VW+1100);g.drawImage(SKY,x*z,v*540*z,VW*z,VH*z,L,U,VW,VH);
+function sky(L,U){if(wild())return jungleSky(L,U);if(!SKY||skyK!==K)paintSky();const x=num(L/(MW-VW),0,1)*1100,v=num(U/(MH-VH),0,1),z=SKY.width/(VW+1100);g.drawImage(SKY,x*z,v*540*z,VW*z,VH*z,L,U,VW,VH);
  const y=U+1020+(1-v)*900;if(y<U+VH)for(let X=L-(L*.32)%2560;X<L+VW;X+=2560)g.drawImage(TOWN,X,y-560,2561,900)}
 const lit=(c,x,y,w,h)=>{rect(c,x,y,w,h,'#ffe39a',5,4);c.fillStyle='#ffffff70';c.beginPath();c.moveTo(x+w*.2,y+h);c.lineTo(x+w*.5,y);c.lineTo(x+w*.72,y);c.lineTo(x+w*.42,y+h);c.fill()};
 // everything behind the racers: legs of the high line, floodlights, fences, and the insides of trains and buildings
@@ -1806,20 +1825,163 @@ function yardSolid(c,s,x0,y0,x1,y1){const{x,y,w,h,k}=s,a=Math.max(x,x0-20),b=Mat
 // the parts and carts, drawn every frame because they move
 function drawParts(t,vis){const T=G.time;
  for(const c of CART){const x=cartX(c,T);if(!vis(x-10,c.hang||c.y,c.w+20,c.hang?c.y-c.hang+40:200))continue;
+  if(wild()){croc(c,x,Math.cos(T*TAU/c.T-Math.PI/2)>=0?1:-1,t,CART.indexOf(c));continue}
   if(c.hang){for(const X of[34,c.w-34]){line(g,[[x+c.w/2+(X<99?-30:30),c.hang+12],[x+X,c.y]],7);line(g,[[x+c.w/2+(X<99?-30:30),c.hang+12],[x+X,c.y]],3,'#d4daf6')}rect(g,x+c.w/2-54,c.hang-14,108,30,'#ffd42e',6,5);for(const X of[-30,30])ink(g,ball(x+c.w/2+X,c.hang-14,12),'#8b90a6',4)}
   else{for(const X of[40,c.w-58])rect(g,x+X,c.y+20,18,c.leg-c.y-34,'#59639a',0,4);line(g,[[x+50,c.leg-30],[x+c.w-50,c.y+34]],12);line(g,[[x+50,c.leg-30],[x+c.w-50,c.y+34]],5,'#59639a');for(const X of[46,c.w-46]){const a=x/16;ink(g,ball(x+X,c.leg-16,17),'#8b90a6',4);line(g,[[x+X-Math.cos(a)*11,c.leg-16-Math.sin(a)*11],[x+X+Math.cos(a)*11,c.leg-16+Math.sin(a)*11]],3)}}
   stripes(g,x,c.y,c.w,30);g.fillStyle='#fff6cf';g.fillRect(x+4,c.y+3,c.w-8,5)}
  for(const d of PART){const a=since(d.i),X=d.x+d.w/2;if(!vis(d.x-60,d.y-160,d.w+120,500))continue;
   if(d.k==='door'){const k=a<0?0:a<.12?ease(a/.12):a<SHUTS?1:1-ease(sat((a-SHUTS)/.32)),j=a>=0&&a<.4&&!calm?Math.sin(a*70)*5*(1-a/.4):0,H=d.h*k;
-   if(k>.01){g.save();g.beginPath();g.rect(d.x-12,d.y,d.w+24,d.h+4);g.clip();rect(g,d.x-3+j,d.y+H-d.h,d.w+6,d.h,'#c3cbec',4,5);g.fillStyle='#ff5f95';g.fillRect(d.x+2+j,d.y+H-d.h*.42,d.w-4,14);rect(g,d.x+4+j,d.y+H-d.h*.86,d.w-8,64,'#2b2f55',4,3);g.restore()}
+   if(k>.01){g.save();g.beginPath();g.rect(d.x-12,d.y,d.w+24,d.h+4);g.clip();rect(g,d.x-3+j,d.y+H-d.h,d.w+6,d.h,wild()?'#a9b59f':'#c3cbec',4,5);g.fillStyle=wild()?MOSS:'#ff5f95';g.fillRect(d.x+2+j,d.y+H-d.h*.42,d.w-4,14);rect(g,d.x+4+j,d.y+H-d.h*.86,d.w-8,64,'#2b2f55',4,3);g.restore()}
    // the lamp over the door: green to come in, red once it is shut, blinking just before it opens again
    const red=a>=0&&a<SHUTS&&(a<SHUTS-.8||calm||Math.floor(a*9)%2);g.globalAlpha=.3;dot(g,X,d.y-26,30,30,red?'#ff4b3e':'#9bf25a');g.globalAlpha=1;ink(g,ball(X,d.y-26,13),red?'#ff4b3e':'#9bf25a',5)}
   if(d.k==='turn'){const w=a<1.4?(1-(1-a/1.4)**3)*TAU*2*(d.f||1):0,y=d.y+d.h-46,on=a<.7;rect(g,X-18,y,36,46,on?'#5fbf33':'#c2477a',7,5);g.lineCap='round';for(const[l,q]of[[17,INK],[9,'#d4daf6']])for(let i=0;i<3;i++){const r=w-1.57+i*TAU/3;g.lineWidth=l;g.strokeStyle=q;g.beginPath();g.moveTo(X,y);g.lineTo(X+Math.cos(r)*44,y+Math.sin(r)*44);g.stroke()}ink(g,ball(X,y,13),on?'#9bf25a':'#ffd42e',5);if(on)label('Go!',X,d.y-46,30,'#9bf25a')}
-  if(d.k==='pad'){const k=a<0?0:a<.07?a/.07:Math.exp(-(a-.07)*7)*Math.cos((a-.07)*26),bt=calm?0:Math.max(0,Math.sin(t*9))*.12;rect(g,d.x-8,d.y-7,d.w+16,46,'#28203f',10,6);const n=Math.max(1,Math.round(d.w/150)),W=d.w/n;
-   for(let i=0;i<n;i++){const x=d.x+W*(i+.5),y=d.y+4-k*34;ink(g,ball(x,d.y+6,W*.42,13),'#4d4278',4);g.fillStyle='#15101a';g.beginPath();g.moveTo(x-W*.32,d.y+6);g.quadraticCurveTo(x,y-20*Math.max(0,k),x+W*.32,d.y+6);g.fill();ink(g,ball(x,y+2,W*(.2+bt*.3),8+Math.max(0,k)*7),'#ff4f93',4)}
+  if(d.k==='pad'){const k=a<0?0:a<.07?a/.07:Math.exp(-(a-.07)*7)*Math.cos((a-.07)*26),bt=calm?0:Math.max(0,Math.sin(t*9))*.12;if(wild())mushroom(d,k,t);else{rect(g,d.x-8,d.y-7,d.w+16,46,'#28203f',10,6);const n=Math.max(1,Math.round(d.w/150)),W=d.w/n;
+   for(let i=0;i<n;i++){const x=d.x+W*(i+.5),y=d.y+4-k*34;ink(g,ball(x,d.y+6,W*.42,13),'#4d4278',4);g.fillStyle='#15101a';g.beginPath();g.moveTo(x-W*.32,d.y+6);g.quadraticCurveTo(x,y-20*Math.max(0,k),x+W*.32,d.y+6);g.fill();ink(g,ball(x,y+2,W*(.2+bt*.3),8+Math.max(0,k)*7),'#ff4f93',4)}}
    if(!calm)for(let i=0;i<2;i++){const u=(t*1.3+i*.5)%1,y=d.y-34-u*92;g.globalAlpha=Math.sin(u*Math.PI);for(const[l,q]of[[15,INK],[8,'#ff86c0']])line(g,[[X-26,y+16],[X,y-6],[X+26,y+16]],l,q);g.globalAlpha=1}}
   if(d.k==='grate'){let y=0,r=0,k=1;if(a>=0&&a<HOLDS)y=calm?0:Math.sin(a*90)*3;else if(a>=HOLDS&&a<GONE){const u=a-HOLDS;if(u>.8)continue;y=1500*u*u;r=(d.i%2?1:-1)*u*1.5;k=sat((.8-u)*4)}else if(a<GONE+.25)k=over((a-GONE)/.25);
    g.save();g.translate(X,d.y+y);g.rotate(r);g.scale(k,k);rect(g,-d.w/2,0,d.w,18,a>=0&&a<HOLDS?'#ff8a3c':'#b5673a',3,5);g.fillStyle='#3a1f2a';for(let x=-d.w/2+14;x<d.w/2-18;x+=26)g.fillRect(x,5,15,8);g.restore()}}}
+// ---------- the jungle ----------
+// Low road: a river of crocs, a mushroom grove, a ruined temple, a mud swamp under an old bridge, and a train that never made it. High road: boughs and beams.
+// Then up the great tree, and home along its branches with vines over the gaps. Vines grab whoever jumps at them.
+const JUNGLE={name:'Jungle Line',sky:2,beat:3,places:['Start line','Croc river','Mushroom grove','Temple doors','Old bridge','Lost train','Top of the tree','Vine valley','Tree village','The falls'],w:20000,h:4200,start:[1000,3900],train:null,rail:null,climb:18900,up:2160,low:3900,
+ solid:[[0,-300,20000,200,'sky'],[0,0,200,4200,'trunk'],[19700,0,300,4200,'trunk'],
+  [0,3900,2600,300],[2600,4030,3700,170],[6300,3900,6500,300],[12800,4030,2900,170],[15700,3900,4300,300],
+  [7500,3528,420,336,'low'],[8250,3820,50,80,'gate'],
+  [9300,3660,900,44,'slab'],[10900,3700,500,200,'stone'],[12150,3750,320,150,'stone'],
+  [16000,3660,1100,44,'wreck'],[17500,3528,420,336,'low'],[19400,3050,300,850,'stump'],
+  // up in the branches
+  [16300,2160,2600,230,'bough'],[12900,2360,3400,130,'bough'],[9900,2160,3000,230,'bough'],[7700,2360,2200,130,'bough'],[4900,2160,2800,230,'bough'],[2160,2360,2740,130,'bough'],[760,2160,1400,230,'bough'],
+  [17500,2080,50,80,'gate'],[12000,2000,440,160,'hut'],[11200,2000,440,160,'hut'],[10500,1788,300,336,'low'],[6900,1788,420,336,'low'],[5900,1788,420,336,'low'],[1500,2080,50,80,'gate']],
+ parts:[...[3200,4450,5700,13400,14650].map(x=>['vine',x,3180,0,620,1]),...[15700,14450,13200,4300,3050].map(x=>['vine',x,1440,0,620,-1]),
+  ['pad',6780,3900,170,1700],['pad',18950,3900,450,1960,[19540,1.11]],['pad',19400,3050,300,2010,[18600,1.15]],['pad',7560,2160,110,1650],
+  ['door',9306,3704,26,196],['door',16006,3704,26,196],
+  ...Array.from({length:8},(_,i)=>['grate',12800+i*312,3900,312]),...Array.from({length:6},(_,i)=>['grate',9580-i*316,2160,316])],
+ cart:[{a:2760,b:3300,y:3915,w:340,T:5.2,leg:4080},{a:3720,b:4400,y:3915,w:340,T:4.6,leg:4080},{a:4860,b:5420,y:3915,w:340,T:5.6,leg:4080}],
+ // slow water: from, to, surface, where the bank starts, mud
+ water:[[2600,6100,3965,5900],[12800,15500,3965,15300,1]],
+ grip:[[1450,3390,420],[2080,3130,420],[2900,2620,480],[3750,2620,560],[4750,2620,560],[5750,2620,560],[6650,2790,480],[7300,2790,560],[8200,2900,480],[8900,2900,420],
+  [9900,2730,520],[10700,2700,520],[11600,2680,560],[11800,3390,420],[12500,2760,480],[13200,2620,480],[14000,2620,560],[14900,2620,560],[15700,2700,420],[16300,2740,560],[17100,2740,480],[17900,3390,480],[17900,2900,480],
+  [18000,1650,560],[17100,1500,560],[16100,900,520],[15200,880,560],[14100,880,560],[13000,900,520],[12300,1620,480],[11800,1160,520],[10900,1160,560],[10000,1160,520],[9500,1640,560],[8600,1620,560],[7750,1620,480],[7000,1130,560],[6100,1130,560],[5250,1160,480],[4300,900,520],[3300,880,560],[2300,1000,480],[1300,1620,480]],
+ one:[[1960,3660,230],[2330,3420,260],[6420,3420,230],[9050,3640,200],[12560,3420,230],[17250,3620,200],[2750,3120,1000,1],[4050,3120,850,1],[5250,3120,950,1],[7000,3280,1000,1],[8350,3420,700,1],[9500,3200,1100,1],[10950,3180,1050,1],[12950,3120,800,1],[14150,3120,950,1],[16200,3240,1000,1],
+  [17600,1900,230],[16850,1640,240],[15300,1380,950,1],[13950,1380,900,1],[12800,1380,700,1],[10150,1660,1500,1],[9950,1900,230],[7450,1660,240],[5700,1660,1500,1],[4950,1500,240],[3900,1380,900,1],[2650,1380,800,1],[2150,1700,230]],
+ slope:[[200,3620,760,3900],[5900,4030,6300,3900],[10500,3900,10900,3700],[11400,3700,11800,3900],[15300,4030,15700,3900],[12900,2160,13200,2360],[7700,2160,8000,2360],[2160,2160,2460,2360]],
+ strip:[[1250,3900,420],[6350,3900,360],[8450,3900,420],[10950,3700,400],[9600,3660,420],[16350,3660,420],[15750,3900,240],[18350,3900,420],[4400,3120,420],[7250,3280,420],[11250,3180,420],[18150,2160,420],[16500,2160,420],[12600,2160,280],[10250,2160,240],[6300,1660,420],[5000,2160,420],[1000,2160,400],[14200,1380,420]],
+ goo:[[14300,2360,420],[3400,2360,420]],
+ box:[[1850,3835],[3500,3840],[4650,3840],[6000,3055],[7050,3835],[7400,3215],[8700,3355],[9900,3595],[9750,3835],[11150,3635],[11600,3115],[12650,3835],[13900,3835],[14600,3055],[16700,3595],[16600,3835],[18150,3835],[19180,2680],
+  [18300,2095],[17000,1575],[15000,2090],[14400,1315],[12700,2095],[11800,1935],[11000,1595],[10050,2095],[8800,2095],[7300,2095],[6550,1595],[5300,2095],[3700,2090],[3050,1315],[1800,2095]],
+ path:[[1000,3840],[18600,3840],[19300,3800],[19300,2100],[480,2100],[480,3800],[1000,3840]],
+ spots:[[2450,3900],[6450,3900],[9100,3900],[12650,3900],[15800,3900],[18300,2160],[16450,2160],[12750,2160],[1900,2160]],
+ murals:[],signs:[],arrows:[]};
+MAPS.push(JUNGLE);
+// A vine rests tied back toward the racers. Jump anywhere near it and it swings you across; it lets go by itself at the top, or when you jump. Diving goes under it.
+const REST=-.66,vineAt=(x,y)=>PART.find(d=>d.k==='vine'&&d.x===x&&d.y===y);
+function grab(p,d){if(p.ground||p.rope||p.stun||p.dive||p.vn===d.i&&G.time<p.vt)return;const f=d.q,X=(p.x-d.x)*f,Y=p.y-42-d.y,l=Math.hypot(X,Y),a=Math.atan2(X,Y);
+ if(p.vx*f<150||Y<80||a<-1.08||a>.1||l>d.h+30||l<d.h*.5)return;
+ p.rope={x:d.x,y:d.y,l,t:0,v:1};p.hk=null;p.cd=.1;p.air=1;p.onT=p.slide=false;p.face=f;p.vn=d.i;p.vt=G.time+.9;p.vx=f*Math.max(620,Math.abs(p.vx));trick(p,p.sw?'Vine x'+(p.sw+1):'Vine swing')}
+const wet=p=>!!MAP.water&&MAP.water.some(([a,b,y])=>p.x>a&&p.x<b&&p.y>y+30);
+// ---------- how it looks ----------
+const WOOD='#8f5d36',BARK='#6b452e',EARTH='#4d3529',MOSS='#74cf45',ROCK='#93a08b',GREENS=['#3f9d4f','#58b54a','#2f8556','#7cc653'],FAR=['#6f9a72','#7ba67b','#648f6c'];
+const seeded=(n,f)=>{const k=rs;rs=n*7919%2147483646+1;f();rs=k};
+// one leaf: l long, turned by a (0 hangs straight down)
+function leaf(c,x,y,l,a,col,w=.34,lw=0){c.save();c.translate(x,y);c.rotate(a);const q=new Path2D;q.moveTo(0,0);q.quadraticCurveTo(l*w,l*.34,0,l);q.quadraticCurveTo(-l*w,l*.34,0,0);if(lw)ink(c,q,col,lw);else{c.fillStyle=col;c.fill(q)}c.strokeStyle='#ffffff38';c.lineWidth=Math.max(1.6,l*.03);c.beginPath();c.moveTo(0,l*.12);c.lineTo(0,l*.8);c.stroke();c.restore()}
+// a round bunch of leaves
+function clump(c,l,col,lw=0){c.beginPath();for(const[x,y,r]of l){c.moveTo(x+r,y);c.arc(x,y,r,0,7)}if(lw){c.strokeStyle=INK;c.lineWidth=lw*2;c.stroke()}c.fillStyle=col;c.fill()}
+const fern=(c,x,y,s,n)=>seeded(n,()=>{for(let i=0;i<7;i++){const a=(i-3)*.42+rnd(.16,-.16);leaf(c,x,y+4,s*rnd(1.15,.75),Math.PI+a,GREENS[(n+i)%4],.2,2.6)}});
+// a tree far enough back to stay out of the way
+function trunk(c,x,a,b,w,n){const col=FAR[n%3];c.fillStyle=col;c.beginPath();c.moveTo(x-w/2,a);c.lineTo(x-w/2,b-90);c.quadraticCurveTo(x-w/2,b-20,x-w,b);c.lineTo(x+w,b);c.quadraticCurveTo(x+w/2,b-20,x+w/2,b-90);c.lineTo(x+w/2,a);c.fill();c.fillStyle='#ffffff1c';c.fillRect(x-w/2+8,a,w*.16,b-a-70);c.strokeStyle='#33594a55';c.lineWidth=5;c.lineCap='round';seeded(n+3,()=>{c.beginPath();for(let y=a+40;y<b-120;y+=rnd(150,80)){const X=x+rnd(w*.32,-w*.2);c.moveTo(X,y);c.quadraticCurveTo(X+rnd(9,-9),y+30,X,y+rnd(80,40))}c.stroke()})}
+let JSKY=null,JMID=null,jungleK=0;
+function paintJungle(){jungleK=K;const z=Math.min(K,.6),W=VW+1100,H=VH+560;JSKY=sheet(W*z,H*z);let c=JSKY.getContext('2d',{alpha:false});c.scale(z,z);rs=5151;
+ let q=c.createLinearGradient(0,0,0,H);for(const[a,k]of[[0,'#3fa69a'],[.3,'#7cc9a4'],[.58,'#cfe9b0'],[.8,'#f6efb4'],[1,'#a9d79c']])q.addColorStop(a,k);c.fillStyle=q;c.fillRect(0,0,W,H);
+ q=c.createRadialGradient(W*.62,620,30,W*.62,620,900);q.addColorStop(0,'#fffbe0');q.addColorStop(.16,'#fff4bfb0');q.addColorStop(1,'#fff4bf00');c.fillStyle=q;c.fillRect(0,0,W,H);dot(c,W*.62,620,110,110,'#fffdf0');
+ // flat-topped mountains with a waterfall
+ for(const[b,h,k]of[[1500,760,'#9fcfaa'],[1600,560,'#86bf9a']]){c.fillStyle=k;c.beginPath();c.moveTo(0,H);c.lineTo(0,b);for(let x=0;x<W;){const w=rnd(420,220),t=b-h*rnd(1,.35);c.lineTo(x+w*.24,t);c.lineTo(x+w*.62,t+rnd(20,-20));c.lineTo(x+w,b-rnd(120));x+=w}c.lineTo(W,H);c.fill()}
+ for(const[x,y,w]of[[W*.3,1010,34],[W*.83,1080,26]]){c.fillStyle='#f4fff4d0';c.fillRect(x,y,w,520);dot(c,x+w/2,y+520,w*2.4,30,'#f4fff490')}
+ // treetops, each row nearer and darker
+ for(const[b,r,k]of[[1500,120,'#78b98a'],[1640,150,'#5da67a'],[1790,180,'#479068']]){const l=[];for(let x=-60;x<W+100;x+=r*.72)l.push([x,b+rnd(70,-90),r*rnd(1.1,.7)]);clump(c,l,k);c.fillRect(0,b,W,H-b);for(let i=0;i<9;i++){const x=rnd(W),h=rnd(330,170);c.strokeStyle=c.fillStyle=k;c.lineCap='round';c.lineWidth=13;c.beginPath();c.moveTo(x-20,b);c.quadraticCurveTo(x+12,b-h*.5,x,b-h);c.stroke();for(let j=0;j<7;j++){const d=(j-3)/3,l=rnd(150,115);c.beginPath();c.moveTo(x,b-h);c.quadraticCurveTo(x+d*l*.55,b-h-l*(.62-Math.abs(d)*.24),x+d*l,b-h+l*(Math.abs(d)*.62-.18));c.quadraticCurveTo(x+d*l*.5,b-h-l*(.3-Math.abs(d)*.3),x,b-h);c.fill()}}}
+ // sunbeams
+ c.save();c.globalCompositeOperation='soft-light';for(let i=0;i<7;i++){const x=W*.12+i*W*.14+rnd(90),w=rnd(190,80);c.fillStyle='#ffffc8'+(i%2?'70':'a0');c.beginPath();c.moveTo(x+520,0);c.lineTo(x+520+w,0);c.lineTo(x+w*2.1-260,H);c.lineTo(x-260,H);c.fill()}c.restore();
+ // a nearer row of trees that slides past faster, and joins up with itself
+ JMID=sheet(2560*z,2000*z);c=JMID.getContext('2d');c.scale(z,z);rs=777;c.globalAlpha=.8;
+ for(const[x,w,k]of[[180,90,'#4f9470'],[760,150,'#418462'],[1330,80,'#4f9470'],[1890,170,'#418462'],[2370,70,'#4f9470']]){const r0=rs;for(const o of[-2560,0,2560]){rs=r0;c.save();c.translate(o,0);c.fillStyle=k;c.fillRect(x-w/2,0,w,2000);for(let i=0;i<3;i++){const y=rnd(1500,250),d=i%2?1:-1;ink(c,tube([[x,y+90],[x+d*w,y+30],[x+d*(w+120),y-20]],t=>w*.16*(1-t*.7)),k,0.01);clump(c,[[x+d*(w+90),y-30,70],[x+d*(w+170),y-10,56],[x+d*(w+30),y-54,52]],k)}
+  c.strokeStyle=k;c.lineWidth=7;c.beginPath();c.moveTo(x,rnd(200));c.quadraticCurveTo(x+260,rnd(900,500),x+rnd(470,380),0);c.stroke();c.restore()}}
+ c.globalAlpha=1}
+function jungleSky(L,U){if(!JSKY||jungleK!==K)paintJungle();const v=num(U/(MH-VH),0,1),z=JSKY.width/(VW+1100);g.drawImage(JSKY,num(L/(MW-VW),0,1)*1100*z,v*540*z,VW*z,VH*z,L,U,VW,VH);
+ for(let X=L-(((L*.3)%2560)+2560)%2560;X<L+VW;X+=2560)g.drawImage(JMID,X,U-v*(1990-VH),2561,2000)}
+// What never moves behind the racers. TREES holds up every bough: worked out once in jungleBuild.
+const TREES=[];
+function jungleBuild(){TREES.length=0;const up=(x,y)=>{let r=0;for(const s of S)if(/bough/.test(s.k)&&x>s.x&&x<s.x+s.w&&s.y+s.h<y)r=Math.max(r,s.y+s.h-6);return r};
+ for(const s of ONE)if(s.k===1){const n=TREES.length,x=s.x+s.w*(.3+(n%3)*.2);TREES.push([x,up(x,s.y),floorAt(x,s.y+40),86+(n*37%4)*22,n])}
+ for(const[x,y]of[[1300,3890],[9700,3890],[18000,3890],[6500,3890],[17800,2150],[8900,2150],[1100,2150],[12700,2150]])TREES.push([x,up(x,y-300),floorAt(x,y),130,TREES.length]);TREES.sort((a,b)=>a[3]-b[3])}
+function jungleBack(c,x0,y0,w,h,vis){const x1=x0+w,y1=y0+h;
+ // the great tree, wide enough to climb
+ if(vis(18760,0,1000,4000)){c.fillStyle='#5d7f5f';c.beginPath();c.moveTo(18860,0);c.lineTo(18860,3560);c.quadraticCurveTo(18850,3800,18680,3900);c.lineTo(19720,3900);c.lineTo(19720,0);c.fill();c.fillStyle='#4a6b50';c.beginPath();c.moveTo(18860,0);c.lineTo(18860,3560);c.quadraticCurveTo(18850,3800,18680,3900);c.lineTo(18800,3900);c.quadraticCurveTo(18920,3760,18920,3520);c.lineTo(18920,0);c.fill();c.fillStyle='#74966f';c.fillRect(18990,0,70,3700);c.fillRect(19250,0,30,3820);for(const[x,y,s]of[[18880,2860,1],[18880,2960,.7],[18880,1320,.9],[18880,640,1.1]]){c.fillStyle='#d99a5e';c.beginPath();c.ellipse(x,y,84*s,34*s,0,Math.PI,TAU);c.fill();c.fillStyle='#f0c48a';c.fillRect(x-84*s,y-3,168*s,8)}c.strokeStyle='#3d604b';c.lineWidth=9;c.lineCap='round';seeded(5,()=>{c.beginPath();for(let i=0;i<70;i++){const x=rnd(19680,18900),y=rnd(3800);c.moveTo(x,y);c.quadraticCurveTo(x+rnd(26,-26),y+80,x+rnd(12,-12),y+rnd(260,120))}c.stroke()});for(const[x,y,r]of[[19180,3390,60],[19330,2560,74],[19090,1840,52]]){dot(c,x,y,r,r*1.3,'#2b463a');dot(c,x+4,y+8,r*.72,r,'#1d3029');for(const d of[-1,1])dot(c,x+d*r*.26,y,7,9,'#ffe27a')}}
+ for(const[x,a,b,z,n]of TREES)if(vis(x-z,a,z*2,b-a))trunk(c,x,a,b,z,n);
+ // the temple
+ if(vis(8900,2880,3900,1030)){for(const[a,b,y]of[[9180,12560,3420],[9560,12200,3200],[9980,11780,3000]]){c.fillStyle='#8fa58c';c.fillRect(a,y,b-a,3900-y);c.fillStyle='#a9bca0';c.fillRect(a,y,b-a,16);c.fillStyle='#7a927b';for(let Y=y+90;Y<Math.min(3900,y+230);Y+=90)c.fillRect(a,Y,b-a,5);for(let X=a+110;X<b;X+=150)for(let Y=y+16,i=0;Y<y+200;Y+=90,i++)c.fillRect(X+(i%2)*70,Y,5,76)}
+  for(let i=0;i<7;i++){const X=9420+i*430;c.fillStyle='#4f6b5b';c.beginPath();c.moveTo(X,3900);c.lineTo(X,3560);c.arc(X+75,3560,75,Math.PI,0);c.lineTo(X+150,3900);c.fill();c.fillStyle='#3f584b';c.fillRect(X,3560,26,340)}
+  // the big stone face
+  const X=10880,Y=3060;c.fillStyle='#9fb397';c.beginPath();c.roundRect(X-190,Y-190,380,330,60);c.fill();c.fillStyle='#6d866f';for(const d of[-1,1]){c.beginPath();c.roundRect(X+d*92-52,Y-86,104,56,18);c.fill();dot(c,X+d*92,Y-58,16,16,'#ffd42e')}c.beginPath();c.roundRect(X-26,Y-50,52,90,20);c.fill();c.beginPath();c.roundRect(X-110,Y+62,220,40,18);c.fill();c.fillStyle='#9fb397';for(let i=-2;i<3;i++)c.fillRect(X+i*42-3,Y+62,6,40)}
+ // old bridge ropes, and the posts that hold them
+ for(const[a,b,y]of[[12800,15296,3900],[8000,9896,2160]])if(vis(a-40,y-170,b-a+80,190)){for(const X of[a-12,b-8])rect(c,X,y-150,22,170,BARK,4,5);const n=Math.round((b-a)/630),s=(b-a)/n;for(const[l,q]of[[13,INK],[6,'#c9a063']])for(const o of[-140,-76]){c.strokeStyle=q;c.lineWidth=l;c.lineCap='round';c.beginPath();c.moveTo(a,y+o);for(let i=0;i<n;i++)c.quadraticCurveTo(a+(i+.5)*s,y+o+(o<-100?88:60),a+(i+1)*s,y+o);c.stroke()}for(let i=1;i<n;i++)rect(c,a+i*s-8,y-146,16,150,BARK,3,4)}
+ // the train that never made it, full of leaves
+ for(const s of S)if(s.k==='wreck'&&vis(s.x-30,s.y,s.w+60,260)){rect(c,s.x+4,s.y+30,s.w-8,s.h+162,'#74876f',0,5);for(let X=s.x+60;X<s.x+s.w-90;X+=128){rect(c,X,s.y+58,92,70,X%3?'#3d5548':'#e9f2b0',6,4);line(c,[[X+18,s.y+60],[X+50,s.y+96],[X+44,s.y+126]],3,'#ffffff70');rect(c,X+6,s.y+170,80,44,'#a34a57',10,4)}for(const X of[110,200,s.w-210,s.w-120])ink(c,ball(s.x+X,s.y+234,15),'#9c6b45',4);seeded(9,()=>{for(let X=s.x+30;X<s.x+s.w;X+=rnd(120,60))leaf(c,X,s.y+40,rnd(90,50),rnd(.3,-.3),GREENS[rnd(4)|0],.3,3)})}
+ // painted boards on ropes
+ for(const[t,x,Y,z,,,b]of MAP.murals)if(b){const W=t.length*z*.42+120,H=z*b,y=Y-(1.7-b)*z/2;if(!vis(x-W/2-20,y-H/2-700,W+40,H+720))continue;for(const X of[x-W*.36,x+W*.36])line(c,[[X,y-H/2-700],[X,y-H/2+10]],10,'#4a6b3f');rect(c,x-W/2,y-H/2,W,H,'#7a4f30',12,8);c.fillStyle='#8f6039';for(let i=0;i<4;i++)c.fillRect(x-W/2+10,y-H/2+12+i*(H-16)/4,W-20,(H-16)/4-8)}
+ for(const[,x,y]of MAP.signs)if(vis(x-90,y-600,180,640))for(const d of[-60,60])line(c,[[x+d,y-600],[x+d,y+6]],6,'#4a6b3f');
+ // ferns and flowers along the ground
+ for(const s of S)if((!s.k&&s.y===MAP.low||s.k==='bough')&&vis(s.x,s.y-130,s.w,140))for(let X=Math.ceil(Math.max(s.x+50,x0-320)/170)*170;X<Math.min(s.x+s.w-40,x1+160);X+=170){const n=X*31%97;if(n<46)fern(c,X+n,s.y,52+n%5*13,n+1);else if(n>84){line(c,[[X,s.y],[X+4,s.y-54]],5,'#2f8556');for(let i=0;i<6;i++)leaf(c,X+4,s.y-56,24,i*TAU/6,n%2?'#ff86c0':'#ffd42e',.5,2);dot(c,X+4,s.y-56,7,7,'#fff3b0')}}
+ // leaves under every bough, and right along the top
+ for(const s of S)if(s.k==='bough'&&vis(s.x,s.y+s.h-20,s.w,230))for(let X=Math.ceil(Math.max(s.x+60,x0-240)/150)*150;X<Math.min(s.x+s.w-40,x1+240);X+=150)seeded(X,()=>{const y=s.y+s.h-16;clump(c,[[X,y+rnd(26),rnd(74,50)],[X+66,y+rnd(20),rnd(60,40)],[X-50,y+rnd(14),44]],'#3b7d58');for(let i=0;i<4;i++)leaf(c,X+rnd(70,-70),y+34,rnd(110,60),rnd(.35,-.35),['#3b7d58','#4a9163'][i%2],.3)});
+ if(y0<240)for(let X=Math.floor((x0-240)/140)*140;X<x1+240;X+=140)seeded(X+5e4,()=>{clump(c,[[X,rnd(40),rnd(120,80)],[X+70,rnd(20),rnd(110,70)]],'#3b7d58');for(let i=0;i<4;i++)leaf(c,X+rnd(70,-70),rnd(90,50),rnd(130,70),rnd(.4,-.4),['#3b7d58','#4a9163'][i%2],.3)})}
+const mossy=(c,x,y,w)=>{c.fillStyle='#4c9a38';c.fillRect(x+3,y+3,w-6,13);c.fillStyle='#a5ec6b';c.fillRect(x+8,y+2,w-16,4)};
+function jungleSolid(c,s,x0,y0,x1,y1){const{x,y,w,h,k}=s,a=Math.max(x,x0-20),b=Math.min(x+w,x1+20);
+ if(k==='sky')return;
+ if(k==='gate'){for(const X of[2,26])rect(c,x+X-4,y+8,28,h-8,X>9?'#7c5131':WOOD,8,5);ink(c,ball(x+25,y+16,31,15),'#d9a566',5);dot(c,x+25,y+16,17,8,'#b98248');dot(c,x+25,y+16,7,3.4,'#8a5a35');return}
+ if(k==='low'){rect(c,x,y,w,h,ROCK,16,7);c.fillStyle='#7c8a77';c.fillRect(x+14,y+h*.36,w-28,6);for(const d of[-1,1]){const X=x+w/2+d*w*.24;rect(c,X-46,y+50,92,46,'#5c6b5b',16,5);dot(c,X,y+74,13,13,'#ffd42e')}stripes(c,x,y+h-26,w,26);put(c,piece('Slide',84,'#ff86c0'),x+w/2,y+h-88,1.1,-.08);return}
+ if(k==='stump'){rect(c,x+6,y+20,w-12,h-20,'#e8d9b8',20,6);c.fillStyle='#00000014';for(let X=x+40;X<x+w-20;X+=46)c.fillRect(X,y+60,12,h-60);return}
+ if(k==='hut'){rect(c,x,y,w,h,'#b07a45',6,6);c.fillStyle='#8d5c30';for(let X=x+34;X<x+w-10;X+=42)c.fillRect(X,y+26,5,h-30);for(const X of[w*.24,w*.76]){ink(c,ball(x+X,y+92,32),'#ffe39a',6);line(c,[[x+X-30,y+92],[x+X+30,y+92]],5,'#6b452e');line(c,[[x+X,y+62],[x+X,y+122]],5,'#6b452e')}rect(c,x+w/2-34,y+56,68,h-56,'#5a3a26',8,5);seeded(x,()=>{for(let X=x+4;X<x+w;X+=24)leaf(c,X,y+6,rnd(62,40),rnd(.16,-.16),GREENS[rnd(4)|0],.3,3)});return}
+ c.strokeStyle=INK;c.lineWidth=10;c.strokeRect(x,y,w,k?h:4030-y);
+ if(k==='trunk'){c.fillStyle=BARK;c.fillRect(x,y,w,h);seeded(x+7,()=>{for(let Y=0;Y<h;Y+=70){const X=x+rnd(w-40,20),l=rnd(170,70);if(Y+l<y0||Y>y1)continue;c.strokeStyle=Y%140?'#4c3020':'#87593b';c.lineWidth=8;c.lineCap='round';c.beginPath();c.moveTo(X,Y);c.quadraticCurveTo(X+rnd(20,-20),Y+l/2,X,Y+l);c.stroke()}});const e=x?x:x+w-14;c.fillStyle='#8f6241';c.fillRect(e,y,14,h);seeded(x+11,()=>{for(let Y=120;Y<h;Y+=rnd(420,210)){const l=rnd(100,60);if(Y+130<y0||Y-130>y1)continue;for(const j of[-.5,0,.5])leaf(c,x?x+6:x+w-6,Y,l,(x?1:-1)*(1.3+j),GREENS[rnd(4)|0],.3,3)}});return}
+ if(k==='bough'){c.fillStyle=WOOD;c.fillRect(x,y,w,h);c.fillStyle='#7a4d2c';c.fillRect(x,y+h*.62,w,h*.38);c.strokeStyle='#5f3b22';c.lineWidth=6;c.lineCap='round';c.beginPath();for(let X=Math.floor(a/190)*190;X<b;X+=190)for(let i=0;i<3;i++){const p=X+i*67%190,Y=y+38+i*(h-60)/3;if(p<x+20||p+130>x+w-10)continue;c.moveTo(p,Y);c.quadraticCurveTo(p+60,Y+12,p+124,Y)}c.stroke();for(let X=Math.floor(a/760)*760+300;X<b;X+=760)if(X>x+60&&X<x+w-60){ink(c,ball(X,y+h*.5,34,24),'#7a4d2c',5);dot(c,X,y+h*.5,18,12,'#5f3b22')}return}
+ if(k==='slab'||k==='stone'){c.fillStyle=ROCK;c.fillRect(x,y,w,h);c.fillStyle='#74836f';for(let Y=y+(h>60?70:0);Y<y+h-10;Y+=70)if(Y>y)c.fillRect(x,Y,w,5);for(let X=x+100,i=0;X<x+w-20;X+=100,i++)c.fillRect(X,y+(h>60&&i%2?70:12),5,Math.min(70,h-14));c.fillStyle='#ffffff30';c.fillRect(x+4,y+h-9,w-8,4);return}
+ if(k==='wreck'){c.fillStyle='#b9c4a4';c.fillRect(x,y,w,h);c.fillStyle='#b8613c';for(let X=x+50;X<x+w-60;X+=170)c.fillRect(X,y+16,64,12);c.fillStyle='#d6496a';c.fillRect(x+4,y+h-13,w-8,8);return}
+ // earth, with stones and roots in it
+ c.fillStyle=EARTH;c.fillRect(x,y,w,h);c.fillStyle='#5f4232';c.fillRect(x,y,w,58);seeded(3,()=>0);for(let X=Math.floor(a/64)*64;X<b;X+=64){const n=Math.abs(Math.sin(X*12.9898)*43758.5453)%1*101|0;if(X<x+24||X>x+w-24)continue;if(n<50)ink(c,ball(X,y+76+n%5*36,9+n%4*5,7+n%3*4),n%2?'#8d7a66':'#6f5a4a',3);else if(n>90){c.strokeStyle='#7a573f';c.lineWidth=7;c.lineCap='round';c.beginPath();c.moveTo(X,y+16);c.quadraticCurveTo(X+34,y+60,X+4,y+96);c.moveTo(X+18,y+56);c.quadraticCurveTo(X+44,y+66,X+48,y+92);c.stroke()}}}
+const wood=(c,x,y,w,h)=>{c.strokeStyle='#5f3b22';c.lineWidth=4;c.lineCap='round';c.beginPath();for(let X=x+24;X<x+w-70;X+=104){c.moveTo(X,y+h*.62);c.quadraticCurveTo(X+30,y+h*.8,X+64,y+h*.62)}c.stroke()};
+// boughs you run along, small branches, and the ones with yellow rope that hold a hook
+function jungleDeck(c,s){const{x,y,w}=s;if(s.k){rect(c,x-6,y,w+12,40,WOOD,18,6);wood(c,x,y,w,40);mossy(c,x+4,y,w-8);seeded(x,()=>{for(let X=x+30;X<x+w;X+=rnd(190,90))leaf(c,X,y+34,rnd(58,34),rnd(.5,-.5),GREENS[rnd(4)|0],.32,3)})}
+ else{rect(c,x-4,y,w+8,22,'#a8703f',11,5);mossy(c,x+2,y-1,w-4);for(const d of[-1,1])for(const j of[0,.5])leaf(c,d<0?x+4:x+w-4,y+12,46,d*(-1.2-j),GREENS[j?1:3],.34,3)}}
+function jungleBeam(c,x,y,w,h){rect(c,x-10,y-2,w+20,h+4,WOOD,13,5.4);wood(c,x,y-4,w,h);const n=Math.max(2,Math.round(w/130));for(let i=0;i<n;i++){const X=x+w*(i+.5)/n;rect(c,X-24,y-6,48,h+12,LOWC,6,4.6);for(const o of[-9,9])line(c,[[X+o-5,y+h+3],[X+o+5,y-3]],6)}for(const d of[-1,1])leaf(c,d<0?x-6:x+w+6,y+10,50,d*-1.1,GREENS[1],.34,3)}
+function liana(c,x,y,l){line(c,[[x+4,y],[x+4,y+l]],10,'#2c4a30');line(c,[[x+4,y],[x+4,y+l]],5,'#5f9a45');for(let Y=y+60;Y<y+l-30;Y+=150)leaf(c,x+4,Y,30,Y%300<150?1:-1,'#4a9163',.36)}
+// ---------- the parts that move ----------
+const swayOf=d=>calm?0:Math.sin(G.time*1.3+d.i*1.7)*.035;
+// Where a vine hangs right now. It snaps to whoever takes it, and swings back like a real one when they let go.
+function vines(dt,vis){for(const d of PART){if(d.k!=='vine')continue;const p=G.ps.filter(p=>!p.out&&p.rope&&p.rope.x===d.x&&p.rope.y===d.y),rest=REST*d.q+swayOf(d);if(d.a===undefined){d.a=rest;d.v=0;d.l=d.h}
+  const h=p[0];if(h){const hx=h.x+(h.A?.hand?.[0]||0)*SCALE,hy=h.y+(h.A?.hand?.[1]||-60)*SCALE,a=Math.atan2(hx-d.x,hy-d.y),k=Math.min(1,dt*26);d.v=(a-d.a)*Math.min(9,1/Math.max(dt,.004))*.6;d.a+=(a-d.a)*k;d.l+=(Math.hypot(hx-d.x,hy-d.y)-d.l)*k}
+  else{const n=Math.max(1,Math.ceil(dt*120));for(let i=0;i<n;i++){d.v+=((rest-d.a)*13-d.v*2.1)*dt/n;d.a+=d.v*dt/n}d.l+=(d.h-d.l)*Math.min(1,dt*5)}
+  if(!vis(d.x-700,d.y-40,1400,d.h+160))continue;for(const o of p.slice(1)){const X=o.x+(o.A?.hand?.[0]||0)*SCALE,Y=o.y+(o.A?.hand?.[1]||-60)*SCALE;line(g,[[d.x,d.y],[X,Y]],15);line(g,[[d.x,d.y],[X,Y]],8,'#5f9a45')}const x=d.x+Math.sin(d.a)*d.l,y=d.y+Math.cos(d.a)*d.l,b=h?0:num(d.v*24,-46,46),mx=mix(d.x,x,.5)-Math.cos(d.a)*b,my=mix(d.y,y,.5)+Math.sin(d.a)*b,tl=h?70:46,ex=x+Math.sin(d.a*.3)*tl,ey=y+tl;
+  for(const[w,c]of[[19,INK],[11,'#5f9a45'],[4,'#a5ec6b']]){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(d.x,d.y-12);g.quadraticCurveTo(mx,my,x,y);g.lineTo(ex,ey);g.stroke()}
+  for(let i=1;i<7;i++){const u=i/7,X=(1-u)*(1-u)*d.x+2*u*(1-u)*mx+u*u*x,Y=(1-u)*(1-u)*d.y+2*u*(1-u)*my+u*u*y;leaf(g,X,Y,34,(i%2?1:-1)*1.05-d.a,GREENS[i%4],.38,3)}
+  // a bright grip at the end shows it is there to be taken
+  g.save();g.translate(x,y);g.rotate(-d.a);rect(g,-14,-34,28,40,LOWC,7,5);line(g,[[-10,-12],[10,-24]],6);g.restore();rect(g,d.x-26,d.y-22,52,24,WOOD,9,5)}}
+// a crocodile that does not mind being stood on. Every second one has shades
+function croc(c,x,f,t,i){const w=c.w,y=c.y,m=calm?0:Math.max(0,Math.sin(t*1.6+i*2)-.55)*.9,col='#63ad3f';g.save();g.translate(x+w/2,y);g.scale(f,1);
+ const tl=calm?0:Math.sin(t*5+i)*16;ink(g,tube([[-w*.4,34],[-w*.62,40+tl*.4],[-w*.8,30+tl]],k=>26*(1-k*.86)),col,6);
+ ink(g,soft([[-w*.46,30],[-w*.4,4],[-w*.2,-1],[w*.2,-1],[w*.34,4],[w*.36,60],[0,82],[-w*.38,66]]),col,6);
+ for(let k=0;k<7;k++){const X=-w*.36+k*w*.095;ink(g,hard([[X,8],[X+13,-3],[X+26,8]]),'#3f8130',3.4)}
+ g.save();g.translate(w*.33,38);g.rotate(m*.3);ink(g,soft([[-8,-6],[w*.12,2],[w*.27,2],[w*.27,16],[w*.1,22],[-10,20]]),'#4f9434',5);g.restore();
+ g.save();g.translate(w*.33,26);g.rotate(-m*.75);ink(g,soft([[-16,-16],[6,-26],[w*.14,-14],[w*.27,-12],[w*.28,4],[w*.1,8],[-14,12]]),col,5.4);for(let k=0;k<5;k++)g.fillStyle='#fff',g.beginPath(),g.moveTo(w*.05+k*17,6),g.lineTo(w*.05+k*17+6,17),g.lineTo(w*.05+k*17+12,6),g.fill();dot(g,w*.255,-9,4,3,INK);
+ if(i%2){rect(g,-6,-33,34,17,INK,5,2);line(g,[[-20,-28],[-4,-27]],5);g.fillStyle='#ffffff80';g.fillRect(0,-30,9,4)}else{ink(g,ball(8,-25,12),'#fff3b0',4.4);dot(g,11,-25,3.4,7,INK)}g.restore();g.restore()}
+function mushroom(d,k,t){const x=d.x+d.w/2,w=d.w/2+14,y=d.y-6-k*-26,h=Math.min(64,26+d.w*.11)*(1-k*.3),q=new Path2D;q.moveTo(x-w,d.y+34);q.bezierCurveTo(x-w*1.02,y-h*.16,x-w*.62,y-3,x,y-3);q.bezierCurveTo(x+w*.62,y-3,x+w*1.02,y-h*.16,x+w,d.y+34);q.quadraticCurveTo(x,d.y+52,x-w,d.y+34);ink(g,q,'#ff5a4f',6);g.save();g.clip(q);for(const[a,b,r]of[[-.62,24,.13],[-.24,8,.17],[.2,18,.12],[.6,20,.15],[.02,36,.09]])dot(g,x+a*w,d.y+b,Math.max(10,r*w),Math.max(6,r*w*.5),'#fff3e0');g.restore()}
+// the waterfall at the way down, and light that drifts through the trees
+function falls(t,vis){if(vis(200,0,560,3860)){const y0=Math.max(0,G.cy-VH/2-60),y1=Math.min(3850,G.cy+VH/2+60),e=y=>738+(calm?0:Math.sin(y*.011-t*7)*9+Math.sin(y*.027-t*11)*5);g.globalAlpha=.6;g.fillStyle='#9adcef';g.beginPath();g.moveTo(206,y0);for(let y=y0;y<=y1;y+=40)g.lineTo(e(y),y);g.lineTo(e(y1),y1);g.lineTo(206,y1);g.fill();g.strokeStyle='#f2fdff';g.lineWidth=8;g.beginPath();for(let y=y0;y<=y1;y+=40)g.lineTo(e(y),y);g.stroke();g.lineCap='round';for(let i=0;i<44;i++){const x=226+i%22*23.6,l=150+i*67%170,u=calm?i*.13%1:(t*(.46+i%5*.06)+i*.37)%1,y=u*(3850-l);if(y>y1||y+l<y0)continue;g.globalAlpha=.75*Math.min(1,u*14,(1-u)*14);g.strokeStyle=i%3?'#f2fdff':'#58b7dc';g.lineWidth=5+i%4*3;g.beginPath();g.moveTo(x,y);g.lineTo(x,y+l);g.stroke()}
+  for(let i=0;i<9;i++){const u=calm?.5:(t*.7+i/9)%1;g.globalAlpha=.5*(1-u);dot(g,240+i*62,3780-u*70+(i*37%60),40+u*46,30+u*30,'#f2fdff')}g.globalAlpha=1}
+ if(calm)return;for(let i=0;i<14;i++){const x=G.cx-VW/2+((i*397+t*(9+i%4*5)-G.cx*.15)%VW+VW)%VW,y=G.cy-VH/2+((i*263+Math.sin(t*.7+i)*60-G.cy*.1)%VH+VH)%VH,a=.5+.5*Math.sin(t*2.1+i*1.9);g.globalAlpha=.25*a;dot(g,x,y,15,15,'#fff7a8');g.globalAlpha=.9*a;dot(g,x,y,4.4,4.4,'#fffbd6')}g.globalAlpha=1}
+// water goes over the racers' legs
+function jungleFront(t,vis){for(const[a,b,y,bank,mud]of MAP.water){if(!vis(a,y-20,b-a,140))continue;const x0=Math.max(a,G.cx-VW/2-60),x1=Math.min(b,G.cx+VW/2+60),Y=x=>y+(calm?0:Math.sin(x*.016+t*2.4)*5+Math.sin(x*.041-t*3.1)*3),q=new Path2D;for(let x=x0;x<=x1;x+=32)q.lineTo(x,Y(x));q.lineTo(x1,Y(x1));const s=new Path2D(q);q.lineTo(x1,4030-Math.max(0,x1-bank)*.325);q.lineTo(Math.min(x1,bank),4030);q.lineTo(x0,4030);q.closePath();g.globalAlpha=.66;g.fillStyle=mud?'#7a5a34':'#2fa7a0';g.fill(q);g.globalAlpha=1;g.lineCap=g.lineJoin='round';for(const[w,c]of[[11,INK],[5,mud?'#c9a063':'#c9f4ff']]){g.strokeStyle=c;g.lineWidth=w;g.stroke(s)}
+  g.fillStyle=mud?'#c9a06370':'#c9f4ff70';for(let i=Math.ceil(x0/190);i*190<x1-60;i++)g.fillRect(i*190+(calm?0:Math.sin(t+i)*22),y+30+i*37%44,44+i*13%30,5)}}
+// what is underfoot, for the sounds
+function jungleKind(p){const on=s=>p.x>s.x-14&&p.x<s.x+s.w+14&&Math.abs(s.y-p.y)<3,z=GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3),s=S.find(on);return z?'goo':onStrip(p)?'strip':p.ct||ONE.some(on)||/bough|hut|gate/.test(s?.k)?'wood':s?.k==='wreck'?'metal':/slab|stone|low|stump/.test(s?.k)?'stone':'grass'}
 // ---------- drawing: a slimy subway in clean cartoon outlines ----------
 const cv=$('view'),g=cv.getContext('2d',{alpha:false}),calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let K=1,HS=1,Q=1;
 const touchUI=()=>$('race').classList.contains('touch');
@@ -1853,7 +2015,7 @@ function doodle(c,kind,x,y,s,col,rot=0){c.save();c.translate(x,y);c.rotate(rot);
 function rect(c,x,y,w,h,fill,r=0,lw=4){const q=new Path2D;q.roundRect(x,y,w,h,r);ink(c,q,fill,lw)}
 // a slime edge: a glossy strip with drips
 function drips(x,y,w,col){const q=new Path2D,hi=new Path2D;q.moveTo(x-3,y-4);q.lineTo(x+w+3,y-4);q.lineTo(x+w+3,y+9);let X=x+w-rnd(26,8);while(X>x+18){const r=rnd(8,4),l=rnd(1)<.3?rnd(60,26):rnd(18,5);q.lineTo(X+r+6,y+10);q.quadraticCurveTo(X+r,y+11,X+r,y+15);q.lineTo(X+r,y+10+l);q.arc(X,y+10+l,r,0,Math.PI);q.lineTo(X-r,y+15);q.quadraticCurveTo(X-r,y+11,X-r-6,y+10);hi.moveTo(X-r*.3,y+10);hi.lineTo(X-r*.3,y+7+l);X-=r*2+rnd(120,30)}q.lineTo(x-3,y+9);q.closePath();return{q,hi,x,y,w,col}}
-const wallOf=y=>MAP.sky?{base:'#2b2b45',dark:'#1f2036',lite:'#3c3d5e',ooze:'#8b94c4'}:y<1750?{base:'#788583',dark:'#687472',lite:'#87948f',ooze:OOZE}:{base:'#938f7c',dark:'#807c6a',lite:'#a19d89',ooze:SLIME};
+const wild=()=>MAP.sky===2,wallOf=y=>wild()?{base:'#3a6b55',dark:'#274b3d',lite:'#4f8a6c',ooze:MOSS}:MAP.sky?{base:'#2b2b45',dark:'#1f2036',lite:'#3c3d5e',ooze:'#8b94c4'}:y<1750?{base:'#788583',dark:'#687472',lite:'#87948f',ooze:OOZE}:{base:'#938f7c',dark:'#807c6a',lite:'#a19d89',ooze:SLIME};
 let READY=false;const DECO=[],CAPS=[],CARS=[],PIPES=[],RODS=[];
 function alien(c,s,col){c.save();c.scale(s,s);const q=soft([[-15,-10],[-13,-24],[13,-24],[15,-10],[9,8],[0,17],[-9,8]]);c.lineWidth=12;c.strokeStyle='#eef0e6';c.lineJoin='round';c.stroke(q);ink(c,q,col,3);for(const d of[-1,1]){c.save();c.translate(d*6.5,-6);c.rotate(d*.55);dot(c,0,0,3.6,6.4,INK);dot(c,-1,-2.4,1,1.8,'#fff');c.restore()}line(c,[[-3,8],[3,8]],1.8);c.restore()}
 // posters, stickers, cracks, screens, faded tags
@@ -1870,11 +2032,11 @@ function prop(c,d){c.save();c.translate(d.x,d.y);c.rotate(d.r);c.scale(d.s,d.s);
  rs=keep;c.restore()}
 function build(){for(const l of[DECO,CAPS,PIPES,RODS])l.length=0;rs=11;const caps=!MAP.sky;for(const d of PART)if(d.s)d.s.off=d.k==='grate'; // legs stand on solid floor, never on a grate
  const solid=(x,y,m=0)=>S.some(s=>s.k!=='grip'&&x>s.x-m&&x<s.x+s.w+m&&y>s.y-m&&y<s.y+s.h+m)||SL.some(s=>!s[4]&&x>s[0]&&x<s[2]&&y>slopeY(s,x)-m);
- if(caps)for(const s of S)if((!s.k&&s.y>140&&s.y<MH-100)||s.k==='car')if(s.k!=='car')CAPS.push(drips(s.x,s.y,s.w,wallOf(s.y).ooze));
+ if(wild())jungleBuild();if(caps||wild())for(const s of S)if((!s.k||wild()&&/^(bough|slab|stone|wreck|stump)$/.test(s.k))&&s.y>140&&s.y<MH-100&&s.k!=='stump')CAPS.push(drips(s.x,s.y,s.w,wallOf(s.y).ooze));
  // rods hold every beam up from whatever is above it
  for(const s of S)if(s.k==='grip')for(const x of[s.x+30,s.x+s.w-38]){let y=140;for(const l of[S,ONE])for(const q of l)if(q!==s&&q.k!=='grip'&&x>q.x&&x<q.x+q.w&&q.y+(q.h||28)<=s.y&&q.y+(q.h||28)>y)y=q.y+(q.h||28);
   // out in the open there is nothing to hang from, so they stand on legs
-  if(MAP.sky&&y===140)y=s.y+20;RODS.push(y>s.y?[x,y,floorAt(x,y+30)-y]:[x,y,s.y-y])}
+  if(wild()){if(y===140)y=0}else if(MAP.sky&&y===140)y=s.y+20;RODS.push(y>s.y?[x,y,floorAt(x,y+30)-y]:[x,y,s.y-y])}
  const add=(k,x,y,o={})=>DECO.push({k,x,y,s:1,r:0,seed:1+DECO.length*7919,R:150,...o});
  const words=['808','Bass','Loud','Rage','Jerk','Run','No sleep','Night ride'];
  if(caps)for(let y=300;y<MH-200;y+=330)for(let x=360;x<MW-300;x+=430){const X=x+rnd(150,-150),Y=y+rnd(110,-110),z=rnd(1);if(solid(X,Y,120)||Math.abs(Y-1750)<330)continue;const k=z<.27?'crack':z<.45?'tag':z<.57?'poster':z<.67?'alien':z<.75?'screen':z<.82?'vent':z<.93?'splat':'';if(k)add(k,X,Y,{s:k==='alien'?rnd(1.2,.8):rnd(1.35,.9),r:k==='screen'||k==='vent'||k==='splat'?0:rnd(.22,-.22),t:words[rnd(words.length)|0],c:rnd(1)<.5?'#8fdc5a':'#a584e0',R:k==='tag'?280:170})}
@@ -1884,7 +2046,7 @@ function build(){for(const l of[DECO,CAPS,PIPES,RODS])l.length=0;rs=11;const cap
  for(let i=CARS.length;i<4;i++){const c=sheet(494*1.2,118*1.2),x=c.getContext('2d');x.scale(1.2,1.2);const r=i===3?[10,46,8,8]:10;rect(x,3,6,488,96,'#8d9aa8',r,5);x.fillStyle='#5fae3a';x.fillRect(6,76,482,10);for(let k=0;k<5;k++)rect(x,24+k*90,22,58,34,k%3===1?'#39434f':'#c9f28a',6,3.4);const d=drips(6,6,480,SLIME);x.lineWidth=5;x.strokeStyle=INK;x.stroke(d.q);x.fillStyle=SLIME;x.fill(d.q);put(x,piece(['Last Train','808 808','Get on','No brakes'][i],62,['#35c8ee','#ff86c0','#ffd42e','#ff5a4f'][i]),240,68,.86,-.03);CARS.push(c)}
  READY=true}
 // Paints whatever is still in the world rectangle x0,y0,w,h.
-function scene(c,x0,y0,w,h){const vis=(x,y,a,b)=>x+a>x0-8&&x<x0+w+8&&y+b>y0-8&&y<y0+h+8,x1=x0+w,y1=y0+h;if(MAP.sky)yardBack(c,x0,y0,w,h,vis);else{
+function scene(c,x0,y0,w,h){const vis=(x,y,a,b)=>x+a>x0-8&&x<x0+w+8&&y+b>y0-8&&y<y0+h+8,x1=x0+w,y1=y0+h;if(MAP.sky)(wild()?jungleBack:yardBack)(c,x0,y0,w,h,vis);else{
  for(const[a,b]of[[0,1750],[1750,MH]])if(vis(x0,a,w,b-a)){const W=wallOf(a);c.fillStyle=W.base;c.fillRect(x0,a,w,b-a);
   for(let y=a+(a?190:140);y<b;y+=360){for(const[o,q]of[[0,W.dark],[5,W.lite]]){c.fillStyle=q;c.fillRect(x0,y+o,w,5)}}
   for(let x=Math.floor(x0/480)*480;x<x1;x+=480)for(let y=a+(a?190:140),i=0;y<b;y+=360,i++){const X=x+(i%2)*240;c.fillStyle=W.dark;c.fillRect(X,y,5,360);c.fillStyle=W.lite;c.fillRect(X+5,y,4,360);dot(c,X+30,y+30,6,6,W.dark);dot(c,X+450,y+30,6,6,W.dark)}}}
@@ -1898,25 +2060,25 @@ function scene(c,x0,y0,w,h){const vis=(x,y,a,b)=>x+a>x0-8&&x<x0+w+8&&y+b>y0-8&&y
  // track bed
  if(TR&&vis(TR.a,TR.bed-120,TR.b-TR.a,140)){c.fillStyle='#1d2430';c.fillRect(TR.a,TR.bed-120,TR.b-TR.a,120);for(let x=Math.max(TR.a+10,TR.a+10+Math.floor((x0-TR.a-60)/62)*62);x<Math.min(TR.b,x1);x+=62){c.fillStyle='#5b4a38';c.fillRect(x,TR.bed-16,34,16)}c.fillStyle=INK;c.fillRect(TR.a,TR.bed-21,TR.b-TR.a,12);c.fillStyle='#aab6c2';c.fillRect(TR.a,TR.bed-18,TR.b-TR.a,5)}
  // posts, open ramps, solid ramps
- const post=(x,y,z,a,q)=>{const f=floorAt(x+a/2,y+30);if(vis(x,y,a,f-y))rect(c,x,y,a,f-y,q,0,3.4)};
+ const post=(x,y,z,a,q)=>{if(wild())return;const f=floorAt(x+a/2,y+30);if(vis(x,y,a,f-y))rect(c,x,y,a,f-y,q,0,3.4)};
  for(const s of ONE){if(s.k!=='grate'&&vis(s.x,s.y,s.w,900))for(const x of s.k?[s.x+40,s.x+s.w-60]:[s.x+18,s.x+s.w-28])post(x,s.y+10,0,s.k?20:10,s.k?'#4a5669':'#8b90a6')}
- for(const s of SL)if(vis(s[0],Math.min(s[1],s[3]),s[2]-s[0],600)){const b=Math.max(s[1],s[3]),q=wallOf(s[1]).ooze;if(s[4])for(let x=s[0]+60;x<s[2]-30;x+=130)post(x,slopeY(s,x)+4,0,14,'#4a5669');else{c.fillStyle=DARK;c.beginPath();c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);c.lineTo(s[2],b+3);c.lineTo(s[0],b+3);c.fill()}
+ for(const s of SL)if(vis(s[0],Math.min(s[1],s[3]),s[2]-s[0],600)){const b=Math.max(s[1],s[3]),q=wallOf(s[1]).ooze;if(s[4])for(let x=s[0]+60;x<s[2]-30;x+=130)post(x,slopeY(s,x)+4,0,14,'#4a5669');else{c.fillStyle=wild()?s[3]<3000?WOOD:EARTH:DARK;c.beginPath();c.moveTo(s[0],s[1]);c.lineTo(s[2],s[3]);c.lineTo(s[2],b+3);c.lineTo(s[0],b+3);c.fill()}
   for(const[w,k]of s[4]?[[32,INK],[24,STEEL],[9,q]]:[[21,INK],[13,q]]){c.strokeStyle=k;c.lineWidth=w;c.lineCap='round';const o=s[4]&&w>9?13:5;c.beginPath();c.moveTo(s[0],s[1]+o);c.lineTo(s[2],s[3]+o);c.stroke()}}
  // solid ground: dark plates with rivets
  for(const s of S)if(vis(s.x,s.y,s.w,s.h)){
-  if(/^(grip|car|gate|door|turn)$/.test(s.k))continue;if(s.k!=='low'&&MAP.sky){yardSolid(c,s,x0,y0,x1,y1);continue}const a=Math.max(s.x,x0-20),b=Math.min(s.x+s.w,x1+20),m=Math.max(s.y,y0-20),n=Math.min(s.y+s.h,y1+20);
+  if(/^(grip|car|gate|door|turn)$/.test(s.k)&&!(wild()&&s.k==='gate'))continue;if(wild()){jungleSolid(c,s,x0,y0,x1,y1);continue}if(s.k!=='low'&&MAP.sky){yardSolid(c,s,x0,y0,x1,y1);continue}const a=Math.max(s.x,x0-20),b=Math.min(s.x+s.w,x1+20),m=Math.max(s.y,y0-20),n=Math.min(s.y+s.h,y1+20);
   c.strokeStyle=INK;c.lineWidth=10;c.strokeRect(s.x,s.y,s.w,s.h);c.fillStyle=DARK;c.fillRect(s.x,s.y,s.w,s.h);
   if(s.k==='low'){stripes(c,s.x,s.y+s.h-26,s.w,26);for(let x=s.x+Math.min(75,s.w/2);x<s.x+s.w;x+=270)put(c,piece('Slide',84,'#ff86c0'),x,s.y+s.h-100,Math.min(1,s.w/170),-.08);continue}
   c.fillStyle=PANEL;for(let x=Math.floor(a/240)*240;x<b;x+=240)for(let y=s.y+34;y<n;y+=150){const l=Math.max(x+10,s.x+10),r=Math.min(x+230,s.x+s.w-10),d=Math.min(y+138,s.y+s.h-10);if(r-l>30&&d-y>20&&d>m){c.beginPath();c.roundRect(l,y,r-l,d-y,8);c.fill()}}
   c.fillStyle='#212936';for(let x=Math.floor(a/240)*240;x<b;x+=240)for(let y=s.y+34;y<n;y+=150)if(x+22>s.x&&x+22<s.x+s.w-10&&y+16<s.y+s.h-12)dot(c,x+24,y+15,4.6,4.6,'#212936')}
- for(const[x,y,z]of RODS)if(vis(x,y,8,z))rect(c,x,y,8,z,'#8b90a6',0,3);
+ for(const[x,y,z]of RODS)if(vis(x,y,8,z))wild()?liana(c,x,y,z):rect(c,x,y,8,z,'#8b90a6',0,3);
  for(const q of CAPS)if(vis(q.x,q.y-8,q.w,100)){c.strokeStyle=INK;c.lineWidth=8;c.lineJoin='round';c.stroke(q.q);c.fillStyle=q.col;c.fill(q.q);c.fillStyle='#ffffff80';c.fillRect(q.x+10,q.y-1,q.w-20,3);c.strokeStyle='#ffffff60';c.lineWidth=2.4;c.lineCap='round';c.stroke(q.hi)}
  // decks, planks, beams, hurdles, slime
- for(const s of ONE)if(s.k!=='grate'&&vis(s.x,s.y-10,s.w,70)){if(s.k){rect(c,s.x,s.y,s.w,28,STEEL,5,5);c.fillStyle='#ffffff30';c.fillRect(s.x+6,s.y+13,s.w-12,3);c.fillStyle='#39434f';for(let x=s.x+20;x<s.x+s.w-30;x+=46)c.fillRect(x,s.y+18,26,5);c.fillStyle=wallOf(s.y).ooze;c.fillRect(s.x+3,s.y+2,s.w-6,8)}else{rect(c,s.x,s.y,s.w,17,'#c98a3a',6,4.4);line(c,[[s.x+16,s.y+9],[s.x+s.w*.4,s.y+8]],2.4,'#94601f');line(c,[[s.x+s.w*.55,s.y+10],[s.x+s.w-18,s.y+9]],2.4,'#94601f')}}
- for(const s of S)if(vis(s.x-10,s.y-10,s.w+20,s.h+30)){if(s.k==='grip')stripes(c,s.x,s.y,s.w,s.h);
+ for(const s of ONE)if(s.k!=='grate'&&vis(s.x-50,s.y-10,s.w+100,90)){if(wild())jungleDeck(c,s);else if(s.k){rect(c,s.x,s.y,s.w,28,STEEL,5,5);c.fillStyle='#ffffff30';c.fillRect(s.x+6,s.y+13,s.w-12,3);c.fillStyle='#39434f';for(let x=s.x+20;x<s.x+s.w-30;x+=46)c.fillRect(x,s.y+18,26,5);c.fillStyle=wallOf(s.y).ooze;c.fillRect(s.x+3,s.y+2,s.w-6,8)}else{rect(c,s.x,s.y,s.w,17,'#c98a3a',6,4.4);line(c,[[s.x+16,s.y+9],[s.x+s.w*.4,s.y+8]],2.4,'#94601f');line(c,[[s.x+s.w*.55,s.y+10],[s.x+s.w-18,s.y+9]],2.4,'#94601f')}}
+ for(const s of S)if(vis(s.x-10,s.y-10,s.w+20,s.h+30)){if(s.k==='grip')(wild()?jungleBeam:stripes)(c,s.x,s.y,s.w,s.h);
   if(s.k==='car'){c.drawImage(CARS[0],s.x-4,s.y-6,s.w+8,s.h+12);for(const w of[50,100,280,330])ink(c,ball(s.x+w,s.y+s.h,10),'#8b90a6',4)}
-  if(s.k==='gate'){rect(c,s.x,s.y,s.w,s.h,'#39434f',6,5);for(const[y,r]of[[20,10],[52,17]]){ink(c,ball(s.x+25,s.y+y,r),'#8b90a6',4);dot(c,s.x+25,s.y+y,r*.45,r*.45,SLIME)}}}
- for(const[x,y,w]of GOO)if(vis(x-20,y-20,w+40,50)){const q=new Path2D;q.moveTo(x,y+8);for(let i=0;i<=w;i+=w/9)q.quadraticCurveTo(x+i-w/18,y-(i%2?15:21),x+i,y-9);q.quadraticCurveTo(x+w+16,y+2,x+w,y+9);q.closePath();ink(c,q,'#6cc52f',5);for(let i=30;i<w-20;i+=62){ink(c,ball(x+i,y-10+(i%3)*2,8+(i%4)*2),'#a5ef62',2.6);dot(c,x+i-3,y-13+(i%3)*2,2.4,2.4,'#fff')}}}
+  if(s.k==='gate'&&!wild()){rect(c,s.x,s.y,s.w,s.h,'#39434f',6,5);for(const[y,r]of[[20,10],[52,17]]){ink(c,ball(s.x+25,s.y+y,r),'#8b90a6',4);dot(c,s.x+25,s.y+y,r*.45,r*.45,SLIME)}}}
+ for(const[x,y,w]of GOO)if(vis(x-20,y-20,w+40,50)){const q=new Path2D;q.moveTo(x,y+8);for(let i=0;i<=w;i+=w/9)q.quadraticCurveTo(x+i-w/18,y-(i%2?15:21),x+i,y-9);q.quadraticCurveTo(x+w+16,y+2,x+w,y+9);q.closePath();ink(c,q,wild()?'#d99a2e':'#6cc52f',5);for(let i=30;i<w-20;i+=62){ink(c,ball(x+i,y-10+(i%3)*2,8+(i%4)*2),wild()?'#ffd42e':'#a5ef62',2.6);dot(c,x+i-3,y-13+(i%3)*2,2.4,2.4,'#fff')}}}
 // ---------- tiles: at most one is painted ahead of time per frame, so the picture never hitches ----------
 const TW=1024,TH=768,TILES=new Map();let tileK=0;
 function tile(i,j){const key=i+','+j;let c=TILES.get(key);if(c){TILES.delete(key);TILES.set(key,c);return c}
@@ -1924,7 +2086,7 @@ function tile(i,j){const key=i+','+j;let c=TILES.get(key);if(c){TILES.delete(key
  const x=c.getContext('2d',{alpha:!!MAP.sky});if(MAP.sky){x.setTransform(1,0,0,1,0,0);x.clearRect(0,0,w,h)}x.setTransform(z,0,0,z,-(i*TW-2)*z,-(j*TH-2)*z);scene(x,i*TW-2,j*TH-2,TW+4,TH+4);TILES.set(key,c);return c}
 function ground(L,U){if(tileK!==K){tileK=K;TILES.clear()}if(MAP.sky)sky(L,U);const a=Math.floor(L/TW),b=Math.floor((L+VW)/TW),m=Math.floor(U/TH),n=Math.floor((U+VH)/TH);
  for(let j=m;j<=n;j++)for(let i=a;i<=b;i++){const c=tile(i,j);g.drawImage(c,i*TW-2,j*TH-2,c.width/K,c.height/K)}
- if(U+VH>MH){g.fillStyle=MAP.sky?'#241a45':'#2c3746';g.fillRect(L,MH-3,VW,U+VH-MH+3)} // the ground goes on below the track
+ if(U+VH>MH){g.fillStyle=wild()?EARTH:MAP.sky?'#241a45':'#2c3746';g.fillRect(L,MH-3,VW,U+VH-MH+3)}if(wild()&&U+VH>MAP.low){g.fillStyle=EARTH;if(L<0)g.fillRect(L,MAP.low,-L+3,MH-MAP.low);if(L+VW>MW)g.fillRect(MW-3,MAP.low,L+VW-MW+3,MH-MAP.low)} // the ground goes on below the track
  for(let j=m-1;j<=n+1;j++)for(let i=a-1;i<=b+1;i++)if(i>=0&&j>=0&&i*TW<MW&&j*TH<MH&&!TILES.has(i+','+j)){tile(i,j);return}}
 // ---------- effects ----------
 function burst(x,y,n,col,sp=300,kind='dot'){if(!G)return;if(calm)n=Math.ceil(n/4);for(let i=0;i<n&&G.fx.length<160;i++){const a=Math.random()*TAU,v=sp*(.3+Math.random()*.7);G.fx.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-sp*.3,r:5+Math.random()*8,t:0,d:.35+Math.random()*.4,col,kind,gr:900})}}
@@ -2021,7 +2183,7 @@ function draw(dt,t){HD=dt*60;
  const T=G.time,m=G.ps.find(p=>p.id===me);
  // poses and effects run at screen speed; the simulation stays at its own fixed step
  for(const p of G.ps)if(!p.out){const ev=animate(p,p.frz>0?0:dt,t+p.i,G.phase==='won');for(const e of ev){heard(e,p);if(e==='land')puff2(p.x,p.y,6,p.vx);if(e==='slam'){puff2(p.x-18,p.y,4,-360);puff2(p.x+18,p.y,4,360);G.fx.push({x:p.x,y:p.y,vx:0,vy:0,gr:0,r:96,t:0,d:.32,kind:'ring'});if(p===m)G.shake=Math.max(G.shake,.24)}if(e==='jump')puff2(p.x,p.y,4);if(e==='kick')puff2(p.x-p.face*14,p.y-24,6);if(e==='long')puff2(p.x-p.face*14,p.y,8,-p.vx*.5);if(e==='pad'){puff2(p.x,p.y,5);burst(p.x,p.y-6,12,'#35c8ee',380)}
-   if(e==='wallkick')puff2(p.x+p.A.ws*20,p.y-10,6,-p.A.ws*60);if(e==='switch')arc(p,p.face);if((e==='switch'||e==='hook')&&p.rope){p.A.rt=0;burst(p.rope.x,p.rope.y,5,LOWC,190)}
+   if(e==='wallkick')puff2(p.x+p.A.ws*20,p.y-10,6,-p.A.ws*60);if(e==='switch')arc(p,p.face);if((e==='switch'||e==='hook')&&p.rope){p.A.rt=0;burst(p.rope.x,p.rope.y,wild()?9:5,wild()?GREENS[3]:LOWC,190)}
    if(e==='flash')puff2(p.x,p.y-8,7,-p.vx*.2);if(e==='sky')G.fx.push({x:p.x,y:p.y+3,vx:0,vy:60,gr:0,r:50,t:0,d:.34,kind:'ring'});if(e==='hero'){puff2(p.x-20,p.y,6,-420);puff2(p.x+20,p.y,6,420);G.fx.push({x:p.x,y:p.y,vx:0,vy:0,gr:0,r:0,t:0,d:.7,kind:'crack'},{x:p.x,y:p.y,vx:0,vy:0,gr:0,r:120,t:0,d:.4,kind:'ring'})}}
   p.A.rt=(p.A.rt??9)+dt;
   const gs=p.dash>0?34:p.A.sp===8&&p.A.spT<.4?84:p.under>0&&p.slide?130:p.slo>0&&Math.abs(p.vx)>140?52:0;if(gs&&!calm){if(Math.abs(p.x-(p.A.gx??1e9))>gs){p.A.gx=p.x;ghost(p,t+p.i)}}else p.A.gx=undefined;
@@ -2038,7 +2200,7 @@ function draw(dt,t){HD=dt*60;
  const soon=trainSoon(T),tr=T>0&&train(T);if(tr&&vis(TR.a,TR.top-40,TR.b-TR.a,160)){g.save();g.beginPath();g.rect(TR.a,TR.top-60,TR.b-TR.a,TR.bed-TR.top+62);g.clip();const x=tr.f-TR.len,j=calm?0:Math.sin(t*40)*1.4;for(let i=0;i<4;i++)if(vis(x+i*500,TR.top,500,100)){g.drawImage(CARS[i],x+i*500+3,TR.top-7+j,494,118);for(const w of[60,110,390,440]){const X=x+i*500+w,a=tr.f/11;ink(g,ball(X,TR.bed-8,11),'#8b90a6',4);line(g,[[X-Math.cos(a)*7,TR.bed-8-Math.sin(a)*7],[X+Math.cos(a)*7,TR.bed-8+Math.sin(a)*7]],2.6)}}g.fillStyle='#fff2a840';g.beginPath();g.moveTo(tr.f-6,TR.top+52);g.lineTo(tr.f+430,TR.top-10);g.lineTo(tr.f+430,TR.top+108);g.lineTo(tr.f-6,TR.top+80);g.fill();ink(g,ball(tr.f-18,TR.top+64,8),'#fff6c8',3.4);g.restore()}
  if(RAIL&&vis(RAIL[0],RAIL[2]-60,RAIL[1]-RAIL[0],80)){for(const[w,q]of[[11,INK],[5,!calm&&Math.floor(t*14)%3===0?'#fff':'#59e0ff']]){g.strokeStyle=q;g.lineWidth=w;g.lineJoin='round';g.beginPath();for(let x=Math.max(RAIL[0]+6,Math.floor(L/24)*24);x<=Math.min(RAIL[1]-6,L+VW+24);x+=24)g.lineTo(x,RAIL[2]-12+(calm?(x/24%2)*6:Math.sin(x*1.7+Math.floor(t*14)*2)*9));g.stroke()}}
  for(const s of STRIP)if(vis(s.x,s.y-10,s.w,24)){rect(g,s.x,s.y-4,s.w,17,'#0e4f66',8,5);const d=s.y<1750?-1:1,o=calm?0:((t*90)%40);g.fillStyle='#59e0ff';g.beginPath();for(let i=0;i<s.w/40;i++){const x=s.x+(((i*40+o*d)%s.w)+s.w)%s.w;if(x<s.x+s.w-24&&x>s.x+5){g.moveTo(x+(d>0?0:17),s.y-1);g.lineTo(x+(d>0?17:0),s.y+4.5);g.lineTo(x+(d>0?0:17),s.y+10)}}g.fill()}
- drawParts(t,vis);
+ if(wild())falls(t,vis);drawParts(t,vis);if(wild())vines(dt,vis);
  if(TR)for(const x of[TR.a,TR.b]){const q=x+(x===TR.a?-30:30);if(vis(q,3200,20,120)){rect(g,q-6,TR.top-88,12,76,'#8b90a6',0,3.4);ink(g,ball(q,TR.top-96,17),soon&&Math.floor(t*6)%2?'#ff4b3e':'#5b1b17',5)}}
  // mixtape pickups
  BOX.forEach(([x,y],i)=>{if(G.box[i]<=T&&vis(x-50,y-50,100,100)){const o=calm?0:Math.sin(t*3+i)*6,q=t*3;g.save();g.translate(x,y+o);g.rotate(calm?0:Math.sin(t*2+i)*.09);g.scale(1.25,1.25);HC=SLIME;HALO=9;rect(g,-30,-20,60,40,'#fff',7);HALO=0;HC='#fff';rect(g,-30,-20,60,40,['#ff4f93','#35c8ee','#ffd42e','#ff8a3c'][i%4],7);rect(g,-22,-12,44,20,'#fff',4,3);for(const X of[-10,10]){dot(g,X,-2,6.5,6.5,INK);g.strokeStyle='#fff';g.lineWidth=2;g.beginPath();g.moveTo(X-Math.cos(q)*4,-2-Math.sin(q)*4);g.lineTo(X+Math.cos(q)*4,-2+Math.sin(q)*4);g.stroke()}g.restore()}});
@@ -2073,7 +2235,7 @@ function draw(dt,t){HD=dt*60;
   const hx=p.x+(p.A.hand?.[0]||0)*SCALE,hy=p.y+(p.A.hand?.[1]||-60)*SCALE;
   const claw=(x,y,open)=>{const d=Math.hypot(x-hx,y-hy)||1,ux=(x-hx)/d,uy=(y-hy)/d,nx=-uy,ny=ux;for(const[w,c]of[[10,INK],[5,'#dfe3ea']])for(const o of[-1,0,1])  {g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(x-ux*8,y-uy*8);g.lineTo(x+ux*4+nx*o*(9+open*5),y+uy*4+ny*o*(9+open*5));g.lineTo(x+ux*15+nx*o*(3+open*11),y+uy*15+ny*o*(3+open*11));g.stroke()}},
    cord=(x,y,am)=>{const d=Math.hypot(x-hx,y-hy)||1,nx=-(y-hy)/d,ny=(x-hx)/d,n=am>.6?Math.max(6,Math.ceil(d/34)):1;for(const[w,c]of[[9,INK],[4.6,LOWC]]){g.strokeStyle=c;g.lineWidth=w;g.lineCap=g.lineJoin='round';g.beginPath();g.moveTo(hx,hy);for(let i=1;i<=n;i++){const q=i/n,o=n>1?Math.sin(q*d*.035-t*46)*am*Math.sin(q*Math.PI):0;g.lineTo(mix(hx,x,q)+nx*o,mix(hy,y,q)+ny*o)}g.stroke()}};
-  if(!hid||p===m){if(p.rope){cord(p.rope.x,p.rope.y,16*Math.exp(-p.A.rt*13));claw(p.rope.x,p.rope.y,0)}else if(p.hk){const[x,y]=tip(p),k=p.hk.back?1:1-sat(p.hk.d/REACH);cord(x,y,p.hk.back?13:7+9*k);claw(x,y,1)}}
+  if(!hid||p===m){if(p.rope){if(!vineAt(p.rope.x,p.rope.y)){cord(p.rope.x,p.rope.y,16*Math.exp(-p.A.rt*13));claw(p.rope.x,p.rope.y,0)}}else if(p.hk){const[x,y]=tip(p),k=p.hk.back?1:1-sat(p.hk.d/REACH);cord(x,y,p.hk.back?13:7+9*k);claw(x,y,1)}}
   g.save();g.translate(p.x,p.y);g.scale(SCALE,SCALE);if(hid)g.globalAlpha=p===m?.42:.05+.05*Math.max(0,Math.sin(t*9));else if(p.inv>0&&!p.stun&&!calm&&Math.floor(t*12)%2)g.globalAlpha=.55;HC=p.star>0?COL[Math.floor(t*16)%4]:net?COL[p.i%4]:'#f3f1ec';drawRacer(g,p,t+p.i,hid&&p!==m?0:p.star>0?12:net?8:6);HC='#fff';g.restore();g.globalAlpha=1;if(!hid)aura(p,t,true);
   if(p.stun>0&&p.ground)for(let i=0;i<3;i++){const a=t*5+i*2.1;star(g,p.x+Math.cos(a)*34,p.y-88+Math.sin(a)*9,9,LOWC,3)}
   if(p.mute>0){g.save();g.globalAlpha=sat(p.mute*3);specialIcon(g,4,p.x+(p.face>0?-44:44),p.y-104,.8+Math.sin(t*12)*.05,t);g.restore()}
@@ -2084,7 +2246,7 @@ function draw(dt,t){HD=dt*60;
   const h=f.by.A?.hand||[0,-60],x0=f.by.x+h[0]*SCALE,y0=f.by.y+h[1]*SCALE,k=sat(1-f.t/f.d),b=f.hit===2?sat(-f.t/.3):0,tx=f.q.x,ty=f.q.y-46,[sx,sy]=f.o||[x0,y0],x=mix(mix(sx,tx,k),x0,b),y=mix(mix(sy,ty,k)-Math.sin(k*Math.PI)*50,y0,b),d=Math.hypot(x-x0,y-y0)||1,nx=-(y-y0)/d,ny=(x-x0)/d,am=f.hit===1?3:16*(1-k*.5);f.at=[x,y];if(f.gum){stretchArm(f.by,x0,y0,x,y,am,t,f.hit===1);continue}
   for(const[w,c]of[[11,INK],[5.6,'#ff4f93']]){g.strokeStyle=c;g.lineWidth=w;g.lineJoin='round';g.beginPath();for(let i=0;i<=22;i++){const q=i/22,o=Math.sin(q*13-t*30)*am*Math.sin(q*Math.PI);g.lineTo(mix(x0,x,q)+nx*o,mix(y0,y,q)+ny*o)}g.stroke()}
   micIcon(g,x,y,1.5,f.hit?1.6:t*18)}
- for(const w of G.atk)drawMove(w,t);
+ if(wild())jungleFront(t,vis);for(const w of G.atk)drawMove(w,t);
  // who a throw is heading for, and who yours would go to right now
  for(const f of G.fly)if(!f.swap&&!f.bolt&&!f.hit)ring(f.q.x,f.q.y,1-f.t/f.d,t,f.gum?MOVES.gum.col:f.mic?'#ff4f93':'#ff4b3e',f.t<.25);
  if(m&&!m.out&&!m.mute&&LOCKS.test(m.item)&&!m.cast){const q=lockOn(m);if(q){const y=q.y-206-Math.sin(t*7)*5;ink(g,hard([[q.x-15,y-12],[q.x+15,y-12],[q.x,y+9]]),MOVES[m.item]?.col||'#ff4f93',4)}}
@@ -2170,7 +2332,7 @@ pickMap(lget('lt-map',0));
 Promise.all([document.fonts.load('40px Tag'),document.fonts.load('600 20px Body')]).catch(()=>{}).then(()=>{build();menu();requestAnimationFrame(render);
  // draw the big in-race words now, so the first hit or countdown never stutters
  for(const n of['3','2','1'])piece(n,190,'#35c8ee').keep=1;piece('Go!',190,'#ffd42e').keep=1;piece('Train coming',56,'#fff','#ffe3df',0,'#ff5a4f').keep=1;
- for(const[w,z,c]of[['808!',140,'#ff4f93'],['Yoink!',62,'#ffd42e'],['Dodged!',62,'#3fd07c'],['Out!',130,'#ff4b3e'],['Dissed!',62,'#ffd42e'],['Tripped!',62,'#ff8a3c'],['Tackled!',62,'#ff8a3c'],['Moshed!',62,'#ff8a3c'],['Blocked!',62,'#ffd42e'],['Blasted!',62,'#ffd42e'],['Gotcha!',62,'#ffd42e'],['Obliterated!',62,'#ffd42e'],['Max speed!',76,'#ffd42e'],...Object.values(ITEMS).map(w=>[w,54,'#ffd42e']),...['Payback!','Speaker bounce','Slope launch','Drop swing','Slingshot',...SPECIAL.map(s=>s[0]),'Recoil boost','Blocked!','Flash step','Sky walk','Wall run','Double swing','Triple swing',...SPECIAL.map(s=>s[0])].map(w=>[w,54,'#25c9e8'])])piece(w,z,c,undefined,0,'#f3f1ec').keep=1});
+ for(const[w,z,c]of[['808!',140,'#ff4f93'],['Yoink!',62,'#ffd42e'],['Dodged!',62,'#3fd07c'],['Out!',130,'#ff4b3e'],['Dissed!',62,'#ffd42e'],['Tripped!',62,'#ff8a3c'],['Tackled!',62,'#ff8a3c'],['Moshed!',62,'#ff8a3c'],['Blocked!',62,'#ffd42e'],['Blasted!',62,'#ffd42e'],['Gotcha!',62,'#ffd42e'],['Obliterated!',62,'#ffd42e'],['Max speed!',76,'#ffd42e'],...Object.values(ITEMS).map(w=>[w,54,'#ffd42e']),...['Payback!','Speaker bounce','Mushroom bounce','Vine swing','Vine x2','Vine x3','Slope launch','Drop swing','Slingshot',...SPECIAL.map(s=>s[0]),'Recoil boost','Blocked!','Flash step','Sky walk','Wall run','Double swing','Triple swing',...SPECIAL.map(s=>s[0])].map(w=>[w,54,'#25c9e8'])])piece(w,z,c,undefined,0,'#f3f1ec').keep=1});
 </script>
 </body>
 </html>

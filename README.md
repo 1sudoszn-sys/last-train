@@ -1,6 +1,6 @@
 # Last Train
 
-Race cartoon underground rappers through a slimy subway and a train yard at night. Swing, slide and blast your friends.
+Race cartoon underground rappers through a slimy subway, a train yard at night and a jungle. Swing, slide and blast your friends.
 
 **[Play on itch.io](https://sudoszn.itch.io/last-train)**, **[on the web](https://1sudoszn-sys.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download.
 
@@ -11,7 +11,7 @@ Race cartoon underground rappers through a slimy subway and a train yard at nigh
 <a href="https://1sudoszn-sys.github.io/last-train/videos/#mic-drop"><img src="videos/mic-drop.jpg" width="32%" alt="Watch Mic Drop"></a> <a href="https://1sudoszn-sys.github.io/last-train/videos/#hold-the-door"><img src="videos/hold-the-door.jpg" width="32%" alt="Watch Hold the Door"></a> <a href="https://1sudoszn-sys.github.io/last-train/videos/#stop-time"><img src="videos/stop-time.jpg" width="32%" alt="Watch Stop Time"></a>
 
 - Stay in the frame. It follows whoever is ahead, up or down, and closes in as the round goes on. Fall behind it and you're out, last one left takes the round, and three rounds win the match
-- Two tracks: Last Stop, a subway with trains to dodge, and Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
+- Three maps: Last Stop, a subway with trains to dodge. Jungle Line, the biggest, where you swing from vine to vine, ride crocs and fall down a waterfall. Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
 - Play 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
 - House rules: 808s only, always max speed, or no power-ups
 - Earn style points for tricks and hits, and unlock eight paint trails that show at max speed
@@ -19,13 +19,14 @@ Race cartoon underground rappers through a slimy subway and a train yard at nigh
 - Throws and beams lock on to the closest racer, who gets a moment to slide or jump clear. Every power-up is equally likely
 - 23 racers, each with their own special move
 - Grapple hooks, wall runs, slides, trains to dodge, and speed that builds until you hit max
-- Its own music, and over 200 sounds for every step, swing, hit and special move, all made in code
+- A song for every map, and over 200 sounds for every step, swing, hit and special move, all made in code
 - Keyboard, controller or phone
 
 | | |
 |---|---|
 | ![Racing](media/screenshot-1-race.jpg) | ![Picking a racer](media/screenshot-2-pick.jpg) |
 | ![A special move](media/screenshot-3-special.jpg) | ![A beam attack](media/screenshot-4-beam.jpg) |
+| ![Swinging over the river on the Jungle Line](media/screenshot-8-jungle.jpg) | |
 | ![The Night Yard, with grates dropping behind the leader](media/screenshot-6-yard.jpg) | ![Four friends on one screen](media/screenshot-7-friends.jpg) |
 
 ## Controls
@@ -64,6 +65,7 @@ npm test                # plays the game in a real browser
 | `src/rig.js`, `src/cast.js` | How racers are drawn and animated, the ragdoll, and the 23 racers |
 | `src/core.js` | The subway track, movement, race rules and online play |
 | `src/yard.js` | The train yard: layout, doors, turnstiles, speakers, grates, its look and sounds |
+| `src/jungle.js` | The jungle: layout, vines, crocs, water and its look |
 | `src/extras.js` | House rules, style points, paint trails and friends on one screen |
 | `src/moves.js` | Special moves and anime attacks |
 | `src/prac.js` | Practice menu, races against the computer and the rivals |
@@ -78,7 +80,7 @@ npm test                # plays the game in a real browser
 
 ## Credits
 
-Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. Races shuffle them with three beats made for the game.
+Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. "left right" plays on Last Stop and "perubaby" in the menus. Night Yard and Jungle Line play beats made for the game.
 
 Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
 
