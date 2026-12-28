@@ -1,6 +1,6 @@
 // Races against the computer, the closing frame, payback and the ragdoll.
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:640,height:360}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x??''))};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));
 const o=await p.evaluate(()=>{const o={},go=(n,f)=>{for(let i=0;i<n&&G;i++){f?.(i);tick(1/60);if(G&&i%9===0)G.fx=[]}},start=k=>{$(k).click();launch();G.time=1};
  // practice has no frame, and keeps its own settings
  start('solo');o.practice=[zoneAt(99),G.ps.length];G.ps[1].x=9000;go(30);o.practice.push(G.ps.some(p=>p.out),PR.mode);G=null;

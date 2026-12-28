@@ -2,7 +2,7 @@
 const {chromium}=require('playwright');(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x??''))},E=f=>p.evaluate(f);
 p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});
 await p.addInitScript(()=>{const mk=i=>({index:i,axes:[0,0],buttons:Array.from({length:16},()=>({pressed:false}))});window.PADS=[mk(0),mk(1),null,null];navigator.getGamepads=()=>PADS});
-await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);
+await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));
 const o=await E(()=>{const o={};lset('lt-map',1);$('solo').click();launch();const m=G.ps[0],q=G.ps[1],D=(k,n=0)=>PART.filter(d=>d.k===k)[n],put=(p,z)=>{Object.assign(p,{vx:0,vy:0,h:58,ground:true,rope:null,stun:0,inv:0,slide:false,mo:0,ss:false,ct:null,pad:-1,coy:0,lock:0,wall:0,item:null},z);p.prog=0;track(p)},go=(n,f)=>{for(let i=0;i<n;i++){f?.(i);G.fx=[];tick(1/60)}},R=()=>{kb.ArrowRight=1},off=()=>{for(const k in kb)delete kb[k]};
  q.dummy=true;const far=()=>put(q,{x:14000,y:3300});G.time=1;
  // door: open for the first, shut for the next, then open again. Leaning on it does not get you through, and nobody is caught in it.

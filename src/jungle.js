@@ -33,7 +33,7 @@ const JUNGLE={name:'Jungle Line',sky:2,song:1,beat:3,places:['Start line','Croc 
 MAPS.push(JUNGLE);
 // A vine rests tied back toward the racers. Jump anywhere near it and it swings you across; it lets go by itself at the top, or when you jump. Diving goes under it.
 const REST=-.66,vineAt=(x,y)=>PART.find(d=>d.k==='vine'&&d.x===x&&d.y===y);
-function grab(p,d){if(p.ground||p.rope||p.stun||p.dive||p.vn===d.i&&G.time<p.vt)return;const f=d.q,X=(p.x-d.x)*f,Y=p.y-42-d.y,l=Math.hypot(X,Y),a=Math.atan2(X,Y);
+function grab(p,d){if(p.ground||p.rope||p.kart||p.stun||p.dive||p.vn===d.i&&G.time<p.vt)return;const f=d.q,X=(p.x-d.x)*f,Y=p.y-42-d.y,l=Math.hypot(X,Y),a=Math.atan2(X,Y);
  if(p.vx*f<150||Y<80||a<-1.08||a>.1||l>d.h+30||l<d.h*.5)return;
  p.rope={x:d.x,y:d.y,l,t:0,v:1};p.hk=null;p.cd=.1;p.air=1;p.onT=p.slide=false;p.face=f;p.vn=d.i;p.vt=G.time+.9;p.vx=f*Math.max(620,Math.abs(p.vx));trick(p,p.sw?'Vine x'+(p.sw+1):'Vine swing')}
 const wet=p=>!!MAP.water&&MAP.water.some(([a,b,y])=>p.x>a&&p.x<b&&p.y>y+30);

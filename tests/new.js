@@ -1,7 +1,7 @@
 // New power-ups and invite link in one real browser, solo.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x='')=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,x)};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);await p.waitForTimeout(300);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await p.waitForTimeout(300);
 await p.screenshot({path:'n_menu.png',fullPage:true});await require('./track').small(p);
 const r=await p.evaluate(()=>{const m=G.ps[0],d=G.ps[1],run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);tick(1/60)}},at=(o)=>Object.assign(m,{x:2460,y:1520,vx:0,vy:0,ground:true,stun:0,inv:0,item:null,face:1,rope:null,slide:false,...o}),out={};
  G.time=.1;at({x:700,y:1560,prog:0});
@@ -26,7 +26,7 @@ await p.waitForTimeout(500);await p.evaluate(()=>{tap.item=1});await p.waitForTi
 await b.close();
 // invite link over a local web server
 const http=require('http'),fs=require('fs');const s=http.createServer((q,r)=>{r.setHeader('content-type','text/html');r.end(fs.readFileSync(require('./track').FILE))}).listen(8765,'127.0.0.1');
-const c=await chromium.launch(),x=await c.newContext({permissions:['clipboard-read','clipboard-write']}),h=await x.newPage();await h.goto('http://127.0.0.1:8765/');await h.waitForFunction(()=>READY);
+const c=await chromium.launch(),x=await c.newContext({permissions:['clipboard-read','clipboard-write']}),h=await x.newPage();await h.goto('http://127.0.0.1:8765/');await h.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));
 await h.evaluate(()=>{role='host';roster=[self('h')];$('code').textContent='AB2CD';roomView()});await h.click('#invite');await h.waitForTimeout(200);const u=await h.evaluate(()=>navigator.clipboard.readText());ok('Copy invite link',u==='http://127.0.0.1:8765/#AB2CD',u);
-await h.screenshot({path:'n_room.png'});const j=await x.newPage();await j.goto(u);await j.waitForFunction(()=>READY);ok('Link fills in the room code',await j.inputValue('#joinCode')==='AB2CD',await j.textContent('#msg'));
+await h.screenshot({path:'n_room.png'});const j=await x.newPage();await j.goto(u);await j.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));ok('Link fills in the room code',await j.inputValue('#joinCode')==='AB2CD',await j.textContent('#msg'));
 await c.close();s.close();console.log(bad?bad+' problems':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)})

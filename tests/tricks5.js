@@ -1,10 +1,10 @@
 // Momentum, max speed, the danger warning and the anime attacks. node tricks5.js
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);await require('./track').small(p);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await require('./track').small(p);
 const r=await p.evaluate(OLD=>{const FLAT={...OLD,w:16000,solid:[[0,0,16000,140],[0,0,200,1800],[15700,0,300,1800],[200,1560,15500,240]],grip:[],one:[],slope:[],strip:[],box:[],train:null,rail:null,path:[[700,1500],[14000,1500],[14000,400],[700,400],[700,1500]]};useMap(FLAT);const m=G.ps[0],d=G.ps[1],o={};
  const zero={vx:0,vy:0,h:58,ground:true,grade:0,stun:0,inv:0,item:null,face:1,rope:null,hk:null,slide:false,dive:false,air:1,cd:0,lock:0,coy:0,wallT:0,tk:0,meter:1,onT:false,hop:false,turn:0,down:0,crawl:0,side:0,sw:0,trk:0,dash:0,dv:0,ride:0,chg:0,wr:0,hero:0,mosh:0,ghost:0,cloud:0,mute:0,spc:9,out:false,mo:0,star:0,frz:0,wear:null,wearT:0,cast:0,ss:false};
- const at=(z,e)=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();Object.assign(m,zero,{x:1000,y:1560},z);m.prog=0;track(m);Object.assign(G,{fly:[],merch:[],zones:[],fx:[],atk:[],cuts:[],stop:null,pops:[],time:1,dg:0});Object.assign(inp,{jump:0,cast:0,use:0,dash:0,sp:0,hold:0});Object.assign(d,zero,{x:9000,y:1560,face:-1},e);d.prog=e?.prog??m.prog+3000};
+ const at=(z,e)=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();Object.assign(m,zero,{x:1000,y:1560},z);m.prog=0;track(m);Object.assign(G,{pulse:[],sm:0,fly:[],merch:[],zones:[],fx:[],atk:[],cuts:[],stop:null,pops:[],time:1,dg:0});Object.assign(inp,{jump:0,cast:0,use:0,dash:0,sp:0,hold:0});Object.assign(d,zero,{x:9000,y:1560,face:-1},e);d.prog=e?.prog??m.prog+3000};
  const run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);G.time=1;m.trk=9;tick(1/60)}},R=()=>{kb.ArrowRight=1};
  at({x:300});let v=[],pops=0;run(420,i=>{R();if(i%60===59)v.push(Math.round(m.vx));if(m.ss)pops||=i});o.build=v;o.maxAt=+(pops/60).toFixed(1);
  at({x:300});let q=0;run(300,i=>{R();kb.KeyV=1;if(m.ss)q||=i});o.boostAt=+(q/60).toFixed(1);o.boosting=m.boosting;
@@ -20,7 +20,7 @@ const r=await p.evaluate(OLD=>{const FLAT={...OLD,w:16000,solid:[[0,0,16000,140]
  o.pop=G.pops[0]?Object.keys(G.pops[0]):0;o.dodge={ceroSlide:seen('cero','slide'),hadoSlide:seen('hado','slide'),kameSlide:seen('kame','slide'),kameStar:seen('kame','star'),purpleSlide:seen('purple','slide')};d.local=keep;
  // the arm drags the next racer back
  at({item:'gum',prog:0},{x:1700,prog:1600});run(1);tap.item=1;let far=0,near=9e9;run(70,()=>{near=Math.min(near,Math.abs(d.x-m.x))});o.gum=[Math.round(1700-d.x),Math.round(near)];
- at({item:'stop',vx:640},{x:1600,vx:300,ground:true});run(1);tap.item=1;let x0;run(28,i=>{R();if(i===3)x0=[m.x,d.x]});o.stop=[Math.round(m.x-x0[0]),Math.round(d.x-x0[1]),+d.frz.toFixed(2)];
+ at({item:'stop',vx:640},{x:1600,vx:300,ground:true});run(1);tap.item=1;let x0;run(76,i=>{R();if(i===48)x0=[m.x,d.x]});o.stop=[Math.round(m.x-x0[0]),Math.round(d.x-x0[1]),+d.frz.toFixed(2)];
  at({item:'star'},{x:1500});run(1);tap.item=1;let st=0,top=0;run(150,()=>{R();top=Math.max(top,m.vx);if(d.stun>0)st=1});at({star:2});knock(m,-200,-300,.4);o.star=[st,Math.round(top),m.stun];
  // the push clears a CD flying at you
  at({item:'push'},{x:900,item:'diss',prog:-300});applyEv({k:'diss',by:d.id,to:m.id});run(2);tap.item=1;run(80);o.clear=[m.stun,m.inv];

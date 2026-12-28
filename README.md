@@ -14,9 +14,13 @@ Race cartoon underground rappers through a slimy subway, a train yard at night a
 - Three maps: Last Stop, a subway with trains to dodge. Jungle Line, the biggest, where you swing from vine to vine, ride crocs and fall down a waterfall. Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
 - Play 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
 - House rules: 808s only, always max speed, or no power-ups
-- Earn style points for tricks and hits, and unlock eight paint trails that show at max speed
+- Earn style points for tricks and hits, and unlock paint trails that show at max speed
 - Get hit and you go flying like a ragdoll, then get up with extra boost
-- Throws and beams lock on to the closest racer, who gets a moment to slide or jump clear. Every power-up is equally likely
+- Throws and beams lock on to the closest racer. Every power-up is equally likely
+- Every attack has a way out, and a sign over your racer shows it: slide, jump, flash step or change road
+- A flash step at the last moment is a perfect dodge: free, faster, and in slow motion. Two beams that meet cancel out
+- Knocked out? A card shows the hit again in slow motion, with a tip for next time
+- First Ride teaches every move at a closed station, painted on the walls. Finish it for the spray paint trail
 - 23 racers, each with their own special move
 - Grapple hooks, wall runs, slides, trains to dodge, and speed that builds until you hit max
 - A song for every map, and over 200 sounds for every step, swing, hit and special move, all made in code
@@ -69,6 +73,9 @@ npm test                # plays the game in a real browser
 | `src/jungle.js` | The jungle: layout, vines, crocs, water and its look |
 | `src/extras.js` | House rules, style points, paint trails and friends on one screen |
 | `src/moves.js` | Special moves and anime attacks |
+| `src/counter.js` | Warnings, dodging, clashes and the ring attacks |
+| `src/replay.js` | The replay card |
+| `src/ride.js` | First Ride, the tutorial |
 | `src/prac.js` | Practice menu, races against the computer and the rivals |
 | `src/sound.js` | Every sound, the music player and the backup beats |
 | `src/art.js` | Level, effects and screens |

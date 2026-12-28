@@ -63,6 +63,10 @@ th{font:400 21px/1.2 Tag,cursive;color:var(--teal)}#track{overflow-wrap:anywhere
 #stick i{position:absolute;left:24px;bottom:28px;width:130px;height:130px;border-radius:50%;border:4px solid #ffffffa0;background:#15101a70}
 #stick b{position:absolute;left:66px;bottom:70px;width:46px;height:46px;border-radius:50%;background:#fffffff0}
 .touch .tb,.touch #stick{display:block}
+@keyframes hint{50%{box-shadow:0 0 0 10px #ffd42e;transform:scale(1.08)}}
+.tb.hint{animation:hint .8s infinite;opacity:1}
+@media(prefers-reduced-motion:reduce){.tb.hint{animation:none;box-shadow:0 0 0 8px #ffd42e}}
+#race.done .tb,#race.done #stick{display:none}
 .tall .tb{margin-bottom:calc(20px + env(safe-area-inset-bottom))}.tall #stick i,.tall #stick b{margin-bottom:calc(30px + env(safe-area-inset-bottom))}
 #hudb{position:absolute;top:max(10px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));display:flex;gap:8px}#hudb .go{min-height:44px;font-size:20px;padding:6px 14px;box-shadow:none}#hudb #mute{padding:6px 9px;display:grid;place-items:center}#mute .on,#mute .off{fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}#mute[aria-pressed=true] .on,#mute[aria-pressed=false] .off{display:none}
 .vols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 24px;margin:6px 0 16px}.vols input{display:block;width:100%;height:44px;accent-color:var(--slime)}
@@ -104,7 +108,7 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <div class="join net" style="grid-column:1/-1"><input type="text" id="joinCode" maxlength="5" autocomplete="off" placeholder="Room code" aria-label="Room code"><button class="go main" id="join">Join room</button><button class="go main" id="host">Create room</button></div>
    <p id="offline" hidden>This preview has no online play. Online rooms work in the game file.</p>
   </div>
-  <div class="row"><button class="go dim" data-open="dControls">Controls</button><button class="go dim" data-open="dTricks">Tricks</button><button class="go dim" data-open="dSpecs">Special moves</button><button class="go dim" data-open="dItems">Power-ups</button><button class="go dim" data-open="dMusic">Sound</button></div>
+  <div class="row"><button class="go dim" id="teach">First Ride</button><button class="go dim" data-open="dControls">Controls</button><button class="go dim" data-open="dTricks">Tricks</button><button class="go dim" data-open="dSpecs">Special moves</button><button class="go dim" data-open="dItems">Power-ups</button><button class="go dim" data-open="dMusic">Sound</button></div>
  </div>
  <section id="room" hidden>
   <div class="top"><h2 aria-label="Pick your racer"><canvas id="pickLogo" width="1000" height="190"></canvas></h2><div id="led" role="timer">00:00:00</div></div>
@@ -116,6 +120,7 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <div class="row"><div class="row" id="codeBox"><span>Room code</span><b id="code"></b></div><button class="go" id="invite" hidden>Copy invite link</button><button class="go" id="start" hidden>Start now</button><button class="go main" id="lock">Lock in</button><button class="go dim" data-open="dControls">Controls</button><button class="go dim" id="leave">Back</button></div>
   </div>
  </section>
+ <dialog id="dRide" aria-labelledby="rideQ"><h2 id="rideQ">New here?</h2><p>First Ride teaches you every move in a bit over a minute. You get a paint trail for finishing it, and it stays in the menu.</p><div class="row"><button class="go main" id="rideYes">Teach me</button><button class="go dim" id="rideNo">Just race</button></div></dialog>
  <dialog id="dControls"><div class="bar"><h2>Controls</h2><button class="go" data-shut>Close</button></div><table>
    <tr><th>Move</th><th>Keyboard</th><th>Controller</th></tr>
    <tr><td>Run</td><td>Left, Right or A, D</td><td>Left stick or D-pad</td></tr>
@@ -146,8 +151,17 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Recoil boost</td><td>Fire a beam or fireball at someone behind you. The kick throws you forward.</td></tr>
    <tr><td>Double jump</td><td>Jump again in the air. A wall jump or a swing gives it back.</td></tr>
    <tr><td>Fast fall</td><td>Press down in the air to drop like a stone. It also dodges mics and CDs.</td></tr>
+   <tr><th colspan="2">Getting away from attacks</th></tr>
+   <tr><td>Yellow arrow down</td><td>It comes in a line: beams, throws, lightning. Slide under it.</td></tr>
+   <tr><td>Blue arrow up</td><td>It rolls along the floor or is too big to slide under. Jump over it.</td></tr>
+   <tr><td>Purple ring closing in</td><td>It spreads out all around, like Time Stop or Almighty Push. Flash step as the ring closes on you.</td></tr>
+   <tr><td>Red Move!</td><td>A racer you do not want to touch. Take the road the arrow shows.</td></tr>
+   <tr><td>Perfect dodge</td><td>Flash step at the last moment. Time slows down, the step is free and you come out faster.</td></tr>
+   <tr><td>Clash</td><td>Two beams or throws that meet burst, and both are gone.</td></tr>
+   <tr><td>Stop them first</td><td>Hit a racer while they charge an attack and it never happens. That goes for Time Stop and Almighty Push too.</td></tr>
+   <tr><td>Star, kart and Pounce</td><td>A star blinks before it ends, and merch boxes slow it. A kart can not climb ropes, and merch spins it out. A shadow shows where a Pounce lands: slide out from under it.</td></tr>
    <tr><th colspan="2">From anime, games and comics</th></tr>
-   <tr><td>Flash step</td><td>Tap left or right twice, fast. You blink that way, on the ground or in the air, and nothing can hit you. Costs boost.</td></tr>
+   <tr><td>Flash step</td><td>Tap left or right twice, fast. You blink that way, on the ground or in the air, and nothing can hit you. Costs boost, unless it saves you from an attack.</td></tr>
    <tr><td>Sky walk</td><td>After a double jump, keep tapping jump to kick off the air. Each kick costs boost.</td></tr>
    <tr><td>Wall run</td><td>Hit a wall at high speed and keep holding toward it. You run straight up, and over the top if you reach it.</td></tr>
    <tr><td>Record spin</td><td>Stand still, hold down and boost to spin up, then let go to ride the record. It works during the countdown too.</td></tr>
@@ -178,12 +192,12 @@ kbd{font:600 17px/1 Body,Arial,sans-serif;padding:3px 7px;border:2px solid var(-
    <tr><td>Crocs and mushrooms</td><td>Crocs carry you over the river, which slows you down. Mushrooms throw you up.</td></tr>
    <tr><th colspan="2">Style points</th></tr>
    <tr><td>Earn them</td><td>Tricks, dodges, hits and wins. Tricks in a row are worth more each time. Practice with help switched on pays nothing.</td></tr>
-   <tr><td>Paint trails</td><td>Reaching a total unlocks a new paint trail for good. It shows behind you at max speed.</td></tr>
+   <tr><td>Paint trails</td><td>Reaching a total unlocks a new paint trail for good. It shows behind you at max speed. Spray paint is the one you get for finishing First Ride.</td></tr>
    <tr><th colspan="2">Power-ups</th></tr>
    <tr><td>Slingshot</td><td>Land a Mic Drop and the cable pulls you forward. Hit someone at superspeed and you take some of it.</td></tr>
-   <tr><td>Lock on</td><td>Throws and beams go for the closest racer, in front or behind. An arrow shows who. When the ring is on you, slide or jump.</td></tr>
+   <tr><td>Lock on</td><td>Throws and beams go for the closest racer, in front or behind. An arrow shows who. When the brackets close on you, slide or jump.</td></tr>
    <tr><td>808 launch</td><td>An 808 Blast pushes you the way you are moving. Use it just after a jump to go higher.</td></tr>
-   <tr><td>808 counter</td><td>An 808 Blast also smashes merch and sends back anything thrown at you.</td></tr>
+   <tr><td>808 counter</td><td>An 808 Blast also smashes merch, sends back anything thrown at you, and blows Static and Smoke Screens away.</td></tr>
    <tr><td>Block</td><td>Boost through an 808 Blast. Drop merch to stop a Mic Drop or Diss Track.</td></tr></table></dialog>
  <dialog id="dSpecs"><div class="bar"><h2>Special moves</h2><button class="go" data-shut>Close</button></div><p>Everyone runs and jumps the same. This one move is what sets each racer apart. It recharges by itself.</p><div id="specs" style="display:grid;gap:10px"></div></dialog>
  <dialog id="dItems"><div class="bar"><h2>Power-ups</h2><button class="go" data-shut>Close</button></div>

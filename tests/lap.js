@@ -1,7 +1,7 @@
 // The game's own driver (the one practice rivals use) runs both tracks: low way, high way with the hook, and random buttons.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch();let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))};
-const run=async(mode,secs,map)=>{const p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>{bad++;console.log('PAGEERR',mode,e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);
+const run=async(mode,secs,map)=>{const p=await b.newPage({viewport:{width:640,height:360}});p.on('pageerror',e=>{bad++;console.log('PAGEERR',mode,e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));
  return p.evaluate(([mode,secs,map])=>{lset('lt-map',map);$('solo').click();launch();const m=G.ps[0],o={laps:[],stuck:[],oob:0,swings:0,special:0,box:0,high:0};let still=0,lx=0,ly=0,seed=5;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;const set=(k,v)=>{v?kb[k]=1:delete kb[k]};
   if(mode!=='random'){m.hi=mode==='high';const s0=step,n0=drive;let mine=0;drive=p=>n0(p);step=(p,c,dt)=>{if(p!==m)return s0(p,c,dt);const M=PR.mode;PR.mode=3;c=think(m,dt);PR.mode=M;if(m.item==='swap')m.item=null;/* trading places skips part of a lap */c.sp=mode==='high'&&!m.spc?1:0;c.use=m.item&&o.i%60===0?1:0;s0(m,c,dt)}}
   for(let i=0;i<60*secs;i++){o.i=i;if(mode==='random'){if(i%12===0){for(const k of['ArrowRight','ArrowLeft','ArrowDown','Space','KeyX','KeyV','KeyC','KeyZ'])set(k,rnd()<(k==='ArrowRight'?.6:.3))}m.item||=['mic','bass','diss','merch','swap'][i%5]}

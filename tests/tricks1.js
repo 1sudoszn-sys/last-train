@@ -1,7 +1,7 @@
 // Each trick measured against doing the same thing without it.
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);await require('./track').small(p);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));await require('./track').small(p);
 const r=await p.evaluate(()=>{const m=G.ps[0],d=G.ps[1],o={};
  const at=z=>{for(const k in kb)delete kb[k];for(const k in tap)delete tap[k];readInput();Object.assign(m,{x:900,y:1560,vx:0,vy:0,ground:true,grade:0,stun:0,inv:0,item:null,face:1,rope:null,slide:false,dive:false,air:1,cd:0,lock:0,coy:0,wallT:0,tk:0,meter:1,onT:false,mo:0,hop:false},z);m.prog=0;track(m);G.fly=[];G.merch=[];G.time=1;Object.assign(inp,{jump:0,cast:0,use:0})};
  const run=(n,f)=>{for(let i=0;i<n;i++){f?.(i);G.time=1;tick(1/60)}},air={x:3000,y:1150,ground:false,vy:0};

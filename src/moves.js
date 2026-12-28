@@ -4,17 +4,17 @@ const blocked=(x,y)=>{const s=hitS(x-2,y-2,x+2,y+2);return!!s&&!/grip|low|gate|t
 // (lead: how far the gap between them will have changed by the time it lands)
 const lead=(w,q,v,X=q.x-w.x)=>q.vx*Math.hypot(X,q.y-34-w.y)/Math.max(400,v-q.vx*Math.sign(X));
 const angTo=(w,q,lead=0)=>q&&!q.out?num(Math.atan2(q.y-34-w.y,Math.max(90,Math.abs(q.x-w.x+lead))),-1.3,1.3):0;
-// a ring closes in on whoever is locked on to, and turns white once the aim stops following
-function ring(x,y,k,t,col,set){const r=mix(104,42,ease(k)),a0=t*2.4;for(const[w,c]of[[11,INK],[5.6,set&&Math.sin(t*40)>0?'#fff':col]]){g.lineWidth=w;g.strokeStyle=c;g.lineCap='round';g.beginPath();for(let i=0;i<4;i++){const a=a0+i*TAU/4;g.moveTo(x+Math.cos(a)*r,y-44+Math.sin(a)*r);g.arc(x,y-44,r,a,a+.85)}g.stroke()}}
+// brackets close in on whoever is locked on to, and turn white once the aim stops following. Circles are kept for ring attacks
+function ring(x,y,k,t,col,set){const r=mix(104,42,ease(k));for(const[w,c]of[[11,INK],[5.6,set&&Math.sin(t*40)>0?'#fff':col]]){g.lineWidth=w;g.strokeStyle=c;g.lineCap='round';g.beginPath();for(const i of[-1,1])for(const j of[-1,1]){g.moveTo(x+i*r,y-44+j*r*.55);g.lineTo(x+i*r,y-44+j*r);g.lineTo(x+i*r*.55,y-44+j*r)}g.stroke()}}
 function ray(x,y,dx,dy,len){for(let d=30;d<len;d+=24)if(blocked(x+dx*d,y+dy*d))return d;return len}
 // the racer puts on something from the show or game the move comes from, and a small card slides in on every screen
 function peek(by,a){by.wear=a;by.wearT=a==='star'?2.6:1.7;G.cuts=[...G.cuts.filter(c=>c.by!==by),{by,a,t:0}].slice(-2)}
 function attack(e,by){const m=MOVES[e.a],q=G.ps.find(p=>p.id===e.to),x=num(e.x,0,MW),y=num(e.y,0,MH);peek(by,e.a);
  if(e.a==='star'){by.star=m.d;sfx('star',by);return}
- if(e.a==='stop'){G.stop={x,y,t:0,by};sfx('stop',by);for(const p of G.ps)if(p!==by&&!p.out&&!safe(p)&&Math.hypot(p.x-x,p.y-y)<2200){p.frz=m.d;if(p.id===me)banner(by.name+' stopped time',.9)}return}
+ if(e.a==='stop'){pulse('stop',by,x,y);sfx('c_stop',by);return}
  G.atk=[...G.atk,{a:e.a,m,by,q,f:e.f<0?-1:1,t:0,x,y,ang:0,len:0,hit:new Set}].slice(-8);sfx('c_'+e.a,by);
- if(q&&q.id===me){banner(m.n+' from '+by.name+'. '+m.warn,m.c+.5);sfx('warn')}}
-function runMoves(dt){for(const p of G.ps)p.cast=0;if(G.stop&&(G.stop.t+=dt)>1)G.stop=null;for(const c of G.cuts)c.t+=dt;G.cuts=G.cuts.filter(c=>c.t<1.7);
+ if(q&&q.id===me){banner(m.n+' from '+by.name,m.c+.5);sfx('warn')}}
+function runMoves(dt){for(const p of G.ps)p.cast=0;if(G.stop&&(G.stop.t+=dt)>1.2)G.stop=null;for(const c of G.cuts)c.t+=dt;G.cuts=G.cuts.filter(c=>c.t<1.7);
  for(const w of G.atk){const m=w.m,by=w.by,was=w.t;w.t+=was<m.c?dt/SPD:dt;
   // until it is let go it moves with the racer, and hitting that racer stops it
   if(!m.v||was<m.c){if(by.out||by.stun>0){w.end=1;continue}w.x=by.x+w.f*26;w.y=by.y-42;by.cast=w.t<m.c?1:2;by.castF=w.f;
@@ -33,12 +33,12 @@ function runMoves(dt){for(const p of G.ps)p.cast=0;if(G.stop&&(G.stop.t+=dt)>1)G
   if(m.a&&w.t>m.c+m.a)continue;
   for(const q of G.ps){if(q===by||q.out||w.hit.has(q.id))continue;const X=q.x-w.x,Y=q.y-(q.slide?15:34)-w.y,al=X*dx+Y*dy,off=Math.abs(Y*dx-X*dy);
    if(m.v?Math.hypot(X,Y)>m.r+26:al<10||al>w.len+20||off>m.r+(q.slide?12:26))continue;w.hit.add(q.id);
-   const miss=safe(q)||q.inv>0||(!m.big&&(q.slide||q.dive));pop(miss?'Dodged!':m.hit?m.hit:m.big?'Obliterated!':'Blasted!',q.x,q.y-90,miss?'#3fd07c':'#ffd42e',62);style(miss?q:by,miss?40:50);if(miss)continue;
-   burst(q.x,q.y-40,18,m.col,480);if(q.id===me)G.shake=1;if(q.local&&w.p)q.meter=0;if(q.local)knock(q,q.vx*w.f>0?q.vx*.3:w.f*520,-400,m.s);if(m.v&&!m.thru){w.end=1;break}}}
- G.atk=G.atk.filter(w=>!w.end&&w.t<w.m.c+w.m.d)}
+   const miss=safe(q)||q.inv>0||(!m.big&&(q.slide||q.dive));pop(miss?'Dodged!':m.hit?m.hit:m.big?'Obliterated!':'Blasted!',q.x,q.y-90,miss?'#3fd07c':'#ffd42e',62);style(miss?q:by,miss?40:50);if(miss){perfect(q);continue}
+   burst(q.x,q.y-40,18,m.col,480);if(q.id===me)G.shake=1;if(q.local&&w.p)q.meter=0;if(q.local)knock(q,q.vx*w.f>0?q.vx*.3:w.f*520,-400,m.s,0,w.a,by);if(m.v&&!m.thru){w.end=1;break}}}
+ clashes();G.atk=G.atk.filter(w=>!w.end&&w.t<w.m.c+w.m.d)}
 // burning floor behind a Fire Trail
 function runFire(dt){for(const p of G.ps)if(p.fire>0&&!p.out&&(p.fd=(p.fd||0)-dt)<=0){p.fd=.055;const x=p.x-p.face*26,y=floorAt(x,p.y-8);if(y-p.y<220)G.fires.push({x,y,t:0,by:p.id,d:p.face,w:Math.random()*9})}
- G.fires=G.fires.filter(f=>(f.t+=dt)<2.6).slice(-90);for(const q of G.ps)if(q.local&&!q.out&&!q.dummy&&!(q.inv>0)&&!safe(q)&&G.fires.some(f=>f.by!==q.id&&Math.abs(f.x-q.x)<22&&q.y>f.y-34&&q.y<f.y+16)){pop('Hot feet!',q.x,q.y-90,'#ff8a3c',62);burst(q.x,q.y-10,12,'#ff8a1f',420);knock(q,q.vx*.45,-360,.3)}}
+ G.fires=G.fires.filter(f=>(f.t+=dt)<2.6).slice(-90);for(const q of G.ps)if(q.local&&!q.out&&!q.dummy&&!(q.inv>0)&&!safe(q)&&G.fires.some(f=>f.by!==q.id&&Math.abs(f.x-q.x)<22&&q.y>f.y-34&&q.y<f.y+16)){pop('Hot feet!',q.x,q.y-90,'#ff8a3c',62);burst(q.x,q.y-10,12,'#ff8a1f',420);knock(q,q.vx*.45,-360,.3,0,'fire')}}
 // ---------- how they look ----------
 // Props sit on the head, in the same space as the face: eyes at (1.5,-5) and (15,-5).
 const spikes=(c,h,col)=>ink(c,hard([[-14,4],[-22,-6],[-17,-14],[-28,-14-h*.45],[-15,-22-h*.2],[-20,-20-h],[-4,-26-h*.4],[4,-26-h*1.15],[10,-27-h*.4],[24,-22-h],[20,-22-h*.25],[31,-17-h*.5],[22,-16],[23,-7],[18,-17],[13,-9],[9,-19],[4,-10],[0,-19],[-6,-9],[-9,2]]),col),
@@ -95,6 +95,7 @@ function aura(p,t,front){const X=p.x,Y=p.y,f=p.face<0?-1:1,A=p.A,z=n=>A.z[n]?.[0
  if(!front){
   // a starburst that beats like a speaker, and shivers when it is about to run out
   const hy=z('hype')*(p.hype>0&&p.hype<.8?.84+.16*Math.sin(t*36):1);if(hy>.02){const b=Math.abs(Math.sin(t*6.5)),q=(m,R)=>{const o=[];for(let i=0;i<20;i++){const a=i/20*TAU+t*.9,r=(i%2?42+b*5:64+b*12+Math.sin(t*19+i*2.1)*5)*hy*m;o.push([X+Math.cos(a)*r*.88,Y-46+Math.sin(a)*r*1.12])}return hard(o)};g.globalAlpha=.9;ink(g,q(1),SLIME,5);g.fillStyle='#d9ffb5';g.fill(q(.72));g.globalAlpha=1;if(!calm&&Math.random()<HD*.3)G.fx.push({x:X+(Math.random()-.5)*90,y:Y-20-Math.random()*50,vx:0,vy:-210,gr:-80,r:7,t:0,d:.5,col:Math.random()<.5?SLIME:'#fff',kind:'dot'})}
+  {const h=sat(z('halo'));if(h>.02){const r=(118+(calm?0:Math.sin(t*4)*8))*h,q=g.createRadialGradient(X,Y-46,20,X,Y-46,r);q.addColorStop(0,'#ffe27ad0');q.addColorStop(.55,'#ffe27a66');q.addColorStop(1,'#ffe27a00');g.fillStyle=q;g.beginPath();g.arc(X,Y-46,r,0,7);g.fill()}}
   if(p.under>0&&p.slide&&!calm){for(let i=0;i<3;i++){const l=90+((i*61+t*700)%90);dart(X-f*(14+i*6),Y-6-i*13,X-f*(l+40),Y-4-i*13,4.5-i,i?'#ffffffb0':LOWC)}if(Math.random()<HD*.8)burst(X-f*20,Y-4,1,LOWC,460)}
   // Zero to Max: the air rips open behind the kick-off
   if(A.sp===8&&A.spT<.45){const u=A.spT/.45,k=Math.sin(Math.PI*Math.min(1,u*1.05)**.6),l=230*k;for(const[o,w,c]of[[-34,8,'#fff'],[-12,13,CH[p.ch].tag],[10,13,CH[p.ch].tag],[32,8,'#fff']])dart(X-f*18,Y-44+o*.7,X-f*(30+l*(1-Math.abs(o)/90)),Y-44+o*(1.3+u),w*(1-u*.6),c)}

@@ -1,7 +1,7 @@
 // Lock-on: throws and beams go for the closest racer, a runner who does nothing gets hit, one who reacts can get away, and mixtapes are fair. node aim.js
 const {chromium}=require('playwright');
 (async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:1280,height:720}});let bad=0;const ok=(n,v,x)=>{if(!v)bad++;console.log(v?'PASS':'FAIL',n,JSON.stringify(x))};
-p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY);
+p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message,e.stack.split('\n')[1])});await p.goto(require('./track').URL);await p.waitForFunction(()=>READY&&(lset('lt-ride','1'),1));
 const r=await p.evaluate(OLD=>{const o={};$('versus').click();launch();
  // mixtapes: first and last place, races and practice
  const m=G.ps[0],BX=BOX[0],odds=(ko,lead)=>{KO=ko;const n={};for(const k in ITEMS)n[k]=0;for(let i=0;i<5200;i++){G.time=9;G.box=BOX.map(()=>0);G.fx=[];G.pops=[];for(const q of G.ps)q.prog=lead?-9e3:9e3;Object.assign(m,{x:BX[0],y:BX[1]+30,vx:0,vy:0,prog:0,item:null,out:false,stun:0,inv:9});step(m,ctl(),1/60);n[m.item]++}KO=1;return n};
