@@ -1,6 +1,6 @@
 // ---------- accounts and leaderboards: plain requests to Google's Firebase, no library ----------
 // Both of these are meant to be public. server/firestore.rules decides who may write what.
-const FB={key:'',id:''},API={auth:'https://identitytoolkit.googleapis.com/v1/accounts:',tok:'https://securetoken.googleapis.com/v1/token',db:'https://firestore.googleapis.com/v1/'};
+const FB={key:'AIzaSyDreG1QeF-3RUrk7Q2ipNefBUGsVGinOLs',id:'last-train-ab498'},API={auth:'https://identitytoolkit.googleapis.com/v1/accounts:',tok:'https://securetoken.googleapis.com/v1/token',db:'https://firestore.googleapis.com/v1/'};
 const accounts=()=>!DEMO&&!!FB.key&&!window.claude&&!/claude/.test(location.hostname);
 // ME: your public player, as the server last had it. AUTH: the pass that proves it is you. SKEW: the server's clock minus this one
 let ME=null,AUTH=null,SKEW=0;const kept=(k,d)=>{try{return JSON.parse(lget(k,''))||d}catch{return d}},LAPMIN=[15000,15000,19000],lapKey=i=>'lt-best2'+(i||'');
