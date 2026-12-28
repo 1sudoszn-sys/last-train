@@ -438,7 +438,7 @@ function menuPads(){const n=padNow();
  else if(KO===2&&solo())partyPads();
  else{if(hit('q'))cycle('map');if(hit('e'))cycle(lone()?'trail':'rule');if(hit('l'))nudge(-1,0);if(hit('r'))nudge(1,0);if(hit('u'))nudge(0,-1);if(hit('d'))nudge(0,1);if(hit('a'))lockIn(true);if(hit('b'))ready?lockIn(false):goHome()}padWas=n}
 $('invite').onclick=()=>{// inside someone else's page (itch.io) the address is not one a friend can open, and copying may be blocked
- const u=(window!==top?'https://1sudoszn-sys.github.io/last-train/':location.href.split('#')[0])+'#'+$('code').textContent,done=()=>{$('invite').textContent='Link copied';sfx('copy')};
+ const u=(window!==top?'https://richoffyarts.github.io/last-train/':location.href.split('#')[0])+'#'+$('code').textContent,done=()=>{$('invite').textContent='Link copied';sfx('copy')};
  (navigator.clipboard?.writeText(u)||Promise.reject()).then(done).catch(()=>{const t=document.createElement('textarea');t.value=u;document.body.append(t);t.select();const ok=document.execCommand('copy');t.remove();ok?done():prompt('Copy this link',u)})};
 $('start').onclick=()=>{if(roster.length>1)launch()};
 // ---------- input: keyboard, controller and touch feed the same actions ----------

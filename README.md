@@ -2,13 +2,13 @@
 
 Race cartoon underground rappers through a slimy subway, a train yard at night and a jungle. Swing, slide and blast your friends.
 
-**[Play on itch.io](https://sudoszn.itch.io/last-train)**, **[on the web](https://1sudoszn-sys.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download. The itch.io version is a demo: one map and 8 racers, no online play.
+**[Play on itch.io](https://sudoszn.itch.io/last-train)**, **[on the web](https://richoffyarts.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download. The itch.io version is a demo: one map and 8 racers, no online play.
 
 ![Last Train](media/cover.png)
 
-**[Watch the videos](https://1sudoszn-sys.github.io/last-train/videos/)**
+**[Watch the videos](https://richoffyarts.github.io/last-train/videos/)**
 
-<a href="https://1sudoszn-sys.github.io/last-train/videos/#mic-drop"><img src="videos/mic-drop.jpg" width="32%" alt="Watch Mic Drop"></a> <a href="https://1sudoszn-sys.github.io/last-train/videos/#hold-the-door"><img src="videos/hold-the-door.jpg" width="32%" alt="Watch Hold the Door"></a> <a href="https://1sudoszn-sys.github.io/last-train/videos/#stop-time"><img src="videos/stop-time.jpg" width="32%" alt="Watch Stop Time"></a>
+<a href="https://richoffyarts.github.io/last-train/videos/#mic-drop"><img src="videos/mic-drop.jpg" width="32%" alt="Watch Mic Drop"></a> <a href="https://richoffyarts.github.io/last-train/videos/#hold-the-door"><img src="videos/hold-the-door.jpg" width="32%" alt="Watch Hold the Door"></a> <a href="https://richoffyarts.github.io/last-train/videos/#stop-time"><img src="videos/stop-time.jpg" width="32%" alt="Watch Stop Time"></a>
 
 - Stay in the frame. It follows whoever is ahead, up or down, and closes in as the round goes on. Fall behind it and you're out, last one left takes the round, and three rounds win the match
 - Three maps: Last Stop, a subway with trains to dodge. Jungle Line, the biggest, where you swing from vine to vine, ride crocs and fall down a waterfall. Night Yard, with doors that shut behind you, turnstiles that only open at max speed, bounce speakers and grates that drop
