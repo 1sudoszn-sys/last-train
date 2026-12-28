@@ -20,7 +20,7 @@ Race cartoon underground rappers through a slimy subway, a train yard at night a
 - Quick match puts you in the line for a race, Crown chase or 2 against 2. Everyone votes for the track, a wheel settles a tie, and computers take the empty seats
 - Play 2 to 4 online with a room code, 2 to 4 on one screen with controllers or a shared keyboard, race three computer rivals, or practice alone
 - Make a free account to play online. Your best lap on each map, online wins and style points go on a worldwide board and a friends board
-- Friends, messages and invites are built in and open soon. Until then you can add a friend by player name to share a leaderboard
+- Friends: add somebody by player name or after you raced them, see who is online, write to each other, invite them or walk into their room. Strangers can only send ready-made lines, and you can mute, block and report
 - Watch your whole last race again: pause, go back, slow it down, or follow any racer
 - House rules: 808s only, always max speed, or no power-ups
 - Earn style points for tricks and hits, and coins for races, quests and levels. Spend them on paint trails, emotes, win dances, knockout effects and tickets. Six new things in the shop every day. Coins are never for sale

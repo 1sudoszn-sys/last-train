@@ -1,7 +1,7 @@
 // Accounts, leaderboards, the demo and the replay viewer in a real browser. The first part needs Google's local copy:
 // from server/: npx firebase-tools@14 emulators:exec --project demo-lasttrain --only auth,firestore 'node ../tests/accounts.js'
 const {chromium}=require('playwright');let bad=0;const T=(n,ok,x='')=>{console.log(ok?'PASS':'FAIL',n,ok?'':JSON.stringify(x));if(!ok)bad++},shot=process.argv[2];
-const URL2='file://'+__dirname+'/../index.html',local=()=>{FB.key='x';FB.id='demo-lasttrain';API.auth='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:';API.tok='http://127.0.0.1:9099/securetoken.googleapis.com/v1/token';API.db='http://127.0.0.1:8085/v1/';welcome()};
+const URL2='file://'+__dirname+'/../index.html',local=()=>{FB.key='x';FB.rt='';FB.id='demo-lasttrain';API.auth='http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:';API.tok='http://127.0.0.1:9099/securetoken.googleapis.com/v1/token';API.db='http://127.0.0.1:8085/v1/';welcome()};
 (async()=>{const b=await chromium.launch(),open=async(q='',v={width:1280,height:720},c)=>{c||=await b.newContext({viewport:v,deviceScaleFactor:1});await c.route(u=>/googleapis\.com$/.test(u.hostname),r=>r.abort());const p=await c.newPage();p.setDefaultTimeout(15000);p.on('pageerror',e=>{bad++;console.log('PAGEERR',e.message)});await p.goto(URL2+q);await p.waitForFunction(()=>READY);return p};
 const press=(p,id)=>p.evaluate(id=>$(id).click(),id),pic=(p,n)=>shot&&p.screenshot({path:shot+'/'+n+'.png'}),txt=(p,s)=>p.textContent(s);
 const up=await fetch('http://127.0.0.1:9099/').then(()=>1,()=>0);
