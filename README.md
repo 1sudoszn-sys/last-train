@@ -50,7 +50,7 @@ On a phone, buttons appear on screen. Volume for sounds and music is under Sound
 
 ## Changing the game
 
-`index.html` is the game, built from `src/`. Edit `src/`, not `index.html`. The two songs sit next to it in `music/`. To change one, replace the file and set its end and drop times in `TRACKS` in `src/sound.js`.
+`index.html` is the game, built from `src/`. Edit `src/`, not `index.html`. The songs sit next to it in `music/`. To change one, replace the file and set its end and drop times in `TRACKS` in `src/sound.js`.
 
 ```
 python3 src/build.py    # rebuild index.html
@@ -71,7 +71,7 @@ npm test                # plays the game in a real browser
 | `src/prac.js` | Practice menu, races against the computer and the rivals |
 | `src/sound.js` | Every sound, the music player and the backup beats |
 | `src/art.js` | Level, effects and screens |
-| `music/` | The two songs |
+| `music/` | The four songs |
 | `peerjs.min.js` | The online play library, so rooms do not depend on another site |
 | `media/` | Cover and screenshots for the store page |
 | `tests/` | The checks |
@@ -80,7 +80,7 @@ npm test                # plays the game in a real browser
 
 ## Credits
 
-Music: "left right" instrumental, prod. perc40 (thr33), and "perubaby" instrumental, prod. percanthem (dylan and boolymon). They belong to their makers. "left right" plays on Jungle Line and "perubaby" in the menus. Last Stop and Night Yard play beats made for the game.
+Music: "left right" instrumental, prod. perc40 (thr33), "perubaby" instrumental, prod. percanthem (dylan and boolymon), "CTS-V" instrumental (OsamaSon), and "Pissy Coffee" instrumental (Che). They belong to their makers. "CTS-V" plays on Last Stop, "left right" on Jungle Line, "Pissy Coffee" on Night Yard and "perubaby" in the menus.
 
 Fonts: Sedgwick Ave Display and Barlow Condensed (SIL Open Font License, in `src/fonts/`). Online play uses [PeerJS](https://peerjs.com) 1.5.5 (MIT), included as `peerjs.min.js`.
 

@@ -17,7 +17,7 @@ function spinners(){gates();for(const d of PART){const a=since(d.i);if(d.k==='do
 function climb(p,o){const d=PART[p.pad];if(!d?.q||p.ground)return false;o.r=p.x<d.q[0]-30;o.l=p.x>d.q[0]+30;return true}
 // ---------- the train yard at night ----------
 // Low road: parked trains, the cart pit and the shed. High road: an elevated line with old grates, the signal office and a crane.
-const YARD={beat:2,name:'Night Yard',sky:1,places:['Start line','Sleeping train','Cart pit','Shed speaker','Shed roof','Speaker tower','Old bridge','Signal office','Under the crane','Way down'],w:16000,h:3600,start:[1000,3300],train:null,rail:null,
+const YARD={song:3,beat:2,name:'Night Yard',sky:1,places:['Start line','Sleeping train','Cart pit','Shed speaker','Shed roof','Speaker tower','Old bridge','Signal office','Under the crane','Way down'],w:16000,h:3600,start:[1000,3300],train:null,rail:null,
  solid:[[0,-300,16000,200,'sky'],[0,0,200,3600,'brick'],[15700,0,300,3600,'brick'],
   [0,3300,5300,300],[5300,3480,2200,120],[7500,3300,8500,300],
   [2760,3130,520,170,'box'],[3820,3060,740,44,'roof'],[12300,3060,740,44,'roof'],[13500,3140,520,160,'box'],

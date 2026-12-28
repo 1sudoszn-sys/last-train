@@ -326,9 +326,10 @@ const SONGS=[{bpm:136,key:33,roots:[0,8,3,10],lead:'c...7...a.7.3...c...f...e.c.
  {bpm:152,key:29,roots:[0,0,8,10],lead:'c.f.j.f.m.j.f.c.c.f.j.f.o.m.j.f.',bass:'x..x..x...x..x..',hat:'1.1.1.2.1.1.3.1.',s:1},
  {bpm:148,key:32,roots:[0,3,8,7],lead:'c..j..f.c..j..h.c..j..f.k.j.f.e.',bass:'x.....x..x....x.',hat:'1.112.1.1.1.3.1.',s:0},
  {bpm:158,key:27,roots:[0,10,8,10],lead:'o.o...m.j...m...o.o...m.r...o.m.',bass:'x...x..x..x...x.',hat:'1.1.1.1.2.1.1.3.',s:2}];
-// the two real tracks. They live in music/ next to the page. If they can't load, the beats above play instead.
+// the real tracks. They live in music/ next to the page. If they can't load, the beats above play instead.
 // g: level, end: where the song is done, drops: quiet moments that slam back in, timed to land on Go
-const TRACKS=[{f:'menu',g:.3,end:97.25,drops:[3.07,60.79]},{f:'race',g:1.05,end:124.6,drops:[3.1,89.26,103.48]}];
+const TRACKS=[{f:'menu',g:.3,end:97.25,drops:[3.07,60.79]},{f:'race',g:1.05,end:124.6,drops:[3.1,89.26,103.48]},
+ {f:'laststop',g:.49,end:132.66,drops:[12.66]},{f:'yard',g:.4,end:86.16,drops:[24.62,64.62,76.93]}]; // end sits a whole number of bars after the first drop (76 and 78 beats a minute), so they loop without a seam
 function load(k){const a=k.a=new Audio('music/'+k.f+'.mp3');k.v=0;a.preload='auto';a.onerror=()=>k.bad=true;
  // a page opened straight from a folder may not pass music through the mixer, so there it plays on its own
  if(location.protocol!=='file:'){k.n=ac.createGain();k.n.gain.value=0;ac.createMediaElementSource(a).connect(k.n).connect(BUS.duck)}else a.volume=0;
@@ -341,7 +342,7 @@ function tune(dt,race,own){const cue=race&&G.time<-1.5&&!MU.w,j=own?-1:race?MAP.
   const v=k.v*k.g;if(k.n)k.n.gain.value=v;else a.volume=Math.min(1,v*$('vol').value*.62);
   if(!k.on){if(k.v<.02&&!a.paused&&a.readyState>1)a.pause();return}
   if(cue){k.cue=1;k.r=(k.r??-1)+1;k.d=k.drops[k.r%k.drops.length];k.v=1;a.currentTime=Math.max(0,k.d+G.time/SPD)}else if(race&&G.time>=0&&k.cue){k.cue=0;if(Math.abs(a.currentTime-k.d)>.09)a.currentTime=k.d}
-  if(a.currentTime>k.end)a.currentTime=race?k.drops[0]:0;if(a.paused&&!k.wait){k.wait=1;a.play().catch(()=>{}).then(()=>k.wait=0)}});
+  if(a.currentTime>k.end)a.currentTime=race?k.drops[0]+a.currentTime-k.end:0;if(a.paused&&!k.wait){k.wait=1;a.play().catch(()=>{}).then(()=>k.wait=0)}});
  return!!TRACKS[j]&&!TRACKS[j].bad}
 const MU={i:0,at:0,k:0,hot:0};
 function sixteenth(s,i,race){const b=i%16,bar=i/16|0,r=s.roots[(bar>>1)%4],R=r>6?r-12:r,q=60/s.bpm/4,L=parseInt(s.lead[i%32],36),wait=race&&G?.time<0,gap=bar%16===15&&b>7,full=race?MU.hot>.5:0;

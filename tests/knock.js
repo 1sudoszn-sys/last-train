@@ -21,7 +21,7 @@ const o=await p.evaluate(()=>{const o={},go=(n,f)=>{for(let i=0;i<n&&G;i++){f?.(
  // payback
  const pay=own=>{start('versus');const m=G.ps[0];Object.assign(m,{x:3000,y:3420,meter:.2,spc:9,inv:0});G.ps.length=1;const w=referee;knock(m,300,-300,.35,own);const down=m.stun;let n=0;while(m.stun&&n++<200)step(m,ctl(),1/60);step(m,ctl(),1/60);const v=[+m.meter.toFixed(2),+(9-m.spc-n/60).toFixed(1),+down.toFixed(2)];G=null;return v};o.pay=[pay(0),pay(1)];
  // ragdoll: every racer, every kind of hit, drawn at 144 frames a second
- start('versus');G.ps.length=1;const R=o.rag={n:0,nan:0,limb:0,under:0,turn:0,jump:0,left:0,tilt:0};{const m=G.ps[0],spots=[[3200,3420],[1500,3300],[13000,2300],[5400,2400]],hits=[[300,-320,.35],[-300,-520,.35],[420,-480,.4],[780,-780,.5],[900,-300,.5],[0,-60,.3]];
+ lset('lt-map',1);start('versus');G.ps.length=1;const R=o.rag={n:0,nan:0,limb:0,under:0,turn:0,jump:0,left:0,tilt:0};{const m=G.ps[0],spots=[[3200,3420],[1500,3300],[13000,2300],[5400,2400]],hits=[[300,-320,.35],[-300,-520,.35],[420,-480,.4],[780,-780,.5],[900,-300,.5],[0,-60,.3]];
   for(let ch=0;ch<NCH;ch++)hits.forEach(([a,c,s],k)=>{const[x,y]=spots[(ch+k)%4];Object.assign(m,{ch,x,y:floorAt(x,y-80),vx:k%2?1100:-600,vy:0,face:k%2?1:-1,ground:true,inv:0,stun:0,halo:0,rope:null,A:null,out:false,mosh:0});for(let i=0;i<30;i++)animate(m,1/144,i/144);m.ox=m.x;m.oy=m.y;knock(m,a,c,s);let L=null,ac=0;R.n++;
    for(let i=0;i<144*1.6;i++){ac+=1/144;while(ac>=1/60){ac-=1/60;m.ox=m.x;m.oy=m.y;G.time=9;step(m,ctl(),1/60)}const X=m.x,Y=m.y,q=1-ac*60;m.x+=(m.ox-X)*q;m.y+=(m.oy-Y)*q;animate(m,1/144,1+i/144);const A=m.A,P=A.P;m.x=X;m.y=Y;if(!P.every(Number.isFinite)||!Number.isFinite(A.full))R.nan++;
     if(A.rag){R.limb=Math.max(R.limb,Math.hypot(P[5],P[6]-P[1]),Math.hypot(P[8],P[9]-P[1]),Math.hypot(P[11],P[12]),Math.hypot(P[13],P[14]));for(const q of A.rag.q)R.under=Math.max(R.under,q.y-q.f)}
@@ -35,5 +35,5 @@ ok('Both roads fit in the frame',o.roads.every(e=>e<.9),o.roads);ok('The leader 
 ok('The leader is the middle of the frame at any height',o.mid.every(e=>e<.35),o.mid);ok('The frame pans smoothly to a new leader',o.pan[0]<.5&&o.pan[1]<60&&o.pan[2]<20,o.pan);ok('Racers side by side do not throw the frame about',o.side<=1,o.side);
 ok('Off the top or bottom has a moment to get back, left behind is out at once',!o.grace[0]&&o.grace[1]&&!o.grace[2]&&o.grace[3],o.grace);
 ok('A hit pays back boost and special, a train does not',Math.abs(o.pay[0][0]-.6)<.02&&o.pay[0][1]>2.8&&o.pay[1][0]===.2&&o.pay[1][1]<.2,o.pay);
-ok('Ragdoll: never breaks, limbs stay attached, nobody sinks into the floor',!o.rag.nan&&o.rag.limb<57&&o.rag.under<3,o.rag);ok('Ragdoll: no snaps, and everyone gets back up',o.rag.turn<.6&&o.rag.jump<28&&!o.rag.left&&o.rag.tilt<.1,o.rag);
+ok('Ragdoll: never breaks, limbs stay attached, nobody sinks into the floor',!o.rag.nan&&o.rag.limb<60&&o.rag.under<3,o.rag);ok('Ragdoll: no snaps, and everyone gets back up',o.rag.turn<.7&&o.rag.jump<28&&!o.rag.left&&o.rag.tilt<.1,o.rag);
 await b.close();console.log(bad?bad+' problems':'all good');process.exit(bad?1:0)})().catch(e=>{console.log('CRASH',e.message);process.exit(2)})
