@@ -177,7 +177,7 @@ function step(p,c,dt){
  if(can)charge(p,c,dt);else p.chg=0;
  if(can&&(c.down||p.ride||p.under)&&p.ground)p.slide=true;else if(p.slide&&free())p.slide=false;p.h=p.slide?30:58;p.dive=!!(can&&c.down&&!p.ground&&!p.rope);p.drop=p.dive&&(!p.dn||p.drop);if(p.drop&&!p.dn)p.vy=Math.max(p.vy,700);p.dn=c.down;if(p.ground){p.air=1;p.sw=0;if(p.slide&&p.grade*p.vx>0)p.down=.12}
  p.boosting=!!(can&&c.boost&&p.meter>0&&mv&&!p.mute);if(p.boosting)p.meter=Math.max(0,p.meter-.5*dt);
- if(c.dash){c.dash=0;if(can&&!p.dash&&!p.chg&&!p.mute&&p.meter>=.3){const d=mv||p.face;p.meter-=.3;p.rope=null;p.dash=.14;p.dd=p.face=d;p.dv=Math.max(p.vx*d,740);trick(p,'Flash step')}}
+ if(c.dash){const d=c.dash*(p.flip?-1:1);c.dash=0;if(can&&!p.dash&&!p.chg&&!p.mute&&p.meter>=.3){p.meter-=.3;p.rope=null;p.dash=.14;p.dd=p.face=d;p.dv=Math.max(p.vx*d,740);trick(p,'Flash step')}}
  if(c.sp){c.sp=0;if(can&&!p.spc&&!p.mute)special(p);else if(p.id===me)sfx('nope')}
  // slime and static drag you down; a glide keeps you quick
  const drag=(p.ground&&!p.onT&&GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3))||(!safe(p)&&G.zones.some(z=>!z.smoke&&z.by!==p.id&&Math.hypot(z.x-p.x,z.y-40-p.y)<270));if(wet(p)&&Math.abs(p.vx)>560)p.vx=toward(p.vx,Math.sign(p.vx)*560,3000*dt);if(drag&&Math.abs(p.vx)>300)p.vx=toward(p.vx,Math.sign(p.vx)*300,3600*dt);
@@ -427,8 +427,8 @@ function padIn(g,o){const b=i=>g.buttons[i]?.pressed,x=g.axes[0]||0,y=g.axes[1]|
 // what is held down now becomes one-off presses. q is what was held a moment ago
 function feed(o,now,q){o.l=now.l;o.r=now.r;o.down=now.down;o.hold=now.jump;o.hook=now.hook;o.boost=now.boost;
  if(now.jump&&!q.jump)o.jump=.17;if(now.hook&&!q.hook)o.cast=1;if(now.item&&!q.item)o.use=1;if(now.sp&&!q.sp)o.sp=1;
- // two quick taps on boost make a flash step
- if(now.boost&&!q.boost){if(tickN-(q.tapN??-99)<22){o.dash=1;q.tapN=-99}else q.tapN=tickN}for(const a of ACT)q[a]=now[a]}
+ // two quick taps left or right make a flash step that way. Less than 5 ticks apart is a stick trembling, not a tap
+ for(const[a,d]of[['l',-1],['r',1]])if(now[a]&&!q[a]){const n=tickN-(q.tapN??-99);if(q.tapD===d&&n>4&&n<19){o.dash=d;q.tapN=-99}else q.tapN=tickN;q.tapD=d}for(const a of ACT)q[a]=now[a]}
 function readInput(){tickN++;if(KO===2&&solo())return partyInput();for(const k in gp)delete gp[k];for(const g of pads())if(g)padIn(g,gp);
  const now={};for(const a of ACT){now[a]=Object.entries(KEY).some(([k,v])=>v===a&&kb[k])||tp[a]||gp[a]||tap[a]?1:0;delete tap[a]}feed(inp,now,prev)}
 addEventListener('keydown',e=>{if(e.code==='KeyM'&&e.target.type!=='text')setMute(!muted);const two=KO===2&&solo();if($('race').hidden||held()||!(two?KEY2:KEY)[e.code]||e.ctrlKey||e.metaKey)return;e.preventDefault();$('race').classList.remove('touch');if(!e.repeat){kb[e.code]=1;tap[two?e.code:KEY[e.code]]=1}});

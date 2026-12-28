@@ -40,6 +40,7 @@ Race cartoon underground rappers through a slimy subway, a train yard at night a
 | Special move | Z or I | Y, Triangle or left bumper |
 | Use power-up | C or K | B or Circle |
 | Boost (hold) | V or L | Either trigger |
+| Flash step | Left or Right twice, fast (A A or D D) | Flick the stick or D-pad twice |
 | Mute | M, or the speaker button | None |
 | Menu (races against the computer and practice) | P or Esc | Start |
 | Start over (same) | R | Back or View |
