@@ -20,7 +20,7 @@ const startPos=()=>solo()&&PR.at&&PR.at<=SPOTS.length?spot(PR.at-1):{x:START[0],
 function place(d){const m=G.ps[0].prog,o=SPOTS.map((_,i)=>spot(i)).map(o=>{while(o.at<m+200)o.at+=LOOP;return o}).filter(o=>!G.ps.some(q=>q!==d&&q.dummy&&Math.hypot(q.x-o.x,q.y-o.y)<90)).sort((a,b)=>a.at-b.at)[0];if(o)Object.assign(d,{x:o.x,y:o.y,nx:o.x,ny:o.y,ox:o.x,oy:o.y,vx:0,vy:0,face:-o.f,stun:0,inv:0,ground:true,rope:null,hk:null,prog:o.at,A:null})}
 const crew=()=>Array.from({length:PR.mode?PR.n+1:0},(_,i)=>{const ch=PR.who?PR.who-1:(pick+3+i*5)%NCH;return{id:'target'+(i||''),name:NAMES[ch],ch}});
 // new rivals join where you are
-function recruit(){const m=G.ps[0];if(KO){G.ps=lineup([m]).map((d,i)=>i?racer(d,i):m);return again()}G.fly=[];G.atk=[];G.pulse=[];G.zones=[];G.fires=[];G.ps=[m,...crew().map((d,i)=>{const p=racer(d,i+1);spawn(p,m.x,m.ground?m.y:floorAt(m.x,m.y),m.prog);p.face=m.face;p.inv=.8;return p})];for(const p of G.ps)if(p.dummy)place(p)}
+function recruit(){const m=G.ps[0];if(KO){G.ps=lineup([m]).map((d,i)=>i?racer(d,i):m);return again()}G.fly=[];G.atk=[];G.pulse=[];G.fires=[];G.ps=[m,...crew().map((d,i)=>{const p=racer(d,i+1);spawn(p,m.x,m.ground?m.y:floorAt(m.x,m.y),m.prog);p.face=m.face;p.inv=.8;return p})];for(const p of G.ps)if(p.dummy)place(p)}
 function again(){if(RIDE)return;sfx('again');for(const p of G.ps)p.score=0;resetRound(0);G.time=-1}
 // Drives a racer round any map with the same buttons a person has: along the road, down the shaft at its end or up the tube, and into the next one.
 // Even-numbered rivals keep to the floor and drop into side roads, odd ones jump the gaps and hook along the beams.

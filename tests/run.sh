@@ -18,5 +18,5 @@ batch "music:music.js" "counters:counters.js" "accounts:accounts.js"
 batch "smooth:smooth.js" "prefs:prefs.js"
 batch "net-modes:netmodes.js $((port+6))"
 batch "borders:borders.js" "acts:acts.js"
-batch "ride:ride.js" "arcade:arcade.js" "coins:coins.js" "flair:flair.js"
+batch "ride:ride.js" "arcade:arcade.js" "coins:coins.js" "flair:flair.js" "four:four.js"
 exit $bad

@@ -2,14 +2,14 @@
 // Body units: feet at y=0, about 120 tall, always facing right. The game draws them at SCALE.
 const INK='#15101a',SCALE=.7,TAU=Math.PI*2;
 const CH=[
- {n:'Che',skin:'#8d5f45',hair:'locs',hc:'#211c22',len:34,top:'#2b2930',sl:'#2b2930',tee:'#f3f1ec',leg:'#54476f',cut:'flare',shoe:'boot',sc:'#2a262d',sole:'#8d8796',tag:'#a06be0',gear:'leather',lid:.46,bag:1,ring:'#dfe3ea',idle:'bang',bio:'Atlanta. Rock-leaning rage rap; album Rest in Bass (2025).'},
- {n:'OsamaSon',skin:'#7d5339',hair:'dreads',hc:'#35251f',len:50,top:'#d13a34',sl:'#d13a34',leg:'#4a5468',cut:'baggy',shoe:'sneak',sc:'#f4efe4',sole:'#d3322f',tag:'#ff4b3e',gear:'hoodie',chain:1,shades:1,stub:1,idle:'lean',bio:'South Carolina. Loud, distorted rage; albums Jump Out and Psykotic (2025).'},
- {n:'Xaviersobased',skin:'#cf9a78',hair:'curl',hc:'#bccf62',len:0,top:'#454c78',sl:'#454c78',short:1,leg:'#2b2a30',band:'#56593a',cut:'baggy',shoe:'sneak',sc:'#ffffff',sole:'#35a262',tag:'#3fd07c',gear:'tee',chain:'#e3e7ee',pend:1,print:'whatever...',lid:.2,wild:1,idle:'jerk',bio:'New York City. Jerk pioneer from the 1c34 circle; debut album Xavier (2026).'},
- {n:'Nettspend',skin:'#f1cbb2',hair:'crop',hc:'#7a5138',len:0,top:'#2c3350',sl:'#25242b',leg:'#3a4152',cut:'baggy',shoe:'boot',sc:'#2a262d',sole:'#8d8796',tag:'#ffd42e',gear:'polo',tat:1,ring:'#dfe3ea',stud:1,lid:.4,idle:'bounce',bio:'Richmond, Virginia. Breakout jerk star who has walked for Miu Miu.'},
- {n:'Molly Santana',skin:'#bd845f',hair:'bangs',hc:'#31c2c6',len:50,top:'#ef69a7',sl:'#ef69a7',leg:'#2c2833',cut:'slim',shoe:'boot',sc:'#2c2833',sole:'#ff4f93',tag:'#25c9e8',gear:'hoodie',star:1,phones:1,lid:0,idle:'lean',bio:'California. Punk and Y2K fashion with ever-changing hair colors.'},
- {n:'Skaiwater',skin:'#8a5b41',hair:'puff',hc:'#f38cba',len:0,top:'#2f58b3',sl:'#2f58b3',tee:'#f3f1ec',leg:'#39404f',cut:'flare',shoe:'sneak',sc:'#f4efe4',sole:'#2f58b3',tag:'#ff86c0',gear:'varsity',chain:1,ring:'#ffd42e',lid:0,idle:'bounce',bio:'Nottingham, England. Rapper and producer behind #gigi and #mia.'},
- {n:'Lucy Bedroque',skin:'#7b5039',hair:'spike',hc:'#1f1c24',tip:'#e3312b',len:26,top:'#f1f1f4',sl:'#f1f1f4',tee:'#25232b',leg:'#2f2c37',cut:'slim',shoe:'boot',sc:'#2a2730',sole:'#ee3029',tag:'#ff5a4f',gear:'coat',lid:.28,mean:1,idle:'bang',bio:'Los Angeles. Digicore and rage with old video game and visual kei visuals; Unmusique (2025).'},
- {n:'Jane Remover',skin:'#efc8a9',hair:'long',hc:'#5e3828',len:46,top:'#33313a',sl:'#33313a',leg:'#7a2f2b',cut:'baggy',shoe:'sneak',sc:'#f4f1ea',sole:'#ff7b2e',tag:'#ff8a3c',gear:'hoodie',lid:.5,bag:1,idle:'jerk',bio:'New Jersey. Digicore turned dance and noise; album Revengeseekerz (2025).'}
+ {n:'Che',skin:'#8d5f45',hair:'locs',hc:'#211c22',len:34,top:'#2b2930',sl:'#2b2930',tee:'#f3f1ec',leg:'#54476f',cut:'flare',shoe:'boot',sc:'#2a262d',sole:'#8d8796',tag:'#a06be0',gear:'leather',lid:.46,bag:1,ring:'#dfe3ea',idle:'bang',bio:'Album is called Rest in Bass. Your speakers already did.'},
+ {n:'OsamaSon',skin:'#7d5339',hair:'dreads',hc:'#35251f',len:50,top:'#d13a34',sl:'#d13a34',leg:'#4a5468',cut:'baggy',shoe:'sneak',sc:'#f4efe4',sole:'#d3322f',tag:'#ff4b3e',gear:'hoodie',chain:1,shades:1,stub:1,idle:'lean',bio:'It is supposed to sound like that. Turn it up until the neighbors know the ad-libs.'},
+ {n:'Xaviersobased',skin:'#cf9a78',hair:'curl',hc:'#bccf62',len:0,top:'#454c78',sl:'#454c78',short:1,leg:'#2b2a30',band:'#56593a',cut:'baggy',shoe:'sneak',sc:'#ffffff',sole:'#35a262',tag:'#3fd07c',gear:'tee',chain:'#e3e7ee',pend:1,print:'whatever...',lid:.2,wild:1,idle:'jerk',bio:'Hit the jerk so hard it left town. The hair is still arriving.'},
+ {n:'Nettspend',skin:'#f1cbb2',hair:'crop',hc:'#7a5138',len:0,top:'#2c3350',sl:'#25242b',leg:'#3a4152',cut:'baggy',shoe:'boot',sc:'#2a262d',sole:'#8d8796',tag:'#ffd42e',gear:'polo',tat:1,ring:'#dfe3ea',stud:1,lid:.4,idle:'bounce',bio:'Walked for Miu Miu. Runs for the last train.'},
+ {n:'Molly Santana',skin:'#bd845f',hair:'bangs',hc:'#31c2c6',len:50,top:'#ef69a7',sl:'#ef69a7',leg:'#2c2833',cut:'slim',shoe:'boot',sc:'#2c2833',sole:'#ff4f93',tag:'#25c9e8',gear:'hoodie',star:1,phones:1,lid:0,idle:'lean',bio:'New hair color every lap. The leaderboard can not keep up.'},
+ {n:'Skaiwater',skin:'#8a5b41',hair:'puff',hc:'#f38cba',len:0,top:'#2f58b3',sl:'#2f58b3',tee:'#f3f1ec',leg:'#39404f',cut:'flare',shoe:'sneak',sc:'#f4efe4',sole:'#2f58b3',tag:'#ff86c0',gear:'varsity',chain:1,ring:'#ffd42e',lid:0,idle:'bounce',bio:'Names songs like hashtags. #late #again'},
+ {n:'Carti',skin:'#7d4c35',hair:'dred',hc:'#2a2529',root:'#1d191f',len:58,fr:[[-12,-15,52,.1],[-7,-15,44,.16],[20,-15,50,-.08]],hat:'beanie',top:'#cf2430',sl:'#cf2430',leg:'#efece6',cut:'baggy',shoe:'boot',sc:'#17151b',sole:'#3a3741',tag:'#d61f4e',gear:'hoodie',str:'#fff',art:'script',goat:'#1d191f',tash:1,ring:'#dff4ff',watch:2,lid:.44,mouth:'smirk',idle:'carti',dash:'plane',gait:[.04,0,.8],sign:'claw',win:2,bio:'The album drops tonight. It is always tonight.'},
+ {n:'Kllhhr',skin:'#6f4632',hair:'dred',hc:'#332a29',root:'#241d1f',len:56,fr:[[-12,-20,52,.12],[-7,-25,50,.12],[-1,-27,46,.06],[5,-28,42,.02],[11,-27,42,-.03],[16,-24,46,-.07],[21,-18,48,-.07]],top:'#211f27',sl:'#211f27',leg:'#17151b',cut:'slim',shoe:'sneak',sc:'#1d1a21',sole:'#45414d',tag:'#a9b86a',gear:'hoodie',str:'#5b5864',art:'scratch',wire:1,pack:'#565943',lid:.5,mouth:'frown',idle:'kllhhr',dash:'cool',gait:[.16,0,.5],sign:'palm',win:0,bio:'Hair down, headphones in, missed three stops already.'}
 ];
 const mix=(a,b,t)=>a+(b-a)*t,sat=v=>Math.min(1,Math.max(0,v)),ease=t=>t*t*(3-2*t);
 const SH={},shade=(c,f=.72)=>SH[c+f]||=('#'+[1,3,5].map(i=>Math.min(255,Math.round(parseInt(c.slice(i,i+2),16)*f)).toString(16).padStart(2,'0')).join(''));
@@ -50,6 +50,8 @@ function pose(A,p,k,t,v,vx,win){
  else if(st==='cloud'){const w=Math.sin(t*5)*2;T=[-3,-31+w*.5,.02,4,-.08,20,-9,-.1,-13,-9,.2,25,-14+w*2,-24,-17-w*2];A.mood='win'}
  else if(st==='kart'){const w=Math.sin(t*40)*.8,y=Math.sin(t*3.1)*3,a=A.age,n=ease(sat((a-.75)/.16))*(1-ease(sat((a-1.5)/.2)));rot=p.ground?0:Math.max(-.4,Math.min(.4,p.vy/1500));if(n>.4)A.sgn=k.sign||'rock';
   T=blend([0,-66,.25,3,-.1,13,-40,-.3,-3,-37,.3,20,-28,-22,-24],[-6,-25+w,-.14-n*.1,3,.1+Math.sin(t*2.1)*.05,19,-13,-.2,15,-13,-.2,mix(24,19,n),mix(2+w+y,-30+w*2,n),20,4+w-y],ease(sat((a-.06)/.2)));A.mood='win'}
+ // up on the shoulders: one hand holds on, the other points where to go
+ else if(st==='ape'){const g=p.A.ape||{s:0,air:0,b:0},w=Math.sin(t*5)*2;rot=0;A.sgn='point';T=blend([0,-60,.1,2,0,12,-30,-.2,-8,-30,.2,20,-20,-20,-20],[-6-g.air*6,-146-g.b*1.4-g.s*3,.16+g.s*.09,3,-.06,22,-122-g.b*1.4,.5,14,-120-g.b*1.4,.5,29,-13+w-g.air*9,mix(17,-24,g.air),mix(20,-22,g.air)],ease(sat((A.age-.04)/.22)));A.mood='win'}
  else if(st==='pounce'){const w=Math.sin(t*30)*1.2,q=ease(sat((A.age-.17)/.15));rot=Math.atan2(p.vy,Math.max(300,vx))*.5*q+mix(-.12,.35,q);A.sgn='claw';A.two=1;T=blend([0,-46,-.22,-5,.02,16,-27,-.3,2,-24,.3,-8,-34,-22,-27],[0,-46,.6,6,-.66,-24,-4+w,1.25,-29,-12-w,1.25,33,-7+w,29,9-w],q);A.mood='go'}
  else if(st==='hero'){const q=ease(sat((A.hero-.34)/.24));T=blend([-4,-18,1.12,3,-.75,13,-6,0,-25,-5,1.1,11,28,-20,-28],[0,-38,.2,2,-.1,13,-6,0,-11,-6,.2,10,18,-12,14],q);A.mood='go'}
  else if(st==='power'){const w=Math.sin(t*40)*.7;T=[0,-27+w,-.5,0,.3,-16,-5,1.25,-10,-5,1.25,25,-20,-25,-17];A.mood='win'}
@@ -92,12 +94,12 @@ function pose(A,p,k,t,v,vx,win){
  if(A.slam<.6&&st!=='hurt'&&st!=='rocket'){const q=ease(sat((A.slam-.04)/.1)),o=1-ease(sat((A.slam-.32)/.28)),S=[,-49,-.12,,-.2,,,,,,,9,-33,-3,-33],E=[,-29,.6,,-.2,,,,,,,16,22,6,24];for(const i of[1,2,4,11,12,13,14])T[i]=mix(T[i],mix(S[i],E[i],q),o);A.mood='go'}
  // hands cupped at the hip while a move charges, then thrust out
  if(p.cast&&!/hurt|shinra|titan/.test(st)){const w=Math.sin(t*52);if(p.cast===1){T[11]=-15;T[12]=7+w;T[13]=-9;T[14]=11-w;T[2]+=.1}else{const s=Math.sin(p.castA||0),k=Math.cos(p.castA||0);T[11]=30*k+7*s;T[12]=30*s-7*k+w;T[13]=28*k+2*s;T[14]=28*s-2*k-w;T[2]-=.12}A.mood='go'}
- {const C=CAST[A.sp];if(C&&A.spT<C[0]&&!p.rope&&!/hurt|kart|pounce/.test(st)){const x=A.spT,o=ease(sat(x/.07))*(1-ease(sat((x-C[0]+.24)/.24))),q=C[1](x,t,A,k);for(const i in q)if(st!=='slide'||i>4)T[i]=mix(T[i],q[i],o);if(o<.3)A.sgn='';A.mood='go'}}
+ {const C=CAST[A.sp];if(C&&A.spT<C[0]&&!p.rope&&!/hurt|kart|ape|pounce/.test(st)){const x=A.spT,o=ease(sat(x/.07))*(1-ease(sat((x-C[0]+.24)/.24))),q=C[1](x,t,A,k);for(const i in q)if(st!=='slide'||i>4)T[i]=mix(T[i],q[i],o);if(o<.3)A.sgn='';A.mood='go'}}
  if(p.em&&/^(run|idle|air|long|leap|pad|skid)?$/.test(st))emotePose(p,T,t,A,st==='idle');
  if(A.pull<.34&&st!=='ski'&&st!=='hurt'&&!p.rope){const o=1-ease(sat((A.pull-.2)/.14));T[11]=mix(T[11],29,o);T[12]=mix(T[12],-9,o);T[13]=mix(T[13],24,o);T[14]=mix(T[14],-3,o)}
  // turning round in the air tucks the body in, like a twist
  if(!p.ground&&st!=='hurt'){const o=1-Math.abs(A.face);T[6]-=13*o;T[9]-=13*o;T[11]=mix(T[11],9,o*.7);T[12]=mix(T[12],10,o*.7);if(!p.rope){T[13]=mix(T[13],-7,o*.7);T[14]=mix(T[14],11,o*.7)}}
- if(st!=='slide'&&st!=='kart'&&st!=='power'&&st!=='hero'&&st!=='cloud'&&!(st==='hurt'&&p.ground))T[1]-=9;if(p.ground)T[1]+=Math.max(0,-A.sq)*46;for(let i=11;i<15;i++)T[i]*=1.24;
+ if(st!=='slide'&&st!=='kart'&&st!=='ape'&&st!=='power'&&st!=='hero'&&st!=='cloud'&&!(st==='hurt'&&p.ground))T[1]-=9;if(p.ground)T[1]+=Math.max(0,-A.sq)*46;for(let i=11;i<15;i++)T[i]*=1.24;
  return[T,rot]}
 const blend=(a,b,q)=>a.map((v,i)=>mix(v,b[i],q));
 // ---------- ragdoll: a racer who gets hit goes limp ----------
@@ -162,7 +164,7 @@ function animate(p,dt,t,win){
  // which way the body looks: kept on the wall just after kicking off it, and turned round to throw at someone behind
  let f=p.face<0?-1:1;if(!p.ground&&!p.rope&&A.wk<.2)f=A.ws;else if(A.fk==='back')f=-f;else if(p.cast)f=p.castF;else if(A.back&&A.thr<.34&&A.prop!=='merch'&&!p.rope&&!p.slide&&!(p.stun>0))f=-f;A.f=f;const vx=p.vx*f;
  const on=p.ground&&SL.find(s=>p.x>=s[0]&&p.x<=s[2]&&Math.abs(slopeY(s,p.x)-p.y)<12);
- const st=p.tu?'tube':p.gt&&!p.gt.by?'surf':p.stun>0?'hurt':p.rope?'swing':A.fk?'flash':p.cast&&/shinra|titan/.test(p.castK)?p.castK+p.cast:p.chg>0?'charge':p.mosh>0&&!p.slide?'mosh':p.cloud>0&&!p.ground?'cloud':p.kart>0?'kart':p.pnc>0&&!p.ground?'pounce':A.hero<.58&&p.ground&&v<420&&!win?'hero':p.slide?(p.ride>0&&!hitS(p.x-(f>0?20:120),p.y-58,p.x+(f>0?120:20),p.y-3)?'ride':'slide'):p.wr>0&&!p.ground?'wallrun':air&&p.dive?'dive':wall?'wall':air?(A.air==='rocket'?'rocket':A.flip?'flip':A.wk<.5?'climb':A.leap<.17?'leap':A.sky<.34?'sky':A.air||'air'):win?(v>150?'power':'win'):A.pull<.3?'ski':(on?(on[3]-on[1])*p.vx>0:p.slip>0&&!p.want)&&v>130?'surf':p.vx*p.face<-150?'skid':v>45?'run':'idle';
+ const st=p.tu?'tube':p.gt&&!p.gt.by?'surf':p.stun>0?'hurt':p.rope?'swing':A.fk?'flash':p.cast&&/shinra|titan/.test(p.castK)?p.castK+p.cast:p.chg>0?'charge':p.mosh>0&&!p.slide?'mosh':p.cloud>0&&!p.ground?'cloud':p.ape>0?'ape':p.kart>0?'kart':p.pnc>0&&!p.ground?'pounce':A.hero<.58&&p.ground&&v<420&&!win?'hero':p.slide?(p.ride>0&&!hitS(p.x-(f>0?20:120),p.y-58,p.x+(f>0?120:20),p.y-3)?'ride':'slide'):p.wr>0&&!p.ground?'wallrun':air&&p.dive?'dive':wall?'wall':air?(A.air==='rocket'?'rocket':A.flip?'flip':A.wk<.5?'climb':A.leap<.17?'leap':A.sky<.34?'sky':A.air||'air'):win?(v>150?'power':'win'):A.pull<.3?'ski':(on?(on[3]-on[1])*p.vx>0:p.slip>0&&!p.want)&&v>130?'surf':p.vx*p.face<-150?'skid':v>45?'run':'idle';
  if(st!==A.st){A.st=st;A.age=0;if(st==='win'&&p.dance)ev.push(DANCE_SHOP[p.dance-1].id)}
  A.age+=dt;A.thr+=dt;A.slam+=dt;A.pull+=dt;A.wk+=dt;A.sky+=dt;A.hero+=dt;A.spT+=dt;
  if(st==='wallrun'){const w=Math.max(300,Math.abs(p.vy));A.ph=(A.ph+w*dt/(5.6*(13+19*Math.min(w/560,1.25))))%1}
@@ -216,13 +218,14 @@ function drawArm(c,k,A,sh,P,i,dark){const[el,ha]=reach(sh,[sh[0]+P[i],sh[1]+P[i+
  if(k.gear==='fur')for(const j of[1,3,5]){const[x,y]=cv[j];line(c,[[x-4,y-1],[x-2,y+2],[x,y-1],[x+2,y+2],[x+4,y-1]],1.4,'#77717f')}
  if(k.strp)line(c,cv.slice(0,6).map(([x,y])=>[x-3,y-1]),2,k.strp);
  if(k.ink){const[x,y]=cv[4];line(c,[[x-3,y-2],[x+1,y],[x-3,y+2]],1.4,shade(k.skin,.55));line(c,[[cv[5][0]-2,cv[5][1]-2],[cv[5][0]+2,cv[5][1]+2]],1.4,shade(k.skin,.55))}
- if(k.watch&&!dark){const[x,y]=cv[5];line(c,[[x-4,y-3],[x+4,y+3]],4,'#ffcf3a');ink(c,ball(x,y,3.6),'#dff4ff',1.8)}
+ if(k.watch&&!dark){const[x,y]=cv[5];line(c,[[x-4,y-3],[x+4,y+3]],4,k.watch===2?'#e3e7ee':'#ffcf3a');ink(c,ball(x,y,3.6),'#dff4ff',1.8)}
  const cuff=(j,w,q)=>{const[x,y]=s[j],b=a+1.57;line(c,[[x-Math.cos(b)*4,y-Math.sin(b)*4],[x+Math.cos(b)*4,y+Math.sin(b)*4]],w,q)};
  if(k.gear==='varsity'){cuff(5,4.4,shade('#f3f1ec',d));cuff(4,1.8,shade('#f3f1ec',d))}else if(k.gear!=='coat'&&!k.short)cuff(5,2.2,k.gear==='polo'?'#4a4853':shade(k.sl,.6));
  if(k.gear==='leather'&&!dark)for(const j of[1,2]){const[x,y]=cv[j];ink(c,hard([[x-5,y-2],[x-11,y-1],[x-5,y+3]]),'#dfe3ea',1.8)}
  return[ha,a]}
 function star(c,x,y,r,fill,w=1.6){const p=[];for(let i=0;i<10;i++){const a=i*TAU/10-1.57,q=i%2?r*.45:r;p.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}ink(c,hard(p),fill,w)}
 function torso(c,k,A,hip,P,t){const L=P[2],sway=Math.max(-.7,Math.min(.9,A.hr[1]))*7,b=P[3],w=11,G=k.gear,hem=G==='coat'?20:G==='leather'?5:8;c.save();c.translate(...hip);c.rotate(L);
+ if(k.pack){ink(c,soft([[-8,-35],[-19,-38],[-29,-29],[-31,-7],[-23,3],[-8,1]]),k.pack);line(c,[[-29,-15],[-13,-14]],2,shade(k.pack,.6));line(c,[[-24,-31],[-14,-32]],2,shade(k.pack,.6))}
  if(G==='coat'||G==='leather')ink(c,soft([[-9,-3],[9,-3],[9,8],[-9,8]]),k.leg);
  const e=G==='coat'?1.7:.6,body=soft([[-w-sway*e,hem],[-w-sway*e,hem],[w-2-sway*e*.6,hem],[w-2-sway*e*.6,hem],[w-1-b,-12],[w-1,-28],[5,-35],[-6,-35],[-w,-27],[-w+1-b,-12]]);
  if(G==='fur')ink(c,hard(jag([[-w-2,hem+3],[-w-3,-12],[-w-4,-28],[-6,-39],[7,-39],[w+3,-28],[w+2-b,-12],[w,hem+3],[-w-2,hem+3]],4.4,t)),k.top);else ink(c,body,k.top);
@@ -248,6 +251,7 @@ function torso(c,k,A,hip,P,t){const L=P[2],sway=Math.max(-.7,Math.min(.9,A.hr[1]
  if(G==='race')ink(c,soft([[-9,-42],[8,-43],[10,-33],[2,-30],[-9,-33]]),'#1b2030',2.6);
  if(k.chain2){const s=A.hr[0]*3.6,q=[[-5,-33],[-1-s*.5,-21],[5-s,-17],[10,-24],[11,-33]];line(c,q,4.4);line(c,q,2.4,'#e3e7ee')}
  if(k.chain){const s=A.hr[0]*3,q=[[-4,-34],[0-s*.5,-25],[5-s,-22],[9,-27],[10,-34]];line(c,q,5.4);line(c,q,3.2,k.chain===1?'#ffcf3a':k.chain);if(k.cross){const x=5-s;for(const[w,q]of[[5,INK],[2.4,'#dfe3ea']]){line(c,[[x,-21],[x,-10]],w,q);line(c,[[x-3.4,-17.4],[x+3.4,-17.4]],w,q)}}if(k.pend){const x=5-s,y=-14;ink(c,ball(x,y-3,3.4,4),'#cfd3dc',1.8);ink(c,soft([[x-7,y+1],[x+7,y+1],[x+7,y+4.4],[x-7,y+4.4]]),'#c02a3a',1.8);if(!HALO){dot(c,x-4,y+5.6,1.3,1.3,'#f3f1ec');dot(c,x+4,y+5.6,1.3,1.3,'#f3f1ec')}}}
+ if(k.pack)line(c,[[-6,-34],[-8,-20],[-7,-8]],4.4,shade(k.pack,.7));
  if(k.scarf){const s=Math.max(-1.2,Math.min(1.2,A.hr[1]));ink(c,tube([[4,-34],[2-s*5,-22],[-2-s*13,-4]],()=>10),shade(k.scarf,.9),2.6);line(c,[[-5-s*13,-4],[-6-s*14,1]],1.6);line(c,[[1-s*13,-3],[1-s*14,2]],1.6);ink(c,soft([[-15,-38],[0,-45],[14,-39],[14,-28],[0,-25],[-15,-28]]),k.scarf,2.8)}
  c.restore()}
 // Head space: the face looks right in three-quarter view. Eyes sit at (1.5,-5) and (15,-5).
@@ -264,7 +268,7 @@ function curls(c,k,A,L,back){const h=k.hc,d=shade(h,.72),sx=A.hr[back?2:0]*3.4,q
  c.lineJoin='round';c.strokeStyle=HALO?HC:INK;c.lineWidth=HALO?3+HALO:6*LW;c.stroke(q);if(HALO)return;c.fillStyle=back?shade(h,.86):h;c.fill(q);if(back){c.beginPath();c.ellipse(0,-14,24,26,0,0,7);c.fill()}
  c.lineWidth=1.7*LW;c.strokeStyle=d;c.lineCap='round';c.beginPath();for(const[x,y,z]of L){const X=x-sx*sat((10-y)/50);for(const[a,b,e]of[[-.25,.2,.42],[.35,-.3,.34]]){c.moveTo(X+a*z+Math.cos(.4)*e*z,y+b*z+Math.sin(.4)*e*z);c.arc(X+a*z,y+b*z,e*z,.4,4.3)}}c.stroke()}
 function puff(c,k,A,x,y,r){x-=A.hr[0]*3;y+=A.sq*18;const b=[];for(let i=0;i<18;i++){const a=i/18*TAU,q=i%2?r*.93:r*1.15;b.push([x+Math.cos(a)*q,y+Math.sin(a)*q])}ink(c,soft(b),k.hc);if(HALO)return;c.lineWidth=1.7;c.strokeStyle=shade(k.hc,.74);for(const[a,b,s]of[[-4,3,3.6],[4,-3,3.2],[4,6,2.6],[-5,-5,2.8]]){c.beginPath();c.arc(x+a,y+b,s,.4,4.4);c.stroke()}}
-function hairFront(c,k,A,th,t){if(k.hat)return hat(c,k,A,t);if(k.hair==='dred')return dredFront(c,k,A,th,t);if(k.hair==='mess')return messFront(c,k,A);if(k.hair==='crown')return curls(c,k,A,CROWN[1]);const h=k.hc,dk=shade(h,.7),S=(...a)=>strand(c,A,th,...a),sw=Math.max(-.6,Math.min(.6,A.hr[1]))*4;
+function hairFront(c,k,A,th,t){if(k.hat){k.fr?.forEach(([x,y,l,b],i)=>loc(c,k,A,th,x,y,l,b,t+x,i%2));return hat(c,k,A,t)}if(k.hair==='dred')return dredFront(c,k,A,th,t);if(k.hair==='mess')return messFront(c,k,A);if(k.hair==='crown')return curls(c,k,A,CROWN[1]);const h=k.hc,dk=shade(h,.7),S=(...a)=>strand(c,A,th,...a),sw=Math.max(-.6,Math.min(.6,A.hr[1]))*4;
  if(k.hair==='locs'){ink(c,soft([[-15,-2],[-19,-14],[-14,-29],[2,-36],[17,-31],[22,-18],[17,-16],[6,-21],[-6,-18],[-11,-8]]),h);
   for(const[x,y,l,b]of[[20,-23,9,-.7],[14,-28,9,-.35],[7,-30,9,.05],[0,-29,10,.45],[-9,-25,30,.2],[-14,-18,32,.22]]){const p=S(x,y,l,6.6,5.6,b,t+x,x%2?h:shade(h,1.35),3);if(!HALO){const e=p[3],f=p[2],a=Math.atan2(e[1]-f[1],e[0]-f[0])+1.57;line(c,[[mix(f[0],e[0],.6)-Math.cos(a)*2.6,mix(f[1],e[1],.6)-Math.sin(a)*2.6],[mix(f[0],e[0],.6)+Math.cos(a)*2.6,mix(f[1],e[1],.6)+Math.sin(a)*2.6]],2.6,'#cfd3dc')}}}
  if(k.hair==='dreads'){ink(c,soft([[-14,3],[-18,-12],[-13,-27],[4,-32],[18,-26],[21,-15],[14,-20],[2,-21],[-7,-14],[-10,0]]),h);for(const q of[[[-14,-18],[-3,-23]],[[-10,-26],[3,-24]],[[2,-31],[11,-23]]])line(c,q,1.7,dk);S(-10,-10,44,6,5,.16,t+2,h,5)}

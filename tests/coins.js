@@ -59,10 +59,10 @@ const r2=await p.evaluate(()=>{
  const bLvlOnly=buyShopItem('trail','tr_neon');
  const eqOk=equipItem('trail','tr_drip')&&equipItem('ko','ko_hole')&&equipItem('dance','dn_flare')&&equipItem('emote','em_bop');
  // Daily quests: deterministic per day, rotates next day, manual claim, CPU = 1/3
- resetCoins();
- ensureQuests('2026-12-28');
+ resetCoins();ensureQuests();const today=COIN_DATA.quest.day;
+ ensureQuests(today);
  const qDay1=COIN_DATA.quest.list.map(q=>q.id);
- ensureQuests('2026-12-28');
+ ensureQuests(today);
  const qSame=COIN_DATA.quest.list.map(q=>q.id).join()===qDay1.join();
  const q0=COIN_DATA.quest.list[0],q1=COIN_DATA.quest.list[1];
  questStep(q0.id,q0.goal,'cpu');
@@ -70,7 +70,7 @@ const r2=await p.evaluate(()=>{
  questStep(q1.id,q1.goal,'net');
  const c1=claimQuest(1); // online -> 50
  const c1Dup=claimQuest(1);
- ensureQuests('2026-12-29');
+ ensureQuests('2001-01-01');
  const qDay2=COIN_DATA.quest.list.map(q=>q.id);
  return{l1:l1.lv,lv5:lv5.lv,up5:up5.rewards.length,neonUnlocked,lv10:up10.lv,crownUnlocked,lvCoins,counts,bTrail:bTrail.ok,bTrailDup:bTrailDup.ok,bEmote:bEmote.ok,bKo:bKo.ok,bDance:bDance.ok,bLvlOnly:bLvlOnly.ok,eqOk,qSame,c0,c1,c1Dup:c1Dup.ok,rotated:qDay2.length===3&&COIN_DATA.quest.list.every(q=>!q.done&&!q.claimed)};
 });

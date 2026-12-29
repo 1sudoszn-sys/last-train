@@ -180,6 +180,7 @@ const SFX={
  c_hado(){hiss(.13,900,.5,2600,1.4,0,.08);tone(180,520,.13,'triangle',.16)},
  r_hado(){tone(640,170,.32,'triangle',.24);hiss(.32,1900,.6,650,1);thump(150,.18,.6);vox(190,130,.2,.12,'o')},
  r_stars(){[91,95,98].forEach((n,i)=>{bell(hz(n),.32,.1,i*.05);hiss(.14,2600,.3,6000,1.6,i*.05)})},
+ r_rocket(){thump(74,.45,1);hiss(.7,420,.9,2600,.6);wob(300,900,.5,'triangle',.12,9,60)},
  r_snake(){hiss(.55,5200,.7,6800,1.4,0,.04);for(let i=0;i<9;i++)hiss(.02,3600,.5,3600,3,.05+i*.04)},
  // ---- landing a hit ----
  h_tackle(){thump(150,.18,.7);hiss(.12,620,.8,250);vox(210,120,.14,.16,'u',.02)},
@@ -204,14 +205,14 @@ const SFX={
  sp3(){for(const w of[0,.09]){hiss(.015,3800,.8,3800,2,w);hiss(.02,2200,.6,2200,2,w+.03)}for(const n of[74,77,81])wob(hz(n),hz(n)*.98,.9,'sine',.07,5,22,.08,.2);hiss(.8,3000,.25,7000,1,.08,.3)},
  sp4(){fuzz(2,()=>tone(700,30,.5,'sawtooth',.13));hiss(.45,4800,.4,120,.8);hiss(.02,1500,.8,1500,1,.5);thump(90,.12,.7,.5)},
  sp5(){run([67,71,74,79,83,86],.05,.5,'sine',.08);hiss(.8,600,.35,2400,.7,0,.35);for(const n of[55,62])tone(hz(n),hz(n),.8,'triangle',.08,0,.25)},
- sp6(){for(let i=0;i<8;i++)tone(240+Math.random()*260,520+Math.random()*420,.055,'sine',.14,i*.05);crack(.5,5000,.8);hiss(.5,6000,.2,4000,1);bell(1568,.7,.16,.46)},
- sp7(){for(let i=0;i<9;i++)hiss(.05,600+Math.random()*4200,.6,800+Math.random()*3000,4,i*.055);wob(1900,500,.45,'square',.045,40,600);hiss(.5,2600,.4,2600,.5,.1)},
+ sp6(){for(let i=0;i<9;i++)tone(2500+Math.random()*1500,3600+Math.random()*1400,.045,'sine',.07,.04+i*.06);for(let i=0;i<8;i++)hiss(.035,700+i*90,.5,500,1.4,i*.05);hiss(.5,300,.6,1900,.8,0,.06);tone(130,62,.5,'triangle',.3)},
+ sp7(){for(const w of[0,.13]){hiss(.02,2600,.7,2600,3,w);thump(210,.05,.4,w)}hiss(.45,6000,.5,240,.7,.16);for(const[n,w]of[[64,.3],[71,.4],[76,.5]])bell(hz(n),.5,.1,w)},
  sp8(){fuzz(3,()=>{tone(60,140,.16,'sawtooth',.14);tone(90,760,.4,'sawtooth',.14,.1)});hiss(.5,700,.7,5200,.8,.08);hiss(.05,1200,.9,400,1,.12);thump(120,.4,.9,.12);duck(.5,.4)},
  sp9(){hiss(.02,4800,.8,4800,2);hiss(.03,3200,.5,3200,1,.05);hiss(.6,300,.9,1800,.6,.08,.07);thump(95,.4,.7,.1);crack(.6,2400,1,.12)},
  sp10(){crack(.65,4200,.9,0,.3);tone(300,1700,.62,'sawtooth',.045,0,.5);fuzz(4,()=>tone(2600,70,.2,'sawtooth',.14,.65));hiss(.16,5200,1,1500,.6,.65);thump(80,1,1,.67);hiss(1.1,260,.9,80,.7,.7)},
  sp11(){for(const f of[196,197.6,294])wob(f,f*.72,1,'sine',.13,4.2,150,0,.12);bell(130,1.4,.2,0,1.41,3);wob(880,520,.9,'triangle',.05,7,260,.05,.2)},
  sp12(){thump(82,1,1);hiss(.8,340,1,70,.6);crack(.95,700,1,.05);for(let i=0;i<8;i++){thump(150-i*8,.12,.55*(1-i*.09),.08+i*.08);hiss(.08,520,.5*(1-i*.08),250,1,.08+i*.08)}duck(.2,.8)},
- sp13(){fuzz(2.4,()=>{for(const[w,d]of[[0,.1],[.14,.1],[.28,.55]])for(const f of[466,587,698])tone(f*.94,f,d,'sawtooth',.055,w,.012)});crowd(.6,.2,'e',.3)},
+ sp13(){hiss(.03,1800,.8,1800,2);thump(190,.08,.5,.03);run([60,67,72],.05,.08,'square',.04,.14);thump(74,.5,1,.45);hiss(.6,500,.9,2600,.6,.45);wob(300,900,.55,'triangle',.12,9,60,.5)},
  sp14(){hiss(.5,800,.6,3400,1.2,0,.04);tone(420,150,.4,'sawtooth',.06);run([50,53,56],.09,.1,'triangle',.18,.05)},
  sp15(){[84,88,91,96].forEach((n,i)=>bell(hz(n),.4,.1,i*.045));hiss(.4,2600,.45,7000,1.2);tone(600,2000,.22,'sine',.1)},
  sp16(){hiss(.65,5400,.8,7000,1.3,0,.08);for(let i=0;i<14;i++)hiss(.014,3300,.7,3300,3,.08+i*.036);tone(180,120,.3,'triangle',.12)},
@@ -220,7 +221,7 @@ const SFX={
  sp19(){for(const n of[64,71,76,80])vox(hz(n),hz(n),.95,.07,'a',0,.25);[88,92,95,100].forEach((n,i)=>bell(hz(n),.7,.08,.1+i*.08,2,.8))},
  sp20(){fuzz(3,()=>{for(const w of[0,.1,.2])tone(52,70,.08,'sawtooth',.13,w);tone(60,210,.5,'sawtooth',.14,.3)});for(const w of[.55,.72])for(const f of[523,659])tone(f,f,.11,'square',.05,w);hiss(.4,500,.4,1600,.8,.3)},
  sp21(){for(let i=0;i<12;i++)hiss(.018,2600+i*120,.55,2600+i*120,2,i*.02);hiss(.08,1800,.5,4200,1.4,.26);bell(1760,.45,.12,.32);run([72,79],.06,.14,'square',.05,.32)},
- sp22(){hiss(.02,4200,.8,4200,3);bell(2600,.14,.1,.02);thump(170,.1,.5,.1);hiss(1.1,1900,.85,600,.6,.12,.04);for(const w of[.6,.78])vox(170,120,.09,.12,'u',w)},
+ sp22(){for(let i=0;i<5;i++)hiss(.06,3800-i*320,.8,5200,1,i*.03);thump(70,.6,1,.12);fuzz(3,()=>{tone(150,82,.5,'sawtooth',.2,.16);tone(196,104,.42,'sawtooth',.12,.2)});vox(120,210,.36,.3,'o',.16);for(const w of[.62,.76,.9])thump(120,.09,.7,w)},
  ready(){run([79,86,91],.05,.22,'triangle',.11);bell(2349,.5,.07,.1)},
  end(){tone(620,250,.18,'triangle',.13);hiss(.16,2600,.25,700)},
  fading(){tone(988,988,.05,'square',.06);tone(988,988,.05,'square',.06,.12)},
@@ -246,9 +247,9 @@ const SFX={
 const TAGS=[[0,7,12],[12,10,7],[0,3,7,10],[7,0,12],[0,12,7,15],[0,5,3],[15,12,7],[3,7,3,0]];
 CH.forEach((_,i)=>{SFX['tag'+i]=()=>{const l=TAGS[(i*3)%8],k=57+i*5%12,s=i%6,g=[.075,.09,.06][i%3];l.forEach((n,j)=>{const f=hz(k+n+(s===4?-24:0)),w=j*g;if(s===0)bell(f*2,.32,.14,w);else if(s===1)tone(f,f,.13,'square',.075,w);else if(s===2)fuzz(2,()=>tone(f,f*1.01,.14,'sawtooth',.08,w));else if(s===3)tone(f*2,f*2,.22,'triangle',.17,w);else if(s===4)fuzz(2.4,()=>tone(f*1.3,f,.24,'sine',.3,w));else vox(f*.5,f*.5,.15,.18,'aoeiu'[j%5],w,.01)});hiss(.03,2400+i*130,.25)}});
 // what the words that pop up over a hit sound like
-const HITS={'Dodged!':'dodge','Blocked!':'block','Tackled!':'h_tackle','Bonk!':'h_bonk','Pounced!':'h_pounce','Moshed!':'h_mosh','Tripped!':'h_trip','Slowed!':'h_trip','Spun out!':'h_trip','Gotcha!':'h_gotcha','Zapped!':'h_zap','Yoink!':'h_yoink','Dissed!':'h_diss','Obliterated!':'h_big','Blasted!':'h_small','Star struck!':'h_star','Bitten!':'h_bite','Hot feet!':'h_fire','Switched!':'h_swap'};
+const HITS={'Dodged!':'dodge','Blocked!':'block','Tackled!':'h_tackle','Bonk!':'h_bonk','Flattened!':'h_big','Pounced!':'h_pounce','Moshed!':'h_mosh','Tripped!':'h_trip','Slowed!':'h_trip','Spun out!':'h_trip','Gotcha!':'h_gotcha','Zapped!':'h_zap','Yoink!':'h_yoink','Dissed!':'h_diss','Obliterated!':'h_big','Blasted!':'h_small','Star struck!':'h_star','Bitten!':'h_bite','Hot feet!':'h_fire','Switched!':'h_swap'};
 // how much to turn each sound up or down so they sit together. Measured, not guessed. ~ marks the ones that last
-const LOUD={glitch:1,c_shinra:.59,r_shinra:.25,c_titan:.34,r_titan:.18,hover:1.7,click:1.27,move:2.02,open:1.58,shut:1.74,back:1.95,key:.69,erase:.88,slider:1.62,error:.8,copy:1.78,room:.88,join:1.72,leave:1.88,okay:1.6,lock:.78,unlock:2.02,tick:.99,doors:.35,dial:1.16,flip:.72,pause:.68,resume:2.75,again:1.74,hop:1.82,unmute:1.86,count:.52,go:.47,lap:2.14,best:2.51,bell:.94,horn:1.07,clack:.25,trainhit:.49,railzap:1.27,win:2.11,lose:3.16,champ:.48,beaten:2.82,out:.52,outme:.47,danger:1.91,alarm:.36,lead:1.46,lost:2.11,pass:.77,step_stone:.57,step_metal:.71,step_train:.38,step_strip:1.16,step_wood:.43,step_grass:.52,splash:.72,step_goo:.69,step_wall:.59,jump:1.36,long:1.02,pad:.99,kick:1.27,wallkick:.65,sky:.88,land:.48,landwood:.45,vine:1,landmetal:.55,splat:.86,slam:.22,hero:.24,skid:1.33,slide:.88,dive:.84,head:.81,thud:.47,shoot:1.23,hook:.69,'switch':.82,miss:1.7,clank:.82,letgo:1.64,flash:.75,flashup:0.75,flashdown:0.75,skate:.5,slope:.8,ignite:.38,empty:2.99,spin:1.58,wallrun:1.57,max:.24,unmax:1.5,hurt:.48,up:2.21,trick:1.15,launch:1,refill:1.97,tape:2.11,item:2.07,respawn:.94,nope:1.7,warn:3.8,dodge:1.53,block:.55,blast:.34,crate:.84,mic:1.84,gum:1.53,diss:2.66,merch:1.01,swap:1.19,bass:.43,push:.32,star:2.45,stop:.75,unstop:2.57,c_cero:.84,r_cero:.29,c_kame:.81,r_kame:.26,c_purple:.47,r_purple:.31,c_hado:1.38,r_hado:.54,r_stars:1.2,r_snake:.48,h_tackle:.61,h_bonk:.68,h_pounce:.5,h_mosh:.58,h_trip:1.08,h_gotcha:.81,h_zap:.48,h_yoink:1.15,h_diss:.71,h_big:.36,h_small:.44,h_star:.69,h_bite:.85,h_fire:.93,h_swap:.88,sp0:.81,sp1:.27,sp2:1.17,sp3:.89,sp4:.62,sp5:.98,sp6:1.04,sp7:.85,sp8:.26,sp9:.33,sp10:.17,sp11:.6,sp12:.3,sp13:1.19,sp14:1.27,sp15:.93,sp16:.37,sp17:.62,sp18:.88,sp19:1.04,sp20:.73,sp21:1.46,sp22:.39,ready:1.19,end:1.07,fading:3.43,clear:1.15,halobreak:.43,pulse:.53,spark:2.02,drip:.62,far:.28,chime:.31,squeak:.6,pipe:.23,flicker:.3,bird:.65,parrot:.49,croak:.32,howl:.51,leaves:.26,bubble:.44,tag0:.61,tag1:1.23,tag2:.85,tag3:.67,tag4:.15,tag5:1.27,tag6:.58,tag7:1.14,tag8:.9,tag9:.66,tag10:.16,tag11:1.04,tag12:.6,tag13:1.14,tag14:.87,tag15:.7,tag16:.15,tag17:1.17,tag18:.51,tag19:1.12,tag20:.87,tag21:.65,tag22:.14,'~wind':.08,'~rush':.12,'~slide':.15,'~grind':.07,'~boost':.19,'~swing':.15,'~scrape':.12,'~spin':.28,'~kart':.32,'~cloud':.14,'~fire':.31,'~static':.15,'~smoke':.09,'~ghost':.16,'~mosh':.27,'~halo':.12,'~beam':.35,'~laser':.35,'~orb':.26,'~ball':.33,'~snake':.14,'~cable':.15,'~disc':.24,'~train':.27,'~rail':.27,'~falls':.16,'~bugs':.09,'~room':.04,'~hypno':.18,'~slow':.09,'~dread':.21};
+const LOUD={glitch:1,c_shinra:.59,r_shinra:.25,c_titan:.34,r_titan:.18,hover:1.7,click:1.27,move:2.02,open:1.58,shut:1.74,back:1.95,key:.69,erase:.88,slider:1.62,error:.8,copy:1.78,room:.88,join:1.72,leave:1.88,okay:1.6,lock:.78,unlock:2.02,tick:.99,doors:.35,dial:1.16,flip:.72,pause:.68,resume:2.75,again:1.74,hop:1.82,unmute:1.86,count:.52,go:.47,lap:2.14,best:2.51,bell:.94,horn:1.07,clack:.25,trainhit:.49,railzap:1.27,win:2.11,lose:3.16,champ:.48,beaten:2.82,out:.52,outme:.47,danger:1.91,alarm:.36,lead:1.46,lost:2.11,pass:.77,step_stone:.57,step_metal:.71,step_train:.38,step_strip:1.16,step_wood:.43,step_grass:.52,splash:.72,step_goo:.69,step_wall:.59,jump:1.36,long:1.02,pad:.99,kick:1.27,wallkick:.65,sky:.88,land:.48,landwood:.45,vine:1,landmetal:.55,splat:.86,slam:.22,hero:.24,skid:1.33,slide:.88,dive:.84,head:.81,thud:.47,shoot:1.23,hook:.69,'switch':.82,miss:1.7,clank:.82,letgo:1.64,flash:.75,flashup:0.75,flashdown:0.75,skate:.5,slope:.8,ignite:.38,empty:2.99,spin:1.58,wallrun:1.57,max:.24,unmax:1.5,hurt:.48,up:2.21,trick:1.15,launch:1,refill:1.97,tape:2.11,item:2.07,respawn:.94,nope:1.7,warn:3.8,dodge:1.53,block:.55,blast:.34,crate:.84,mic:1.84,gum:1.53,diss:2.66,merch:1.01,swap:1.19,bass:.43,push:.32,star:2.45,stop:.75,unstop:2.57,c_cero:.84,r_cero:.29,c_kame:.81,r_kame:.26,c_purple:.47,r_purple:.31,c_hado:1.38,r_hado:.54,r_stars:1.2,r_rocket:.4,r_snake:.48,h_tackle:.61,h_bonk:.68,h_pounce:.5,h_mosh:.58,h_trip:1.08,h_gotcha:.81,h_zap:.48,h_yoink:1.15,h_diss:.71,h_big:.36,h_small:.44,h_star:.69,h_bite:.85,h_fire:.93,h_swap:.88,sp0:.81,sp1:.27,sp2:1.17,sp3:.89,sp4:.62,sp5:.98,sp6:1.04,sp7:.85,sp8:.26,sp9:.33,sp10:.17,sp11:.6,sp12:.3,sp13:1.19,sp14:1.27,sp15:.93,sp16:.37,sp17:.62,sp18:.88,sp19:1.04,sp20:.73,sp21:1.46,sp22:.39,ready:1.19,end:1.07,fading:3.43,clear:1.15,halobreak:.43,pulse:.53,spark:2.02,drip:.62,far:.28,chime:.31,squeak:.6,pipe:.23,flicker:.3,bird:.65,parrot:.49,croak:.32,howl:.51,leaves:.26,bubble:.44,tag0:.61,tag1:1.23,tag2:.85,tag3:.67,tag4:.15,tag5:1.27,tag6:.58,tag7:1.14,tag8:.9,tag9:.66,tag10:.16,tag11:1.04,tag12:.6,tag13:1.14,tag14:.87,tag15:.7,tag16:.15,tag17:1.17,tag18:.51,tag19:1.12,tag20:.87,tag21:.65,tag22:.14,'~wind':.08,'~rush':.12,'~slide':.15,'~grind':.07,'~boost':.19,'~swing':.15,'~scrape':.12,'~spin':.28,'~kart':.32,'~cloud':.14,'~fire':.31,'~bats':.2,'~ape':.5,'~rocket':.3,'~ghost':.16,'~mosh':.27,'~halo':.12,'~beam':.35,'~laser':.35,'~orb':.26,'~ball':.33,'~snake':.14,'~cable':.15,'~disc':.24,'~train':.27,'~rail':.27,'~falls':.16,'~bugs':.09,'~room':.04,'~hypno':.18,'~slow':.09,'~dread':.21};
 // ---------- sounds that last: made when needed, faded and thrown away when not ----------
 let SRC=[],WANT={};const ON={};
 const osc=(o,type,f,v)=>{const s=ac.createOscillator(),g=ac.createGain();s.type=type;s.frequency.value=f;g.gain.value=v;s.connect(g).connect(o);s.start();SRC.push(s);return s},
@@ -268,8 +269,9 @@ const LOOPS={
  kart(o){const t=trem(o,27,.5),a=osc(t,'sawtooth',60,.2),b=osc(t,'square',90,.1);nz(o,420,1,.3);return x=>{glide(a.frequency,50+x*95);glide(b.frequency,75+x*142)}},
  cloud(o){const t=trem(o,3,.5);for(const f of[392,494,587])osc(t,'sine',f,.12);nz(o,900,.5,.3)},
  fire(o){nz(o,1800,.5,1.4,'bandpass',CRACK);nz(o,320,.7,.8)},
- 'static'(o){nz(o,2600,.5,.5);nz(o,4000,.5,1.2,'bandpass',CRACK);osc(trem(o,8,.9),'square',60,.12)},
- smoke(o){nz(o,1200,.5,.7);nz(o,300,.7,.5)},
+ bats(o){const t=trem(o,17,1);nz(t,900,1.2,1.6);nz(trem(o,23,1),1500,2,.8);osc(trem(o,6,1),'sine',3100,.02)},
+ ape(o){const t=trem(o,5.4,1);nz(t,150,1,2.2,'lowpass');osc(t,'sine',62,.5)},
+ rocket(o){const t=trem(o,31,.5);nz(t,700,.7,1.2);nz(o,2300,1,.3);osc(o,'sawtooth',88,.1)},
  ghost(o){const t=trem(o,4.5,.7);for(const f of[523,622,784])osc(t,'sine',f,.09);nz(o,5200,1,.2)},
  mosh(o){const t=trem(o,10,1);nz(t,1100,1.6,1.2);osc(t,'sawtooth',82,.12)},
  halo(o){const t=trem(o,5.5,.6);osc(t,'sine',1318,.1);osc(t,'sine',1976,.06)},
@@ -296,37 +298,37 @@ function settle(dt){const t=ac.currentTime;for(const k in WANT){const[v,pan,x]=W
 // ---------- listening to the race: compare each racer with how they were a frame ago ----------
 let SEEN={T:9e9,sp:0};
 const floorKind=p=>wild()?wet(p)?'goo':jungleKind(p):p.onT?'train':p.ct?'metal':GOO.some(z=>p.x>z[0]&&p.x<z[0]+z[2]&&Math.abs(p.y-z[1])<3)?'goo':onStrip(p)?'strip':ONE.some(s=>p.x>s.x-14&&p.x<s.x+s.w+14&&Math.abs(s.y-p.y)<3)||S.some(s=>/^(car|box|roof|shed|steel|amp|cont)$/.test(s.k)&&p.x>s.x&&p.x<s.x+s.w&&Math.abs(s.y-p.y)<3)?'metal':'stone';
-const LASTING=['mosh','ghost','cloud','star','fire','hype','under','kart'],AILING=['mute','flip','slo','frz'];
+const LASTING=['mosh','ghost','cloud','star','fire','hype','under','kart','bats','ears','ape'],AILING=['mute','flip','slo','frz'];
 // take-offs, landings and tricks that the animation spots
 function heard(e,p){if(p.ghost>0&&p.id!==me)return;if(e==='land'){if(p.pad>=0)return;const k=floorKind(p);sfx(k==='goo'?'splat':k==='wood'?'landwood':/stone|strip|grass/.test(k)?'land':'landmetal',p,sat((p.S?.vy??600)/1200)*.7+.3)}else sfx(p.rope&&/hook|switch/.test(e)&&vineAt(p.rope.x,p.rope.y)?'vine':e,p)}
 function watch(dt){const T=G.time,m=mine();if(SEEN.G!==G||T<SEEN.T-.3){SEEN={G,T,sp:0,box:G.box.map(()=>1),led:null,n:0};for(const p of G.ps)p.S=null}
  for(const p of G.ps){if(p.out||!p.A){p.S=null;continue}const s=p.S,own=p===m,v=Math.abs(p.vx),A=p.A,hid=p.ghost>0&&!own,n=p.S={x:p.x,vy:p.vy,vx:p.vx,v,g:p.ground,rope:!!p.rope,hk:p.hk,back:!!p.hk?.back,boost:p.boosting,slide:p.slide&&p.ground,wr:p.wr>0,stun:p.stun>0,ride:p.ride>0,item:p.item,spc:p.spc,fast:s?.fast?v>MAXV*.86:v>=MAXV*.985,st:A.st,ph:A.ph,dive:p.dive,pad:p.ground&&onStrip(p),wall:p.wall};
   for(const k of LASTING)n[k]=p[k];for(const k of AILING)n[k]=p[k]>0;if(!s||T<=0||hid){if(p.chg>0)hum('spin',.7,p,p.chg);continue}
   // feet
-  if((A.st==='run'||A.st==='wallrun')&&Math.floor(A.ph*2)!==Math.floor(s.ph*2)&&!(p.kart>0))sfx('step_'+(A.st==='wallrun'?'wall':floorKind(p)),p,own?.35:.6);
+  if((A.st==='run'||A.st==='wallrun')&&Math.floor(A.ph*2)!==Math.floor(s.ph*2)&&!(rides(p)||p.bats>0))sfx('step_'+(A.st==='wallrun'?'wall':floorKind(p)),p,own?.35:.6);
   if(wears(p)&&A.st==='run'&&Math.floor(A.ph*2)!==Math.floor(s.ph*2))sfx('step_crown',p,own?.8:.6);
-  if(A.st==='run'&&v>240&&A.gl<.5&&Math.floor(A.ph*2)!==Math.floor(s.ph*2)&&!(p.kart>0))sfx('skate',p,own?.8:.6);
+  if(A.st==='run'&&v>240&&A.gl<.5&&Math.floor(A.ph*2)!==Math.floor(s.ph*2)&&!(rides(p)||p.bats>0))sfx('skate',p,own?.8:.6);
   if(n.slide&&!s.slide&&v>150)sfx('slide',p);if(n.st==='skid'&&s.st!=='skid')sfx('skid',p);if(n.dive&&!s.dive&&!p.stun)sfx('dive',p);if(n.wr&&!s.wr)sfx('wallrun',p);if(n.pad&&!s.pad&&own)sfx('refill',p);
-  if(s.vy<-260&&p.vy>-1&&p.vy<140&&!p.ground&&!p.rope&&!p.dash&&!p.cloud&&!n.frz)sfx('head',p);if(s.v>560&&v<60&&!p.stun&&n.wall&&!n.frz)sfx('thud',p);
+  if(s.vy<-260&&p.vy>-1&&p.vy<140&&!p.ground&&!p.rope&&!p.dash&&!p.cloud&&!p.bats&&!n.frz)sfx('head',p);if(s.v>560&&v<60&&!p.stun&&n.wall&&!n.frz)sfx('thud',p);
   // hook
   if(p.hk&&!n.back&&p.hk!==s.hk)sfx('shoot',p);if(n.back&&!s.back&&s.hk===p.hk&&!s.rope)sfx(p.hk.d<REACH-20?'clank':'miss',p);if(s.rope&&!n.rope&&!p.stun)sfx('letgo',p);if(MAP.water&&wet(p)!==!!s.wet)sfx('splash',p,own?.8:.5);n.wet=wet(p);
   // boost, spin and top speed
   if(n.boost&&!s.boost)sfx('ignite',p);if(own&&s.boost&&!n.boost&&p.meter<.02)sfx('empty',p);if(n.ride&&!s.ride&&v>300)sfx('spin',p);if(n.fast&&!s.fast&&!p.dummy)sfx('max',p,own?1:.5);if(own&&s.fast&&!n.fast&&!p.stun)sfx('unmax',p);
   // hits, effects and power-ups
   if(n.stun&&!s.stun)sfx('hurt',p);if(s.stun&&!n.stun)sfx('up',p);if(own){if(n.item&&n.item!==s.item)sfx('item',p);if(s.spc>0&&!p.spc)sfx('ready',p)}
-  for(const k of LASTING){if(s[k]>0&&!(p[k]>0)&&k!=='under'&&k!=='mosh')sfx('end',p,own?1:.6);if(own&&s[k]>.75&&p[k]<=.75&&p[k]>0&&/star|hype|kart|ghost/.test(k))sfx('fading',p)}
+  for(const k of LASTING){if(s[k]>0&&!(p[k]>0)&&k!=='under'&&k!=='mosh')sfx('end',p,own?1:.6);if(own&&s[k]>.75&&p[k]<=.75&&p[k]>0&&/star|hype|kart|ghost|bats|ears|ape/.test(k))sfx('fading',p)}
   if(own)for(const k of AILING)if(s[k]&&!n[k]&&k!=='frz')sfx('clear',p);
   // someone blows past you
   if(!own&&m?.S&&!m.out&&Math.sign(p.x-m.x)!==Math.sign(s.x-(SEEN.mx??m.x))&&Math.abs(p.y-m.y)<260&&Math.abs(p.vx-m.vx)>260&&Math.abs(p.x-s.x)<200)sfx('pass',p);
   // what goes on for a while
   const q=own?1:.8,k=v/MAXV;if((n.slide||n.st==='surf')&&v>80)hum(/stone|grass|wood/.test(floorKind(p))?'slide':'grind',q*Math.min(1,k+.25),p,k);if(p.boosting)hum('boost',q,p);if(p.pow>0)hum('spin',q*.8,p,p.pow);if(p.rope)hum('swing',q*Math.min(1,Math.hypot(p.vx,p.vy)/1100),p,k);if(n.wr)hum('scrape',q,p);else if(A.st==='wall'&&p.vy>40)hum('scrape',q*.6,p);if(p.chg>0)hum('spin',q,p,p.chg);
-  if(p.kart>0)hum('kart',q,p,k);if(p.cloud>0||p.tu)hum('cloud',q,p);if(p.ghost>0)hum('ghost',q,p);if(p.mosh>0)hum('mosh',q,p);if(p.halo>0)hum('halo',q,p);if(p.under>0)hum('slide',q,p,1.2);
+  if(p.kart>0)hum('kart',q,p,k);if(p.bats>0)hum('bats',q,p);if(p.ape>0&&p.ground&&k>.1)hum('ape',q,p);if(p.cloud>0||p.tu)hum('cloud',q,p);if(p.ghost>0)hum('ghost',q,p);if(p.mosh>0)hum('mosh',q,p);if(p.halo>0)hum('halo',q,p);if(p.under>0)hum('slide',q,p,1.2);
   if(p.star>0&&(p.sS=(p.sS||0)-dt)<0){p.sS=.085;sfx('spark',p,.7)}if(p.hype>0&&(p.sH=(p.sH||0)-dt)<0){p.sH=.29;sfx('pulse',p,.8)}
   if(own){hum('wind',sat((v-420)/800)*.8+sat((p.vy-700)/1200)*.7,null,Math.max(k,p.vy/1800));if(n.fast)hum('rush',1);if(p.flip>0)hum('hypno',1);if(p.slo>0)hum('slow',1)}}
  SEEN.mx=m?.x;
- for(const w of G.atk)if(w.t>=w.m.c){if(w.p)hum('snake',1,w);else if(w.m.v)hum(w.m.thru?'orb':'ball',1,w);else hum(w.m.big?'beam':'laser',1,{x:num(mine()?.x??w.x,Math.min(w.x,w.x+w.f*w.len),Math.max(w.x,w.x+w.f*w.len)),y:w.y})}
+ for(const w of G.atk)if(w.t>=w.m.c){if(w.p)hum('snake',1,w);else if(w.m.v)hum(w.m.turn?'rocket':w.m.thru?'orb':'ball',1,w);else hum(w.m.big?'beam':'laser',1,{x:num(mine()?.x??w.x,Math.min(w.x,w.x+w.f*w.len),Math.max(w.x,w.x+w.f*w.len)),y:w.y})}
  for(const f of G.fly)if(!f.hit&&!f.bolt&&!f.swap)hum(f.mic?'cable':'disc',.9,{x:mix(f.q.x,f.x,sat(f.t/f.d)),y:mix(f.q.y,f.y,sat(f.t/f.d))});
- for(const z of G.zones)hum(z.smoke?'smoke':'static',.9*sat(z.t*2),z);const o=m&&!m.out?m:{x:G.cx,y:G.cy},near=l=>l.reduce((a,b)=>Math.abs(b.x-o.x)+Math.abs(b.y-o.y)<Math.abs(a.x-o.x)+Math.abs(a.y-o.y)?b:a);if(G.fires.length)hum('fire',1,near(G.fires));
+ const o=m&&!m.out?m:{x:G.cx,y:G.cy},near=l=>l.reduce((a,b)=>Math.abs(b.x-o.x)+Math.abs(b.y-o.y)<Math.abs(a.x-o.x)+Math.abs(a.y-o.y)?b:a);if(G.fires.length)hum('fire',1,near(G.fires));
  // the place
  hum('room',.6);if(wild()){hum('bugs',.8);for(const[a,b,y,Y]of MAP.falls||[])hum('falls',1,{x:num(o.x,a,b),y:num(o.y,y,Y)},.4);for(const w of MAP.water||[])if(act()>=(w[6]||0)&&act()<=(w[7]??9))hum('falls',.4,{x:num(o.x,w[0],w[1]),y:w[2]},.9);const w=waveAt(T);if(w)hum('falls',1.7,{x:num(o.x,w.x,w.x+900),y:w.y-100},.1);if(act()&&o.y<3400)hum('falls',.2*act(),null,1.4)}if(T>0){const tr=train(T);if(tr){const at={x:num(o.x,tr.a,tr.b),y:tr.o.top+40};hum('train',tr.o===TR?1:1.6,at);if((SEEN.ck=(SEEN.ck||0)-dt)<0){SEEN.ck=.21;sfx('clack',at,.8)}}
   const rl=RAIL&&{x:num(o.x,RAIL[0],RAIL[1]),y:RAIL[2]};if(rl)hum('rail',.8,rl);if(tr&&!SEEN.tr)sfx('horn',tr.o===TR?{x:TR.a,y:TR.top}:undefined);SEEN.tr=!!tr;
@@ -383,7 +385,7 @@ function beat(dt,race){const t=ac.currentTime,own=list.length&&!song.paused,real
 // ---------- once a frame ----------
 function mixer(dt){if(!ac||ac.state!=='running'||muted)return;WANT={};const race=!!G&&!$('race').hidden,m=race&&mine();if(race&&!held()){watch(dt);around(dt)}else if(!race)hum('room',.35);settle(dt);beat(dt,race);
  // the world goes dull when time stops, when you are slowed, muted, out or in a menu
- const f=race?held()?520:m?.frz>0?260:G.sm>.06&&m?600:m?.slo>0?780:m?.mute>0?900:m?.out?1800:20000:20000;if(BUS.f!==f){BUS.f=f;for(const l of[BUS.lp,BUS.lpm]){l.frequency.cancelScheduledValues(ac.currentTime);l.frequency.setTargetAtTime(f,ac.currentTime,f>5000?.12:.04)}}}
+ const f=race?held()?520:m?.frz>0?260:G.sm>.06&&m?600:m?.slo>0?780:m?.mute>0||m?.ears>0?900:m?.out?1800:20000:20000;if(BUS.f!==f){BUS.f=f;for(const l of[BUS.lp,BUS.lpm]){l.frequency.cancelScheduledValues(ac.currentTime);l.frequency.setTargetAtTime(f,ac.currentTime,f>5000?.12:.04)}}}
 const VOLS=[['volFx','lt-vfx',()=>'.8',v=>{if(ac)BUS.fx.gain.value=v}],['volUi','lt-vui',()=>lget('lt-vfx','.8'),v=>{if(ac)BUS.ui.gain.value=v}],['vol','lt-vmu',()=>'.6',v=>{song.volume=v}],['volMenu','lt-vmenu',()=>lget('lt-vmu','.6'),()=>{}]];
 function setMute(v){muted=v;lset('lt-mute',v?'1':'');hush();$('mute').setAttribute('aria-pressed',v);$('mute').title=v?'Sound is off':'Sound is on';$('muteAll').textContent=v?'Turn sound on':'Mute everything';if(v&&ac){WANT={};settle(9)}else sfx('unmute')}
 // ---------- the menus ----------

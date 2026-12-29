@@ -42,7 +42,7 @@ const DANCES=[
  // one last verse, a deep bow, and the mic hits the floor
  (a,t,A)=>{const c=a%4.4,b=Math.sin(c*7),v=1-go(c,1.45,.2),q=bump2(c,1.6,2.45),d=go(c,2.7,.2),u=bump2(c,3.2,4.1);A.mic=c;A.sgn=u>.3?'palm':'';A.two=u>.3;
   return stand({1:-42-Math.abs(b)*2*v+q*4,2:mix(-.1*v+b*.04*v,.95,q),4:mix((-.2+b*.08)*v,.25,q),5:13,8:-11,11:mix(mix(mix(15,23,v),24,q),mix(31,28,u),d),12:mix(mix(mix(10,-3,v),14,q),mix(-5,0,u),d),13:mix(mix(-12,-24-b*4,v),mix(-24,-26,u),Math.max(q,u)),14:mix(mix(16,-6-b*9,v),mix(-8,0,u),Math.max(q,u))})}];
-const free2=p=>!(p.out||p.stun>0||p.rope||p.slide||p.cast||p.dash>0||p.tu||p.gt||p.wr>0||p.chg>0||p.kart>0||p.pnc>0||!p.ground&&p.vy<-380);
+const free2=p=>!(p.out||p.stun>0||p.rope||p.slide||p.cast||p.dash>0||p.tu||p.gt||p.wr>0||p.chg>0||rides(p)||p.bats>0||p.pnc>0||!p.ground&&p.vy<-380);
 // n: which of the four
 function emote(p,n){const e=p.fl?.[n];if(!e||!free2(p))return;p.em=e;p.emT=0;sfx(EMOTE_SHOP[e-1].id,p)}
 // called for every racer on every frame, on every screen: it ends by itself, or with the first move or hit

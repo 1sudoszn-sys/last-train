@@ -2,7 +2,7 @@
 
 Race cartoon underground rappers through a slimy subway, a train yard at night and a jungle. Swing, slide and blast your friends.
 
-**[Play on itch.io](https://sudoszn.itch.io/last-train)**, **[on the web](https://richoffyarts.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download. The itch.io version is a demo: one map and 8 racers, no online play.
+**[Play on the web](https://richoffyarts.github.io/last-train/)** or **[on Spawn](https://www.spawn.co/@richoffyarts/last-train)**. Free, no download. The itch.io version is a demo: one map and 8 racers, no online play.
 
 ![Last Train](media/cover.png)
 
@@ -110,7 +110,7 @@ npm test                # plays the game in a real browser
 | `media/` | Cover and screenshots for the store page |
 | `tests/` | The checks |
 
-**Updating the game:** pushing to `main` updates the web version by itself. For itch.io, open Edit game, upload a zip of `index.html` and the `music` folder (`zip -r last-train-itch.zip index.html music`) in place of the old file and tick "This file will be played in the browser". The same file turns itself into the demo anywhere but the website. To see the demo on your own computer, add `?demo` to the address.
+**Updating the game:** pushing to `main` updates the web version by itself. Anywhere but the website the same file turns itself into a demo; add `?demo` to the address to see it.
 
 **Accounts:** they live in a free [Firebase](https://console.firebase.google.com) project (Authentication with email and password, and Firestore). Its public key and project id go in `FB` at the top of `src/account.js`; with those empty the game runs without accounts. After changing `server/firestore.rules`, check it and then paste it into Firestore > Rules and press Publish:
 
